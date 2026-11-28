@@ -1,0 +1,91 @@
+/* Planning guide: the home benefits and the service chapters on `uslugi.html`.
+   Entries sit flat on the section background and open with a fine rule instead of a raised card.
+   From 900px the section heading moves into a side column, like a chapter opening in a printed
+   guide; package comparisons keep their boxed cards. */
+
+/* Without a white card behind it, the muted text tone falls just under 4.5:1 on the light muted
+   section surface; entry copy takes a slightly deeper mix that stays readable on both surfaces. */
+.guide {
+  --guide-copy: color-mix(in srgb, var(--color-text-muted) 80%, var(--color-text));
+}
+
+.guide__entries {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.guide__entry {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-rule);
+}
+
+.guide__entry p,
+.guide__entry .list {
+  color: var(--guide-copy);
+}
+
+.guide__entry > :last-child {
+  margin-bottom: 0;
+}
+
+.guide__title {
+  margin-bottom: var(--space-3);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+}
+
+/* Service chapters: opened by fragment, the chapter heading clears the sticky header at every
+   section spacing. Each entry has four parts (title, summary, list, process). */
+.guide--chapter {
+  --guide-entry-rows: 4;
+  scroll-margin-top: var(--space-6);
+}
+
+.guide__process {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.guide__process-label {
+  color: var(--guide-copy);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+}
+
+@media (min-width: 640px) {
+  .guide__entries {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-7);
+  }
+
+  /* Side-by-side entries share row tracks, so titles, summaries, lists and processes start on
+     common lines whatever their individual lengths. */
+  @supports (grid-template-rows: subgrid) {
+    .guide__entry {
+      display: grid;
+      grid-row: span var(--guide-entry-rows, 2);
+      grid-template-rows: subgrid;
+      row-gap: 0;
+    }
+  }
+}
+
+@media (min-width: 900px) {
+  .guide__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    column-gap: var(--space-8);
+    align-items: start;
+  }
+
+  .guide__intro {
+    margin-bottom: 0;
+    padding-top: var(--space-4);
+  }
+
+  .guide__intro > h2 {
+    font-size: var(--font-size-xxl);
+  }
+}

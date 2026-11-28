@@ -42,6 +42,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 * Highlighted invalid contact-form fields with the theme-aware error border, which clears automatically once the field is corrected.
 * Gave the terms, privacy policy, and cookies policy a dedicated reading layout with a 70ch text measure, 1rem body text, relaxed line height, and consistent section spacing.
 * Redesigned the home hero as an image-led cover with an arched rings photograph and a single reduced-motion-aware reveal, and gave the contact hero a compact variant that brings the form forward.
+* Redesigned the home benefits, home planning process, and service chapters as a flat editorial guide with ruled entries and ring-marked numbered sequences, keeping package cards boxed and service fragment headings clear of the sticky header.
 
 ### Removed
 

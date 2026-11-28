@@ -86,17 +86,9 @@ P1 establishes the direction or shapes a principal page. P2 extends that directi
 
 ### IMP-DESIGN-02 — Give the planning process an editorial sequence
 
-- **Status:** Proposed
-- **Priority:** P1
-- **Affected area:** Home benefits and “Jak pracujemy,” plus the anchored service chapters.
-- **Evidence:** **Source and Visual** — Six home benefits, five stacked numbered steps and five pairs of service panels rely on repeated rounded surfaces. Services also document ordered activities within each topic. **Historical** — Responsive section padding and package price alignment were already delivered. [Benefits](index.html#L120) · [Home process](index.html#L219) · [Services](uslugi.html#L112) · [Process CSS](css/sections/process.css) · [Completed UI work](docs/archive/improvements/IMPROVEMENTS-UI-2026-11-17.md)
-- **Current state:** Benefits appear as individual cards. Each home step occupies an elevated block. Each service chapter uses two cards, followed within each card by a labelled group of process chips.
-- **Design judgment:** The existing numbered content can communicate progression more directly. The benefits and service chapters can read as parts of the same planning guide with fewer independent surfaces.
-- **Proposed improvement:** Present benefits as a flat grouped introduction. Give “Jak pracujemy” one numbered sequence with a shared rule and consistent number/title alignment. On services, keep the existing topics and paired explanations, with chapter headings, aligned text starts and lighter internal sequence styling. Reserve boxed comparison treatments for the packages.
-- **Expected value:** Gives preparation a recognisable composition and creates variation between explanatory content and comparison.
-- **Implementation scope:** Deliver home benefits and process first, then carry the pattern into selected service chapters and extend after review. Use local layouts and existing typography and tokens. Keep heading order, all five service anchors, existing service copy and links, package layout and the testimonial block.
-- **Dependencies:** Direction approval and agreement on the shared type and material roles. The layout can proceed alongside the home cover and uses existing content.
-- **Acceptance criteria:** Across desktop, tablet and mobile in both themes, all six benefits, five home steps and five service topics are visible in their original reading order. A continuous numbering and alignment pattern joins the steps, with no need for horizontal scrolling. Service fragment links land on their visible headings beneath the persistent header. Check Polish wrapping, 200% zoom, focus on existing links and contrast of any rule or labels used to communicate sequence.
+- **Status:** COMPLETED — implemented and verified.
+- **Result:** Home benefits and the five service chapters use a flat guide layout with gold-ruled entries and, from 900 px, a side-column chapter heading; “Jak pracujemy” is an ordered list on a fine thread with ring markers and serif numerals, horizontal from 1024 px and vertical below. In-chapter processes use a matching compact trail instead of pill chips, chapter fragments clear the sticky header and package cards stay boxed.
+- **Verification:** Playwright renders at 1440, 820, 390 and 320 px in both themes and a 200% zoom emulation showed no horizontal overflow, headings, list items, links and section IDs identical to HEAD, and all five fragment headings below the header (previously partly covered at 820 px and below). Text contrast measured at least 5.1:1 and ring markers 6.3:1, while package-card geometry and the home, contact and services hero renders matched HEAD. `npm run check`, `npm run build`, `git diff --check` and `tests/page-load.spec.js` passed; checks used Chromium only, and the decorative rules measure 1.4–2.1:1.
 - **Impact:** High
 - **Effort:** Large
 
