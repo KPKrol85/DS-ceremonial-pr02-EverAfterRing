@@ -109,10 +109,10 @@
         </div>
       </section>
 
-      <!-- Portfolio -->
-      <section class="section section--muted">
+      <!-- Portfolio: one featured scene, then an index of the other eight -->
+      <section class="section section--muted portfolio">
         <div class="container">
-          <div class="section__header">
+          <div class="section__header portfolio__intro">
             <h2>Wybrane historie</h2>
             <p class="section__meta">Od klasycznej elegancji po nowoczesny minimalizm – zobacz style, które zrealizowaliśmy.</p>
             <!-- Revealed by js/modules/lightbox.js once the lightbox is ready; CSS shows the wording for the primary pointer -->
@@ -121,59 +121,61 @@
               <span class="card-hint__text card-hint__text--touch">Dotknij zdjęcia, aby je powiększyć.</span>
             </p>
           </div>
-          <!-- Grid -->
-          <div class="grid grid--3">
-
-            <!-- Royal Classic -->
-            <article class="card">
-              <div class="card__image">
-                <button class="card__image-trigger" type="button" data-lightbox-trigger aria-label="Powiększ zdjęcie: Royal Classic">
-                  <picture>
-                    <source
-                      type="image/avif"
-                      srcset="assets/img/portfolio-img/royal-classic-400.avif 400w, assets/img/portfolio-img/royal-classic-800.avif 800w, assets/img/portfolio-img/royal-classic-1200.avif 1200w"
-                      sizes="(min-width: 900px) 33vw, (min-width: 640px) 50vw, calc(100vw - 2rem)" />
-                    <source
-                      type="image/webp"
-                      srcset="assets/img/portfolio-img/royal-classic-400.webp 400w, assets/img/portfolio-img/royal-classic-800.webp 800w, assets/img/portfolio-img/royal-classic-1200.webp 1200w"
-                      sizes="(min-width: 900px) 33vw, (min-width: 640px) 50vw, calc(100vw - 2rem)" />
-                    <img
-                      src="assets/img/portfolio-img/royal-classic-800.jpg"
-                      srcset="assets/img/portfolio-img/royal-classic-400.jpg 400w, assets/img/portfolio-img/royal-classic-800.jpg 800w, assets/img/portfolio-img/royal-classic-1200.jpg 1200w"
-                      sizes="(min-width: 900px) 33vw, (min-width: 640px) 50vw, calc(100vw - 2rem)"
-                      width="1200"
-                      height="900"
-                      alt="Klasyczna aranżacja sali balowej"
-                      loading="lazy"
-                      decoding="async" />
-                  </picture>
-                </button>
-              </div>
-              <h3 class="card__title">Royal Classic</h3>
-              <p>Pałacowa elegancja z akcentami złota i ciepłego światła.</p>
-              <div class="card__taglist">
+          <!-- Featured scene: the first story at plate size, its caption beside the photograph -->
+          <article class="card portfolio__feature">
+            <div class="card__image portfolio__media">
+              <button class="card__image-trigger" type="button" data-lightbox-trigger aria-label="Powiększ zdjęcie: Royal Classic">
+                <picture>
+                  <source
+                    type="image/avif"
+                    srcset="assets/img/portfolio-img/royal-classic-400.avif 400w, assets/img/portfolio-img/royal-classic-800.avif 800w, assets/img/portfolio-img/royal-classic-1200.avif 1200w"
+                    sizes="(min-width: 1132px) 648px, (min-width: 1024px) calc((100vw - 6rem) * 0.625), (min-width: 640px) calc(100vw - 2rem), 100vw" />
+                  <source
+                    type="image/webp"
+                    srcset="assets/img/portfolio-img/royal-classic-400.webp 400w, assets/img/portfolio-img/royal-classic-800.webp 800w, assets/img/portfolio-img/royal-classic-1200.webp 1200w"
+                    sizes="(min-width: 1132px) 648px, (min-width: 1024px) calc((100vw - 6rem) * 0.625), (min-width: 640px) calc(100vw - 2rem), 100vw" />
+                  <img
+                    src="assets/img/portfolio-img/royal-classic-800.jpg"
+                    srcset="assets/img/portfolio-img/royal-classic-400.jpg 400w, assets/img/portfolio-img/royal-classic-800.jpg 800w, assets/img/portfolio-img/royal-classic-1200.jpg 1200w"
+                    sizes="(min-width: 1132px) 648px, (min-width: 1024px) calc((100vw - 6rem) * 0.625), (min-width: 640px) calc(100vw - 2rem), 100vw"
+                    width="1200"
+                    height="900"
+                    alt="Klasyczna aranżacja sali balowej"
+                    loading="lazy"
+                    decoding="async" />
+                </picture>
+              </button>
+            </div>
+            <!-- js/modules/lightbox.js reads the title and the paragraph directly after it -->
+            <div class="portfolio__caption">
+              <h3 class="card__title portfolio__title">Royal Classic</h3>
+              <p class="portfolio__standfirst">Pałacowa elegancja z akcentami złota i ciepłego światła.</p>
+              <div class="card__taglist portfolio__tags">
                 <span class="badge badge--outline">klasyka</span>
                 <span class="badge badge--outline">bal</span>
               </div>
-            </article>
+            </div>
+          </article>
 
+          <!-- Index: the other eight stories in their original order -->
+          <div class="portfolio__index">
             <!-- Card Garden Elegance -->
-            <article class="card">
+            <article class="card portfolio__entry">
               <div class="card__image">
                 <button class="card__image-trigger" type="button" data-lightbox-trigger aria-label="Powiększ zdjęcie: Garden Elegance">
                   <picture>
                     <source
                       type="image/avif"
                       srcset="assets/img/portfolio-img/garden-elegance-400.avif 400w, assets/img/portfolio-img/garden-elegance-800.avif 800w, assets/img/portfolio-img/garden-elegance-1200.avif 1200w"
-                      sizes="(min-width: 900px) 33vw, (min-width: 640px) 50vw, calc(100vw - 2rem)" />
+                      sizes="(min-width: 1132px) 251px, (min-width: 1024px) calc((100vw - 8rem) / 4), (min-width: 640px) calc((100vw - 4rem) / 2), calc(100vw - 2rem)" />
                     <source
                       type="image/webp"
                       srcset="assets/img/portfolio-img/garden-elegance-400.webp 400w, assets/img/portfolio-img/garden-elegance-800.webp 800w, assets/img/portfolio-img/garden-elegance-1200.webp 1200w"
-                      sizes="(min-width: 900px) 33vw, (min-width: 640px) 50vw, calc(100vw - 2rem)" />
+                      sizes="(min-width: 1132px) 251px, (min-width: 1024px) calc((100vw - 8rem) / 4), (min-width: 640px) calc((100vw - 4rem) / 2), calc(100vw - 2rem)" />
                     <img
                       src="assets/img/portfolio-img/garden-elegance-800.jpg"
                       srcset="assets/img/portfolio-img/garden-elegance-400.jpg 400w, assets/img/portfolio-img/garden-elegance-800.jpg 800w, assets/img/portfolio-img/garden-elegance-1200.jpg 1200w"
-                      sizes="(min-width: 900px) 33vw, (min-width: 640px) 50vw, calc(100vw - 2rem)"
+                      sizes="(min-width: 1132px) 251px, (min-width: 1024px) calc((100vw - 8rem) / 4), (min-width: 640px) calc((100vw - 4rem) / 2), calc(100vw - 2rem)"
                       width="1200"
                       height="900"
                       alt="Wesele plenerowe w ogrodzie"
@@ -183,30 +185,30 @@
                 </button>
               </div>
               <h3 class="card__title">Garden Elegance</h3>
-              <p>Plenerowa ceremonia z pastelową florystyką i naturalnym światłem.</p>
-              <div class="card__taglist">
+              <p class="portfolio__text">Plenerowa ceremonia z pastelową florystyką i naturalnym światłem.</p>
+              <div class="card__taglist portfolio__tags">
                 <span class="badge badge--outline">garden</span>
                 <span class="badge badge--outline">plener</span>
               </div>
             </article>
 
             <!-- Urban Minimal -->
-            <article class="card">
+            <article class="card portfolio__entry">
               <div class="card__image">
                 <button class="card__image-trigger" type="button" data-lightbox-trigger aria-label="Powiększ zdjęcie: Urban Minimal">
                   <picture>
                     <source
                       type="image/avif"
                       srcset="assets/img/portfolio-img/urban-minimal-400.avif 400w, assets/img/portfolio-img/urban-minimal-800.avif 800w, assets/img/portfolio-img/urban-minimal-1200.avif 1200w"
-                      sizes="(min-width: 900px) 33vw, (min-width: 640px) 50vw, calc(100vw - 2rem)" />
+                      sizes="(min-width: 1132px) 251px, (min-width: 1024px) calc((100vw - 8rem) / 4), (min-width: 640px) calc((100vw - 4rem) / 2), calc(100vw - 2rem)" />
                     <source
                       type="image/webp"
                       srcset="assets/img/portfolio-img/urban-minimal-400.webp 400w, assets/img/portfolio-img/urban-minimal-800.webp 800w, assets/img/portfolio-img/urban-minimal-1200.webp 1200w"
-                      sizes="(min-width: 900px) 33vw, (min-width: 640px) 50vw, calc(100vw - 2rem)" />
+                      sizes="(min-width: 1132px) 251px, (min-width: 1024px) calc((100vw - 8rem) / 4), (min-width: 640px) calc((100vw - 4rem) / 2), calc(100vw - 2rem)" />
                     <img
                       src="assets/img/portfolio-img/urban-minimal-800.jpg"
                       srcset="assets/img/portfolio-img/urban-minimal-400.jpg 400w, assets/img/portfolio-img/urban-minimal-800.jpg 800w, assets/img/portfolio-img/urban-minimal-1200.jpg 1200w"
-                      sizes="(min-width: 900px) 33vw, (min-width: 640px) 50vw, calc(100vw - 2rem)"
+                      sizes="(min-width: 1132px) 251px, (min-width: 1024px) calc((100vw - 8rem) / 4), (min-width: 640px) calc((100vw - 4rem) / 2), calc(100vw - 2rem)"
                       width="1200"
                       height="900"
                       alt="Nowoczesne wesele w loftowej przestrzeni"
@@ -216,30 +218,30 @@
                 </button>
               </div>
               <h3 class="card__title">Urban Minimal</h3>
-              <p>Minimalistyczna scenografia, stal i pudrowy róż.</p>
-              <div class="card__taglist">
+              <p class="portfolio__text">Minimalistyczna scenografia, stal i pudrowy róż.</p>
+              <div class="card__taglist portfolio__tags">
                 <span class="badge badge--outline">loft</span>
                 <span class="badge badge--outline">minimal</span>
               </div>
             </article>
 
             <!-- Vineyard Glow -->
-            <article class="card">
+            <article class="card portfolio__entry">
               <div class="card__image">
                 <button class="card__image-trigger" type="button" data-lightbox-trigger aria-label="Powiększ zdjęcie: Vineyard Glow">
                   <picture>
                     <source
                       type="image/avif"
                       srcset="assets/img/portfolio-img/vineyard-glow-400.avif 400w, assets/img/portfolio-img/vineyard-glow-800.avif 800w, assets/img/portfolio-img/vineyard-glow-1200.avif 1200w"
-                      sizes="(min-width: 900px) 33vw, (min-width: 640px) 50vw, calc(100vw - 2rem)" />
+                      sizes="(min-width: 1132px) 251px, (min-width: 1024px) calc((100vw - 8rem) / 4), (min-width: 640px) calc((100vw - 4rem) / 2), calc(100vw - 2rem)" />
                     <source
                       type="image/webp"
                       srcset="assets/img/portfolio-img/vineyard-glow-400.webp 400w, assets/img/portfolio-img/vineyard-glow-800.webp 800w, assets/img/portfolio-img/vineyard-glow-1200.webp 1200w"
-                      sizes="(min-width: 900px) 33vw, (min-width: 640px) 50vw, calc(100vw - 2rem)" />
+                      sizes="(min-width: 1132px) 251px, (min-width: 1024px) calc((100vw - 8rem) / 4), (min-width: 640px) calc((100vw - 4rem) / 2), calc(100vw - 2rem)" />
                     <img
                       src="assets/img/portfolio-img/vineyard-glow-800.jpg"
                       srcset="assets/img/portfolio-img/vineyard-glow-400.jpg 400w, assets/img/portfolio-img/vineyard-glow-800.jpg 800w, assets/img/portfolio-img/vineyard-glow-1200.jpg 1200w"
-                      sizes="(min-width: 900px) 33vw, (min-width: 640px) 50vw, calc(100vw - 2rem)"
+                      sizes="(min-width: 1132px) 251px, (min-width: 1024px) calc((100vw - 8rem) / 4), (min-width: 640px) calc((100vw - 4rem) / 2), calc(100vw - 2rem)"
                       width="1200"
                       height="900"
                       alt="Długi drewniany stół weselny z białą florystyką i plecionymi krzesłami"
@@ -249,30 +251,30 @@
                 </button>
               </div>
               <h3 class="card__title">Vineyard Glow</h3>
-              <p>Kolacje przy długim stole i miękkie światło girland.</p>
-              <div class="card__taglist">
+              <p class="portfolio__text">Kolacje przy długim stole i miękkie światło girland.</p>
+              <div class="card__taglist portfolio__tags">
                 <span class="badge badge--outline">winnica</span>
                 <span class="badge badge--outline">romantycznie</span>
               </div>
             </article>
 
             <!-- Modern Classic -->
-            <article class="card">
+            <article class="card portfolio__entry">
               <div class="card__image">
                 <button class="card__image-trigger" type="button" data-lightbox-trigger aria-label="Powiększ zdjęcie: Modern Classic">
                   <picture>
                     <source
                       type="image/avif"
                       srcset="assets/img/portfolio-img/modern-classic-400.avif 400w, assets/img/portfolio-img/modern-classic-800.avif 800w, assets/img/portfolio-img/modern-classic-1200.avif 1200w"
-                      sizes="(min-width: 900px) 33vw, (min-width: 640px) 50vw, calc(100vw - 2rem)" />
+                      sizes="(min-width: 1132px) 251px, (min-width: 1024px) calc((100vw - 8rem) / 4), (min-width: 640px) calc((100vw - 4rem) / 2), calc(100vw - 2rem)" />
                     <source
                       type="image/webp"
                       srcset="assets/img/portfolio-img/modern-classic-400.webp 400w, assets/img/portfolio-img/modern-classic-800.webp 800w, assets/img/portfolio-img/modern-classic-1200.webp 1200w"
-                      sizes="(min-width: 900px) 33vw, (min-width: 640px) 50vw, calc(100vw - 2rem)" />
+                      sizes="(min-width: 1132px) 251px, (min-width: 1024px) calc((100vw - 8rem) / 4), (min-width: 640px) calc((100vw - 4rem) / 2), calc(100vw - 2rem)" />
                     <img
                       src="assets/img/portfolio-img/modern-classic-800.jpg"
                       srcset="assets/img/portfolio-img/modern-classic-400.jpg 400w, assets/img/portfolio-img/modern-classic-800.jpg 800w, assets/img/portfolio-img/modern-classic-1200.jpg 1200w"
-                      sizes="(min-width: 900px) 33vw, (min-width: 640px) 50vw, calc(100vw - 2rem)"
+                      sizes="(min-width: 1132px) 251px, (min-width: 1024px) calc((100vw - 8rem) / 4), (min-width: 640px) calc((100vw - 4rem) / 2), calc(100vw - 2rem)"
                       width="1200"
                       height="900"
                       alt="Elegancka sala weselna z kryształowym żyrandolem, kremowymi tkaninami i białymi stołami"
@@ -282,30 +284,30 @@
                 </button>
               </div>
               <h3 class="card__title">Modern Classic</h3>
-              <p>Czyste linie, kremowe tekstylia i delikatne złote akcenty.</p>
-              <div class="card__taglist">
+              <p class="portfolio__text">Czyste linie, kremowe tekstylia i delikatne złote akcenty.</p>
+              <div class="card__taglist portfolio__tags">
                 <span class="badge badge--outline">nowoczesne</span>
                 <span class="badge badge--outline">klasyka</span>
               </div>
             </article>
 
             <!-- Intimate Boutique -->
-            <article class="card">
+            <article class="card portfolio__entry">
               <div class="card__image">
                 <button class="card__image-trigger" type="button" data-lightbox-trigger aria-label="Powiększ zdjęcie: Intimate Boutique">
                   <picture>
                     <source
                       type="image/avif"
                       srcset="assets/img/portfolio-img/intimate-boutique-400.avif 400w, assets/img/portfolio-img/intimate-boutique-800.avif 800w, assets/img/portfolio-img/intimate-boutique-1200.avif 1200w"
-                      sizes="(min-width: 900px) 33vw, (min-width: 640px) 50vw, calc(100vw - 2rem)" />
+                      sizes="(min-width: 1132px) 251px, (min-width: 1024px) calc((100vw - 8rem) / 4), (min-width: 640px) calc((100vw - 4rem) / 2), calc(100vw - 2rem)" />
                     <source
                       type="image/webp"
                       srcset="assets/img/portfolio-img/intimate-boutique-400.webp 400w, assets/img/portfolio-img/intimate-boutique-800.webp 800w, assets/img/portfolio-img/intimate-boutique-1200.webp 1200w"
-                      sizes="(min-width: 900px) 33vw, (min-width: 640px) 50vw, calc(100vw - 2rem)" />
+                      sizes="(min-width: 1132px) 251px, (min-width: 1024px) calc((100vw - 8rem) / 4), (min-width: 640px) calc((100vw - 4rem) / 2), calc(100vw - 2rem)" />
                     <img
                       src="assets/img/portfolio-img/intimate-boutique-800.jpg"
                       srcset="assets/img/portfolio-img/intimate-boutique-400.jpg 400w, assets/img/portfolio-img/intimate-boutique-800.jpg 800w, assets/img/portfolio-img/intimate-boutique-1200.jpg 1200w"
-                      sizes="(min-width: 900px) 33vw, (min-width: 640px) 50vw, calc(100vw - 2rem)"
+                      sizes="(min-width: 1132px) 251px, (min-width: 1024px) calc((100vw - 8rem) / 4), (min-width: 640px) calc((100vw - 4rem) / 2), calc(100vw - 2rem)"
                       width="1200"
                       height="900"
                       alt="Kameralny stół weselny w plenerze z białymi krzesłami i delikatną dekoracją kwiatową"
@@ -315,30 +317,30 @@
                 </button>
               </div>
               <h3 class="card__title">Intimate Boutique</h3>
-              <p>Kameralne przyjęcie z personalizowanym menu i muzyką na żywo.</p>
-              <div class="card__taglist">
+              <p class="portfolio__text">Kameralne przyjęcie z personalizowanym menu i muzyką na żywo.</p>
+              <div class="card__taglist portfolio__tags">
                 <span class="badge badge--outline">boutique</span>
                 <span class="badge badge--outline">intymnie</span>
               </div>
             </article>
 
             <!-- Modern Glam -->
-            <article class="card">
+            <article class="card portfolio__entry">
               <div class="card__image">
                 <button class="card__image-trigger" type="button" data-lightbox-trigger aria-label="Powiększ zdjęcie: Modern Glam">
                   <picture>
                     <source
                       type="image/avif"
                       srcset="assets/img/portfolio-img/modern-glam-400.avif 400w, assets/img/portfolio-img/modern-glam-800.avif 800w, assets/img/portfolio-img/modern-glam-1200.avif 1200w"
-                      sizes="(min-width: 900px) 33vw, (min-width: 640px) 50vw, calc(100vw - 2rem)" />
+                      sizes="(min-width: 1132px) 251px, (min-width: 1024px) calc((100vw - 8rem) / 4), (min-width: 640px) calc((100vw - 4rem) / 2), calc(100vw - 2rem)" />
                     <source
                       type="image/webp"
                       srcset="assets/img/portfolio-img/modern-glam-400.webp 400w, assets/img/portfolio-img/modern-glam-800.webp 800w, assets/img/portfolio-img/modern-glam-1200.webp 1200w"
-                      sizes="(min-width: 900px) 33vw, (min-width: 640px) 50vw, calc(100vw - 2rem)" />
+                      sizes="(min-width: 1132px) 251px, (min-width: 1024px) calc((100vw - 8rem) / 4), (min-width: 640px) calc((100vw - 4rem) / 2), calc(100vw - 2rem)" />
                     <img
                       src="assets/img/portfolio-img/modern-glam-800.jpg"
                       srcset="assets/img/portfolio-img/modern-glam-400.jpg 400w, assets/img/portfolio-img/modern-glam-800.jpg 800w, assets/img/portfolio-img/modern-glam-1200.jpg 1200w"
-                      sizes="(min-width: 900px) 33vw, (min-width: 640px) 50vw, calc(100vw - 2rem)"
+                      sizes="(min-width: 1132px) 251px, (min-width: 1024px) calc((100vw - 8rem) / 4), (min-width: 640px) calc((100vw - 4rem) / 2), calc(100vw - 2rem)"
                       width="1200"
                       height="900"
                       alt="Elegancki stół weselny z białą florystyką, kryształowymi kieliszkami i ciepłym światłem"
@@ -348,30 +350,30 @@
                 </button>
               </div>
               <h3 class="card__title">Modern Glam</h3>
-              <p>Kryształowe detale, szampańskie barwy i światło świec.</p>
-              <div class="card__taglist">
+              <p class="portfolio__text">Kryształowe detale, szampańskie barwy i światło świec.</p>
+              <div class="card__taglist portfolio__tags">
                 <span class="badge badge--outline">glam</span>
                 <span class="badge badge--outline">wieczór</span>
               </div>
             </article>
 
             <!-- Soft Boho -->
-            <article class="card">
+            <article class="card portfolio__entry">
               <div class="card__image">
                 <button class="card__image-trigger" type="button" data-lightbox-trigger aria-label="Powiększ zdjęcie: Soft Boho">
                   <picture>
                     <source
                       type="image/avif"
                       srcset="assets/img/portfolio-img/soft-boho-400.avif 400w, assets/img/portfolio-img/soft-boho-800.avif 800w, assets/img/portfolio-img/soft-boho-1200.avif 1200w"
-                      sizes="(min-width: 900px) 33vw, (min-width: 640px) 50vw, calc(100vw - 2rem)" />
+                      sizes="(min-width: 1132px) 251px, (min-width: 1024px) calc((100vw - 8rem) / 4), (min-width: 640px) calc((100vw - 4rem) / 2), calc(100vw - 2rem)" />
                     <source
                       type="image/webp"
                       srcset="assets/img/portfolio-img/soft-boho-400.webp 400w, assets/img/portfolio-img/soft-boho-800.webp 800w, assets/img/portfolio-img/soft-boho-1200.webp 1200w"
-                      sizes="(min-width: 900px) 33vw, (min-width: 640px) 50vw, calc(100vw - 2rem)" />
+                      sizes="(min-width: 1132px) 251px, (min-width: 1024px) calc((100vw - 8rem) / 4), (min-width: 640px) calc((100vw - 4rem) / 2), calc(100vw - 2rem)" />
                     <img
                       src="assets/img/portfolio-img/soft-boho-800.jpg"
                       srcset="assets/img/portfolio-img/soft-boho-400.jpg 400w, assets/img/portfolio-img/soft-boho-800.jpg 800w, assets/img/portfolio-img/soft-boho-1200.jpg 1200w"
-                      sizes="(min-width: 900px) 33vw, (min-width: 640px) 50vw, calc(100vw - 2rem)"
+                      sizes="(min-width: 1132px) 251px, (min-width: 1024px) calc((100vw - 8rem) / 4), (min-width: 640px) calc((100vw - 4rem) / 2), calc(100vw - 2rem)"
                       width="1200"
                       height="900"
                       alt="Plenerowa aleja ślubna z białą florystyką, zielenią i naturalnym światłem"
@@ -381,30 +383,30 @@
                 </button>
               </div>
               <h3 class="card__title">Soft Boho</h3>
-              <p>Naturalne tkaniny, beże i ręcznie robione dekoracje.</p>
-              <div class="card__taglist">
+              <p class="portfolio__text">Naturalne tkaniny, beże i ręcznie robione dekoracje.</p>
+              <div class="card__taglist portfolio__tags">
                 <span class="badge badge--outline">boho</span>
                 <span class="badge badge--outline">naturalnie</span>
               </div>
             </article>
 
             <!-- Art Deco Night -->
-            <article class="card">
+            <article class="card portfolio__entry">
               <div class="card__image">
                 <button class="card__image-trigger" type="button" data-lightbox-trigger aria-label="Powiększ zdjęcie: Art Deco Night">
                   <picture>
                     <source
                       type="image/avif"
                       srcset="assets/img/portfolio-img/art-deco-night-400.avif 400w, assets/img/portfolio-img/art-deco-night-800.avif 800w, assets/img/portfolio-img/art-deco-night-1200.avif 1200w"
-                      sizes="(min-width: 900px) 33vw, (min-width: 640px) 50vw, calc(100vw - 2rem)" />
+                      sizes="(min-width: 1132px) 251px, (min-width: 1024px) calc((100vw - 8rem) / 4), (min-width: 640px) calc((100vw - 4rem) / 2), calc(100vw - 2rem)" />
                     <source
                       type="image/webp"
                       srcset="assets/img/portfolio-img/art-deco-night-400.webp 400w, assets/img/portfolio-img/art-deco-night-800.webp 800w, assets/img/portfolio-img/art-deco-night-1200.webp 1200w"
-                      sizes="(min-width: 900px) 33vw, (min-width: 640px) 50vw, calc(100vw - 2rem)" />
+                      sizes="(min-width: 1132px) 251px, (min-width: 1024px) calc((100vw - 8rem) / 4), (min-width: 640px) calc((100vw - 4rem) / 2), calc(100vw - 2rem)" />
                     <img
                       src="assets/img/portfolio-img/art-deco-night-800.jpg"
                       srcset="assets/img/portfolio-img/art-deco-night-400.jpg 400w, assets/img/portfolio-img/art-deco-night-800.jpg 800w, assets/img/portfolio-img/art-deco-night-1200.jpg 1200w"
-                      sizes="(min-width: 900px) 33vw, (min-width: 640px) 50vw, calc(100vw - 2rem)"
+                      sizes="(min-width: 1132px) 251px, (min-width: 1024px) calc((100vw - 8rem) / 4), (min-width: 640px) calc((100vw - 4rem) / 2), calc(100vw - 2rem)"
                       width="1200"
                       height="900"
                       alt="Wieczorna scena weselna z geometrycznymi dekoracjami, złotymi detalami i teatralnym światłem"
@@ -414,8 +416,8 @@
                 </button>
               </div>
               <h3 class="card__title">Art Deco Night</h3>
-              <p>Geometria, ciemne tony i teatralne oświetlenie.</p>
-              <div class="card__taglist">
+              <p class="portfolio__text">Geometria, ciemne tony i teatralne oświetlenie.</p>
+              <div class="card__taglist portfolio__tags">
                 <span class="badge badge--outline">art deco</span>
                 <span class="badge badge--outline">noc</span>
               </div>

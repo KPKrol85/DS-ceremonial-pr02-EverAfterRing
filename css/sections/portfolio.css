@@ -1,0 +1,183 @@
+/* Portfolio gallery: “Wybrane historie” on `realizacje.html`.
+   The first story opens at plate size with its caption beside the photograph; the other eight
+   follow as a flat index on a fine rule, like the planning guide. Every photograph keeps its
+   native 4:3 frame, so nothing is recropped. Entries keep the `.card` structure that
+   `js/modules/lightbox.js` reads (`.card`, `.card__title`, `.card__title + p` and the trigger's
+   `picture`), together with the shared image control, hover border and inset focus ring; only the
+   raised card chrome is removed here. The `sizes` lists in the markup follow the column widths
+   below, so a change to either needs the other. */
+
+/* Without a white card behind it, the muted text tone falls just under 4.5:1 on the light muted
+   section surface; the introduction, captions and tags take the same deeper mix as the guide copy. */
+.portfolio {
+  --portfolio-copy: color-mix(in srgb, var(--color-text-muted) 80%, var(--color-text));
+}
+
+.portfolio__intro .section__meta {
+  color: var(--portfolio-copy);
+}
+
+.portfolio__feature,
+.portfolio__entry {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* Tags sit on the section surface, so the pill outline takes the editorial rule colour. */
+.portfolio__tags .badge {
+  border-color: var(--color-rule);
+  color: var(--portfolio-copy);
+}
+
+/* Featured scene */
+.portfolio__feature {
+  display: grid;
+  gap: var(--space-5);
+}
+
+/* Below 640px the container gutter is 1rem, so the lead photograph runs edge to edge. */
+.portfolio__media {
+  position: relative;
+  margin: 0 -1rem;
+  border-inline-width: 0;
+  border-radius: 0;
+}
+
+/* The fine inner line that frames the home cover marks the lead photograph. It never takes
+   pointer input, so the image control underneath keeps every gesture and its inset focus ring. */
+.portfolio__media::after {
+  content: "";
+  position: absolute;
+  inset: var(--space-3);
+  border: 1px solid var(--color-hero-frame);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.portfolio__caption {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-rule);
+}
+
+.portfolio__title {
+  max-width: 12em;
+  margin-bottom: var(--space-3);
+  font-size: clamp(2rem, 1.6rem + 1.4vw, 2.6rem);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.05;
+  letter-spacing: var(--letter-spacing-tight);
+}
+
+.portfolio__standfirst {
+  max-width: 24em;
+  margin-bottom: 0;
+  color: var(--color-text);
+  font-family: var(--font-serif);
+  font-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.45rem);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-compact);
+}
+
+.portfolio__feature .portfolio__tags {
+  margin-top: var(--space-4);
+}
+
+/* Index */
+.portfolio__index {
+  display: grid;
+  gap: var(--space-7) var(--space-6);
+  margin-top: var(--space-7);
+  padding-top: var(--space-7);
+  border-top: 1px solid var(--color-rule);
+}
+
+.portfolio__entry .card__title {
+  margin-bottom: var(--space-2);
+}
+
+.portfolio__text {
+  margin-bottom: 0;
+  color: var(--portfolio-copy);
+}
+
+@media (min-width: 640px) {
+  .portfolio__media {
+    margin: 0;
+    border-inline-width: 1px;
+    border-radius: var(--radius-sm);
+  }
+
+  /* Under the full-width photograph the caption reads as a title beside its standfirst. */
+  .portfolio__caption {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    column-gap: var(--space-6);
+    align-items: start;
+  }
+
+  .portfolio__title {
+    grid-row: span 2;
+    margin-bottom: 0;
+  }
+
+  /* A parent row gap would also open inside the shared tracks below and loosen each caption, so
+     the space between index rows is carried by the entries that start a new row instead. */
+  .portfolio__index {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 0;
+  }
+
+  .portfolio__entry:nth-child(n + 3) {
+    padding-top: var(--space-7);
+  }
+
+  /* Side-by-side entries share row tracks, so titles, descriptions and tags start on common
+     lines whatever the description length. */
+  @supports (grid-template-rows: subgrid) {
+    .portfolio__entry {
+      display: grid;
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+      row-gap: 0;
+    }
+  }
+}
+
+@media (min-width: 900px) {
+  .portfolio__intro > h2 {
+    font-size: var(--font-size-xxl);
+  }
+}
+
+/* The photograph takes five eighths of the row and the caption settles at its foot. Four index
+   columns of equal width follow, so the eight entries close in two full rows. */
+@media (min-width: 1024px) {
+  .portfolio__feature {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
+    column-gap: var(--space-8);
+    align-items: end;
+  }
+
+  .portfolio__caption {
+    display: block;
+  }
+
+  .portfolio__title {
+    margin-bottom: var(--space-4);
+  }
+
+  .portfolio__index {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .portfolio__entry:nth-child(n + 3) {
+    padding-top: 0;
+  }
+
+  .portfolio__entry:nth-child(n + 5) {
+    padding-top: var(--space-7);
+  }
+}
