@@ -94,17 +94,9 @@ P1 establishes the direction or shapes a principal page. P2 extends that directi
 
 ### IMP-DESIGN-03 — Open the portfolio with a featured scene
 
-- **Status:** Proposed
-- **Priority:** P1
-- **Affected area:** Portfolio introduction and “Wybrane historie” gallery.
-- **Evidence:** **Source and Visual** — The standalone couple photograph precedes nine equally framed cards. At 1440 px the ninth card stands alone in the third row. At 390 px the cards repeat in one column. The existing lightbox already presents a photograph with its own title and description. [Portfolio](realizacje.html#L81) · [Cards](css/components/cards.css) · [Lightbox module](js/modules/lightbox.js)
-- **Current state:** All nine gallery entries use the same 4:3 image frame, title, description and tags. Each image control opens the shared lightbox.
-- **Design judgment:** The current composition supports browsing. A selected scene could establish a focal point and give the remaining images a more deliberate cadence.
-- **Proposed improvement:** Give the first approved scene a larger presentation with its caption visibly adjacent, followed by an ordered index of the other eight. Use Royal Classic as an initial layout candidate because its room view holds detail at larger scale and it is already first in the DOM. Let the introductory couple image act as a preface. Keep the home preview as the short selection that leads to the full gallery.
-- **Expected value:** Creates an editorial opening, gives the nine scenes a readable visual sequence and preserves the lightbox as the point of closer inspection.
-- **Implementation scope:** Review the lead layout and gallery index first, then integrate approved images and captions in the page's HTML and scoped styles. Retain the nine entries, their named image controls, the gesture hint, image alternatives, responsive picture sources, native dialog and focus return. If the owner selects a different lead, make its visible and DOM positions agree.
-- **Dependencies:** Confirm the intended Vineyard Glow and Modern Glam pairing, the provenance and suitable crops for images used at greater scale, and the gallery's editorial framing.
-- **Acceptance criteria:** At 1440, 820 and 390 px in both themes, there is one larger lead with a legible adjacent caption and eight regular entries. Narrow screens preserve a single ordered stream, with the subject clear inside the lead crop. All nine controls are reachable and open the correct enlarged image and caption by their supported keyboard, mouse and touch paths. Confirm Escape/close behavior, focus return, 200% zoom and short landscape with the approved assets.
+- **Status:** COMPLETED — implemented and verified.
+- **Result:** The gallery opens with Royal Classic as a featured scene: an uncropped 4:3 photograph with a fine inner frame line and a ruled caption beside it from 1024 px, below it on narrower screens and edge to edge below 640 px. The other eight entries follow in their original order as a flat ruled index of four, two or one columns with row-aligned captions and `sizes` matched to the new widths. Content, lightbox controls and the portfolio hero are unchanged.
+- **Verification:** Playwright renders at 1440, 1024/1023, 820, 640/639, 390 and 320 px in both themes, at 200% zoom and in 844 × 390 and 667 × 375 landscape showed no horizontal overflow, visual order matching the DOM, gallery text contrast of at least 5.51:1 and visible focus; the portfolio hero and home preview were unchanged by the new stylesheet. All nine controls opened the correct image, title and description by double-click, Enter, Space and tap, closed by Escape, close button and backdrop, and restored focus in dev and production preview; `npm run check`, `git diff --check` and `tests/portfolio-lightbox.spec.js` passed. Checks used Chromium only and the current photographs, in which Vineyard Glow and Modern Glam share one image (merged into `modern-glam-*` files by the build) and 1200 × 900 sources limit lead sharpness on high-density screens; by owner decision, photo replacement and re-verification are a separate task.
 - **Impact:** High
 - **Effort:** Medium
 
