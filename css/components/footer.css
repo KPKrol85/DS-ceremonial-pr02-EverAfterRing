@@ -9,6 +9,12 @@
   color: var(--color-footer-text);
 }
 
+/* After a closing invitation, its rule already opens the shared surface, so the footer drops its
+   own lead space; pages without an invitation keep the standalone spacing above. */
+main:has(> .callout:last-child) ~ .site-footer {
+  padding-top: 0;
+}
+
 .footer__grid {
   display: grid;
   gap: var(--space-7);
@@ -125,6 +131,6 @@
 
 @media (min-width: 960px) {
   .footer__grid {
-    grid-template-columns: 1.4fr 0.75fr 0.9fr 0.75fr;
+    grid-template-columns: var(--closing-columns);
   }
 }

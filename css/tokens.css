@@ -37,9 +37,13 @@
   --color-footer-text: rgba(255, 255, 255, 0.75);
   --color-footer-heading: var(--color-white);
   --color-footer-border: rgba(255, 255, 255, 0.16);
+  /* The closing invitation sits on the footer surface; `--color-callout-bg` remains the rosewood
+     fill of the project notice button. The invitation's contact action is gold in both editions. */
   --color-callout-bg: var(--color-rosewood);
   --color-callout-text: var(--color-white);
   --color-callout-muted: rgba(255, 255, 255, 0.8);
+  --color-callout-action: var(--color-gold);
+  --color-callout-action-text: var(--color-ink);
   --color-hero-glow: rgba(245, 225, 230, 0.4);
   --color-hero-sheen: rgba(255, 255, 255, 0.3);
   --color-hero-border: rgba(198, 167, 122, 0.2);
@@ -120,6 +124,10 @@
   /* Container */
   --container-width: 1100px;
 
+  /* Closing columns: the wide footer grid, shared by the closing invitation so its actions open
+     on the same line as the footer's contact column */
+  --closing-columns: 1.4fr 0.75fr 0.9fr 0.75fr;
+
   /* Section spacing: 3rem up to a 640px viewport, then 7.5vw up to the 6rem reached at 1280px */
   --section-space: clamp(3rem, 7.5vw, 6rem);
 
@@ -154,6 +162,8 @@
   --color-callout-bg: #3a2724;
   --color-callout-text: #fffaf4;
   --color-callout-muted: rgba(248, 239, 230, 0.78);
+  --color-callout-action: var(--color-accent);
+  --color-callout-action-text: var(--color-accent-contrast);
   --color-hero-glow: rgba(217, 189, 143, 0.14);
   --color-hero-sheen: rgba(248, 239, 230, 0.08);
   --color-hero-border: rgba(217, 189, 143, 0.28);

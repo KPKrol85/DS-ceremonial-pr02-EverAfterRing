@@ -1,20 +1,106 @@
-/* Callout Section */
+/* Closing invitation: the last section of the home, portfolio, services and about pages.
+   It opens the footer's surface, so the invitation and the footer read as one closing chapter;
+   a fine gold rule hands over from the invitation to the footer's utility content. Contact is the
+   single filled action in both editions and the packages offer follows as a quieter text link.
+   From 960px the heading and actions take the footer's column lines (`--closing-columns`), with
+   the actions opening above the footer's contact column. */
 
 .callout {
-  background: var(--color-callout-bg);
+  padding-top: var(--section-space);
+  background: var(--color-footer-bg);
   color: var(--color-callout-text);
-  padding: var(--space-7) 0;
 }
 
-.callout p {
+.callout__inner {
+  display: grid;
+  padding-bottom: var(--space-7);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-callout-action) 45%, transparent);
+}
+
+.callout__title {
+  max-width: 15em;
+  margin-bottom: var(--space-4);
+  font-size: clamp(2rem, 1.55rem + 1.6vw, 2.75rem);
+  line-height: 1.08;
+  letter-spacing: var(--letter-spacing-tight);
+}
+
+.callout__text {
+  max-width: 44ch;
+  margin-bottom: 0;
   color: var(--color-callout-muted);
+  font-size: var(--font-size-sm);
 }
 
 .callout__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
-  margin-top: var(--space-4);
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  margin-top: var(--space-6);
 }
 
+.callout__contact,
+.callout__link {
+  min-height: 2.75rem;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+}
 
+.callout__contact {
+  padding: var(--space-3) var(--space-5);
+  background: var(--color-callout-action);
+  color: var(--color-callout-action-text);
+}
+
+.callout__contact:hover {
+  background: color-mix(in srgb, var(--color-callout-action) 70%, var(--color-callout-text));
+  color: var(--color-callout-action-text);
+}
+
+.callout__link {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 2px;
+  color: var(--color-callout-text);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--color-callout-action) 70%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.45em;
+  transition:
+    color var(--transition-fast),
+    text-decoration-color var(--transition-fast);
+}
+
+.callout__link:hover {
+  color: var(--color-callout-action);
+  text-decoration-color: currentColor;
+}
+
+/* The shared focus ring is a translucent gold shadow; on the dark closing surface and beside the
+   gold fill a solid, offset gold outline keeps focus clearly visible. */
+.callout__contact:focus-visible,
+.callout__link:focus-visible {
+  outline: 2px solid var(--color-callout-action);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+@media (min-width: 960px) {
+  .callout__inner {
+    grid-template-columns: var(--closing-columns);
+    column-gap: var(--space-7);
+  }
+
+  .callout__title,
+  .callout__text {
+    grid-column: 1 / 3;
+  }
+
+  .callout__actions {
+    grid-column: 3 / -1;
+    grid-row: 1 / 3;
+    align-self: end;
+    margin-top: 0;
+  }
+}

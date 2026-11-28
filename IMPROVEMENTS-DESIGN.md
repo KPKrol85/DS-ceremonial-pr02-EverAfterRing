@@ -102,17 +102,9 @@ P1 establishes the direction or shapes a principal page. P2 extends that directi
 
 ### IMP-DESIGN-04 — Finish the main pages with a single invitation
 
-- **Status:** Proposed
-- **Priority:** P2
-- **Affected area:** Existing home, portfolio, services and about callouts and their visual handoff to the shared footer.
-- **Evidence:** **Source and Visual** — All four callouts put contact first with `.button--light` and packages second with `.button--primary`. Light mode shows a light contact pill on rosewood. The sampled dark home and portfolio use a gold fill on the package link and a darker contact pill. The mobile footer below is a long stack of four distinct groups. **Historical** — The service and about closing destinations were established in the UX cycle. [Home callout](index.html#L379) · [Portfolio callout](realizacje.html#L428) · [Button styles](css/components/buttons.css) · [Footer](partials/footer.html) · [Completed UX work](docs/archive/improvements/IMPROVEMENTS-UX-2026-11-15.md)
-- **Current state:** A full-width invitation precedes the footer. It contains a heading, supporting sentence and two links. The footer has its own brand, navigation, author contact, social and legal content.
-- **Design judgment:** The closing title and contact action can provide a quieter ending after the portfolio imagery. Their relationship should read consistently in both editions, including the point where the author and legal information take over.
-- **Proposed improvement:** Use the closing heading and contact action as a paired focal point. Treat the package link as the quieter next step, with a consistent contrast relationship in both themes. Carry a shared alignment and fine divider into the handoff to the footer so the invitation and the utility material have distinct visual roles.
-- **Expected value:** Gives four journeys a deliberate finish and keeps the author attribution visible in the site's final composition.
-- **Implementation scope:** Scope the treatment to existing callouts and their junction with the footer. Preserve all current link labels, targets and order, footer groups, author disclosure and notice behavior. Verify that the standalone footer still works on pages without a callout.
-- **Dependencies:** Direction approval and shared material roles. This work can proceed independently of the planning and gallery layouts.
-- **Acceptance criteria:** At 1440, 820 and 390 px in both themes the contact action receives the strongest visual emphasis, with the package link readable, recognisably interactive and reachable in its existing tab order. Check foreground, control and focus contrast on both callout surfaces. Confirm wrapping at 200% zoom and readable author and legal links on mobile and on a page without a callout.
+- **Status:** COMPLETED — implemented and verified.
+- **Result:** The home, portfolio, services and about callouts open the footer surface as an editorial invitation: a larger serif heading and supporting line, a gold filled contact action in both themes and the packages offer as an underlined text link, with the actions on the footer contact column line from 960 px. A fine gold rule hands over to the footer, which drops its lead space only after an invitation, so pages without one keep the standalone footer.
+- **Verification:** Playwright renders at 1440, 820, 390, 720 and 320 px (the last two as 200% zoom) in both themes showed no overflow, original labels, destinations and tab order (contact, packages, footer), solid gold focus outlines and contrast of at least 6.7:1 for the contact label and 10.25:1 for other invitation text; reduced motion collapsed both transitions. Against a HEAD baseline on eight pages, computed styles outside the callouts were unchanged apart from the intended footer lead space, including global buttons, the `oferta.html` footer and the project notice button; `npm run check`, `npm run build` and `git diff --check` passed, using Chromium only.
 - **Impact:** Medium
 - **Effort:** Small
 
