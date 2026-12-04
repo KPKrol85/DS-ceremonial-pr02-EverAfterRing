@@ -309,6 +309,7 @@ Zakres nie obejmuje formalnego audytu zgodności — powyższe punkty opisują z
 - Obrazy są dostarczane przez element `picture` z wariantami AVIF i WebP oraz fallbackiem JPG; `srcset` i `sizes` są zdefiniowane dla każdego wariantu.
 - Obrazy mają jawne atrybuty `width` i `height` oraz `decoding="async"`; obrazy poza pierwszym widokiem używają `loading="lazy"`.
 - `scripts/optimize-images.mjs` zapisuje JPG z `quality: 82` i `mozjpeg`, WebP z `quality: 80` oraz AVIF z `quality: 50`, bez powiększania obrazów źródłowych.
+- Warianty mają szerokości 400, 800 i 1200 px — z pominięciem większych od źródła — oraz natywną szerokość źródła po zastosowaniu orientacji EXIF. Skrypt sprawdza wymiary każdego zapisanego pliku, wykonuje jednocześnie najwyżej dwie operacje Sharp i raportuje liczbę oraz rozmiar wariantów w każdym formacie.
 - Fonty są hostowane lokalnie jako subsety WOFF2 z `font-display: swap` i podziałem `unicode-range` na `latin` oraz `latin-ext`.
 - Runtime nie zawiera zależności zewnętrznych ani frameworka.
 
@@ -328,7 +329,7 @@ Repozytorium nie zawiera wyników pomiarów wydajności, dlatego powyższe punkt
 - Nowa strona wymaga dodania wpisu w tablicy `htmlPages` w `scripts/html-shell.mjs` — ta sama lista definiuje wejścia MPA w `vite.config.js` — a strona należąca do nawigacji głównej dodatkowo w `primaryNavPages` oraz w `partials/header.html`; adresy publiczne dodaje się do `sitemap.xml`.
 - Nowy plik CSS wymaga zarejestrowania importu w `css/main.css`, a nowy moduł JS — wywołania w `js/app.js`.
 - Selektory DOM definiuje lokalnie moduł, który z nich korzysta; projekt nie ma wspólnego rejestru selektorów.
-- Nowe obrazy dodaje się do `assets/img-src/` i generuje komendą `npm run optimize:images`; katalog `assets/img/` zawiera pliki wygenerowane, ale wersjonowane w repozytorium.
+- Nowe obrazy dodaje się do `assets/img-src/` i generuje komendą `npm run optimize:images`; katalog `assets/img/` zawiera pliki wygenerowane, ale wersjonowane w repozytorium. Nazwa źródła bez rozszerzenia musi być unikalna w swoim katalogu bez względu na rozszerzenie i wielkość liter — przy kolizji nazw lub nieczytelnym źródle skrypt kończy się błędem przed zapisaniem wariantów. Nieaktualne warianty są tylko raportowane, nigdy usuwane.
 - Katalog `dist/` jest generowany i wykluczony z repozytorium — nie należy edytować go ręcznie.
 - Klucze `localStorage` są zduplikowane w `js/theme-bootstrap.js` i `js/modules/theme.js`; zmiana klucza wymaga aktualizacji obu plików oraz dokumentów prawnych, które go opisują.
 
@@ -651,6 +652,7 @@ A formal conformance audit is out of scope — the points above describe impleme
 - Images are delivered through the `picture` element with AVIF and WebP variants and a JPG fallback; `srcset` and `sizes` are defined for every variant.
 - Images carry explicit `width` and `height` attributes and `decoding="async"`; images below the first viewport use `loading="lazy"`.
 - `scripts/optimize-images.mjs` writes JPG at `quality: 82` with `mozjpeg`, WebP at `quality: 80`, and AVIF at `quality: 50`, without enlarging source images.
+- Variants are generated at 400, 800, and 1200 px — skipping widths above the source — plus the source's native width after EXIF orientation. The script verifies the dimensions of every written file, runs at most two Sharp operations at a time, and reports variant counts and sizes per format.
 - Fonts are hosted locally as WOFF2 subsets with `font-display: swap` and `unicode-range` splitting into `latin` and `latin-ext`.
 - The runtime contains no external dependencies and no framework.
 
@@ -670,7 +672,7 @@ The repository contains no performance measurements, so the points above describ
 - A new page requires an entry in the `htmlPages` array in `scripts/html-shell.mjs` — the same list defines the MPA entries in `vite.config.js`; a page belonging to the primary navigation additionally requires entries in `primaryNavPages` and in `partials/header.html`, and public URLs are added to `sitemap.xml`.
 - A new CSS file requires an import registered in `css/main.css`, and a new JS module requires a call in `js/app.js`.
 - DOM selectors are defined locally in the module that uses them; the project has no shared selector registry.
-- New images are added to `assets/img-src/` and generated with `npm run optimize:images`; `assets/img/` holds generated files that are nevertheless version-controlled.
+- New images are added to `assets/img-src/` and generated with `npm run optimize:images`; `assets/img/` holds generated files that are nevertheless version-controlled. A source's basename must be unique within its directory regardless of extension and letter case — on a name collision or an unreadable source the script exits with an error before writing any variant. Stale variants are reported, never deleted.
 - The `dist/` directory is generated and excluded from the repository — it must not be edited manually.
 - The `localStorage` keys are duplicated in `js/theme-bootstrap.js` and `js/modules/theme.js`; changing a key requires updating both files and the legal documents that describe it.
 
