@@ -2,7 +2,7 @@ import { qs, qsa } from "../utils.js";
 
 // The card markup declares the layout width of each portfolio image; the lightbox renders the
 // same image at up to the container width, so the enlarged copy asks for that size instead and
-// the existing 1200px candidates are used where the viewport needs them.
+// the larger candidates, up to the native 1448px variant, are used where the viewport needs them.
 const LIGHTBOX_SIZES = "(min-width: 1200px) 1100px, 92vw";
 
 export const initLightbox = () => {

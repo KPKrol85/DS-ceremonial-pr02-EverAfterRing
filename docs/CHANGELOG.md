@@ -45,6 +45,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 * Redesigned the home benefits, home planning process, and service chapters as a flat editorial guide with ruled entries and ring-marked numbered sequences, keeping package cards boxed and service fragment headings clear of the sticky header.
 * Redesigned the `realizacje.html` gallery as a featured Royal Classic scene with an adjacent caption followed by a flat four-column index of the other eight stories, preserving their content, order, and lightbox controls.
 * Redesigned the closing callouts on the home, portfolio, services, and about pages as an editorial invitation on the footer surface, with a gold contact action that leads in both themes, a quieter packages link, and a fine rule into the footer.
+* Replaced all hero and portfolio photographs with a cohesive native-resolution collection, giving the utility pages a dedicated image, every photograph accurate alternative text, and standard heroes and home previews layout-derived responsive `sizes`, and removed the obsolete variants.
 
 ### Removed
 

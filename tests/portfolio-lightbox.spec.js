@@ -25,7 +25,11 @@ test("a portfolio image opens the shared lightbox and returns focus when it clos
   await expect(lightbox.getByRole("heading", { name: FIRST_TITLE })).toBeVisible();
   await expect(lightbox.getByText(FIRST_DESCRIPTION)).toBeVisible();
   // The enlarged copy carries the card image's own alternative text.
-  await expect(lightbox.getByRole("img", { name: "Klasyczna aranżacja sali balowej" })).toBeVisible();
+  await expect(
+    lightbox.getByRole("img", {
+      name: "Pałacowa sala balowa z kryształowym żyrandolem, złoconymi sztukateriami i stołami w świetle świec"
+    })
+  ).toBeVisible();
 
   // A modal dialog moves focus into itself, and the close control is its first focusable element.
   const close = lightbox.getByRole("button", { name: "Zamknij powiększenie" });
