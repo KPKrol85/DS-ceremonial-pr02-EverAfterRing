@@ -84,6 +84,9 @@ Ten adres jest zadeklarowany jako kanoniczny w metadanych stron indeksowanych, w
 
 ```text
 .
+├── .github/
+│   └── workflows/
+│       └── ci.yml          # workflow weryfikacji GitHub Actions
 ├── assets/
 │   ├── favicon/            # zasoby ikon i instalacji PWA, w tym site.webmanifest
 │   ├── fonts/              # lokalne subsety WOFF2
@@ -261,6 +264,12 @@ Playwright wymaga jednorazowego pobrania przeglądarki — `npm install` nie rob
 npx playwright install chromium
 ```
 
+### Ciągła integracja (CI)
+
+Workflow `CI` w GitHub Actions uruchamia się po pushu na `main`, dla pull requestów kierowanych do `main` oraz ręcznie z zakładki Actions. Używa Ubuntu 24.04, Node.js 22.x i pamięci podręcznej npm opartej na `package-lock.json`.
+
+CI instaluje zależności przez `npm ci`, sprawdza źródła przez `npm run check` i instaluje Chromium z zależnościami systemowymi przez `npx playwright install --with-deps chromium`. Następnie `npm run test:smoke` buduje wersję produkcyjną do `dist/` i uruchamia smoke testy w Chromium. Wdrożenie odbywa się osobno, ręcznie przez Netlify CLI.
+
 ### Wdrożenie
 
 - Artefaktem przeznaczonym do hostingu jest katalog `dist/`, generowany komendą `npm run build`. Katalog jest wykluczony z repozytorium, więc wdrożenie wymaga wykonania builda.
@@ -427,6 +436,9 @@ This address is declared as canonical in the metadata of the indexable pages, in
 
 ```text
 .
+├── .github/
+│   └── workflows/
+│       └── ci.yml          # GitHub Actions verification workflow
 ├── assets/
 │   ├── favicon/            # icon and PWA installation assets, including site.webmanifest
 │   ├── fonts/              # local WOFF2 subsets
@@ -603,6 +615,12 @@ Playwright requires a one-time browser download — `npm install` does not perfo
 ```bash
 npx playwright install chromium
 ```
+
+### Continuous Integration (CI)
+
+The `CI` workflow in GitHub Actions runs on pushes to `main`, on pull requests targeting `main`, and when dispatched manually from the Actions tab. It uses Ubuntu 24.04, Node.js 22.x, and an npm cache keyed by `package-lock.json`.
+
+CI runs `npm ci` to install dependencies, `npm run check` to verify the source, and `npx playwright install --with-deps chromium` to install Chromium and its system dependencies. `npm run test:smoke` then builds the production site into `dist/` and runs the Chromium smoke tests. Deployment is a separate manual operation through the Netlify CLI.
 
 ### Deployment
 
