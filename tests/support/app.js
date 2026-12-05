@@ -5,8 +5,11 @@ export const PROJECT_NOTICE_STORAGE_KEY = "everafterringProjectNoticeAccepted";
 
 // Every test gets a fresh browser context, so `localStorage` always starts empty. Preconditions
 // are written through an init script because both features read storage before first paint.
+// Playwright also runs init scripts in child frames, so seed the top-level document only.
 export const seedStorage = (page, entries) =>
   page.addInitScript((items) => {
+    if (window !== window.top) return;
+
     for (const [key, value] of Object.entries(items)) {
       window.localStorage.setItem(key, value);
     }

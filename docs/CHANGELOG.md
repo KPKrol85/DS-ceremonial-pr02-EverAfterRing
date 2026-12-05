@@ -99,3 +99,4 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 * Extended `npm run check` to detect inconsistent sitemap registration, canonical URLs, and production origins in site-owned addresses.
 * Unified development and production shared-shell resolution in Vite and removed runtime partial loading.
 * Hardened `npm run optimize:images` to reject source basename collisions and unreadable sources before writing, verify EXIF-oriented variant dimensions, bound concurrent Sharp operations, and report variant counts and sizes per format.
+* Restricted smoke-test storage seeding to top-level documents, preventing false page-load failures when an embedded frame cannot access storage.
