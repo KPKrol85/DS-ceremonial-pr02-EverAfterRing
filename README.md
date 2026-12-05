@@ -282,7 +282,7 @@ CI instaluje zależności przez `npm ci`, sprawdza źródła przez `npm run chec
 - Każda strona zawiera link pomijający prowadzący do `#main`, z widocznym stanem `:focus-visible`.
 - Layout korzysta z semantycznych elementów `header`, `nav`, `main` i `footer`; grupy linków w stopce mają własne etykiety `aria-label`.
 - Przycisk nawigacji używa `aria-expanded` i `aria-controls`, a aktywna pozycja menu jest oznaczana `aria-current="page"`.
-- Otwarty panel nawigacji mobilnej przenosi fokus na pierwszy element interaktywny i utrzymuje go w pułapce fokusa (`js/utils.js`), a zamknięcie przywraca fokus na przycisk.
+- Przeglądarka pomija zamknięty panel nawigacji mobilnej przy ustawianiu fokusa, obsłudze wskaźnika i tworzeniu drzewa dostępności. Otwarty panel przenosi fokus na pierwszy element interaktywny i utrzymuje go w pułapce fokusa (`js/utils.js`), a zamknięcie przywraca fokus na przycisk.
 - Modal informacji o projekcie ma `role="dialog"`, `aria-modal="true"` oraz powiązany tytuł i opis (`aria-labelledby`, `aria-describedby`).
 - Otwarty modal przenosi fokus na kontener dialogu (`tabindex="-1"`) i utrzymuje go w pułapce fokusa (`js/utils.js`); zamknięcie klawiszem `Escape`, przyciskiem akceptacji lub kliknięciem tła zwalnia pułapkę i przywraca fokus na wcześniej aktywny element, jeśli nadal istnieje poza modalem.
 - Każde zdjęcie portfolio na `realizacje.html` jest opakowane w zwykły przycisk z etykietą `aria-label` nazywającą akcję i realizację (na przykład „Powiększ zdjęcie: Royal Classic”), z zachowanym tekstem alternatywnym obrazu, widocznym stanem `:focus-visible` i kursorem `zoom-in`.
@@ -634,7 +634,7 @@ CI runs `npm ci` to install dependencies, `npm run check` to verify the source, 
 - Every page includes a skip link targeting `#main`, with a visible `:focus-visible` state.
 - The layout uses semantic `header`, `nav`, `main`, and `footer` elements; footer link groups carry their own `aria-label`.
 - The navigation button uses `aria-expanded` and `aria-controls`, and the active menu item is marked with `aria-current="page"`.
-- The open mobile navigation panel moves focus to the first interactive element and keeps it in a focus trap (`js/utils.js`), and closing restores focus to the button.
+- The closed mobile navigation panel is excluded from keyboard focus, pointer interaction, and the accessibility tree. The open panel moves focus to the first interactive element and keeps it in a focus trap (`js/utils.js`), and closing restores focus to the button.
 - The project notice modal uses `role="dialog"`, `aria-modal="true"`, and an associated title and description (`aria-labelledby`, `aria-describedby`).
 - The open modal moves focus to the dialog container (`tabindex="-1"`) and keeps it in a focus trap (`js/utils.js`); closing via `Escape`, the accept button, or a backdrop click releases the trap and restores focus to the previously focused element when it still exists outside the modal.
 - Every portfolio image on `realizacje.html` is wrapped in a plain button whose `aria-label` names the action and the portfolio item (for example "Powiększ zdjęcie: Royal Classic"), with the image's alternative text preserved, a visible `:focus-visible` state, and a `zoom-in` cursor.

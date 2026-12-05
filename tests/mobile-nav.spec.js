@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { acceptProjectNotice } from "./support/app.js";
 
-// `js/modules/nav.js` treats viewports of 1024px and below as mobile navigation.
+// Mobile navigation is used below 1024 px.
 test.use({ viewport: { width: 390, height: 844 } });
 
 test("the mobile navigation opens from the toggle and closes with Escape", async ({ page }) => {
@@ -9,26 +9,142 @@ test("the mobile navigation opens from the toggle and closes with Escape", async
   await page.goto("/");
 
   const toggle = page.getByRole("button", { name: "Przełącz menu nawigacji" });
-  // The panel carries the open/closed state, and no role maps to that wrapper element.
-  // Its closed state is authored as `hidden`, which the mobile stylesheet renders as an
-  // off-canvas panel rather than `display: none`, so the state is asserted on the
-  // attributes and on focus instead of on Playwright's visibility heuristic.
+  // The initialized panel stays rendered off-canvas while inert so it can animate.
   const panel = page.locator("[data-nav-panel]");
+  const brand = page.locator(".brand");
+  const themeToggle = page.getByRole("button", { name: "Włącz tryb ciemny" });
+  const homeLink = panel.getByRole("link", { name: "Strona główna" });
+  const contactAction = panel.getByRole("link", { name: "Zapytaj o projekt" });
 
   await expect(toggle).toBeVisible();
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await expect(panel).toHaveAttribute("hidden", "");
+  await expect(panel).toHaveAttribute("inert", "");
+
+  await brand.focus();
+  await page.keyboard.press("Tab");
+  await expect(themeToggle).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(toggle).toBeFocused();
 
   await toggle.click();
 
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
   await expect(panel).not.toHaveAttribute("hidden", "");
+  await expect(panel).not.toHaveAttribute("inert");
   await expect(panel).toHaveAttribute("data-open", "true");
-  await expect(panel.getByRole("link", { name: "Strona główna" })).toBeFocused();
+  await expect(homeLink).toBeFocused();
+
+  await page.keyboard.press("Shift+Tab");
+  await expect(contactAction).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(homeLink).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(panel.getByRole("link", { name: "Oferta" })).toBeFocused();
 
   await page.keyboard.press("Escape");
 
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await expect(panel).toHaveAttribute("hidden", "");
+  await expect(panel).toHaveAttribute("inert", "");
+  await expect(panel).not.toHaveAttribute("data-open");
   await expect(toggle).toBeFocused();
+
+  await page.keyboard.press("Shift+Tab");
+  await expect(themeToggle).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(brand).toBeFocused();
+  await panel.locator(".nav__link").first().evaluate((link) => link.focus());
+  await expect(brand).toBeFocused();
+});
+
+test("the toggle and navigation links close the mobile panel", async ({ page }) => {
+  await acceptProjectNotice(page);
+  await page.goto("/");
+
+  const toggle = page.getByRole("button", { name: "Przełącz menu nawigacji" });
+  const closedPanel = page.locator("[data-nav-panel][hidden][inert]:not([data-open])");
+  const offerLink = page.getByRole("navigation", { name: "Główna nawigacja" }).getByRole("link", { name: "Oferta" });
+
+  await toggle.press("Enter");
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(closedPanel).toHaveCount(1);
+  await expect(toggle).toBeFocused();
+
+  await toggle.press("Enter");
+  // Keep the current document so the link's close handler can be observed.
+  await offerLink.evaluate((link) => {
+    link.addEventListener("click", (event) => event.preventDefault(), { once: true });
+  });
+  await offerLink.press("Enter");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(closedPanel).toHaveCount(1);
+  await expect(toggle).toBeFocused();
+});
+
+test("the navigation reconciles focus and interactivity at the desktop breakpoint", async ({ page }) => {
+  await page.setViewportSize({ width: 1023, height: 844 });
+  await acceptProjectNotice(page);
+  await page.goto("/");
+
+  const toggle = page.locator("[data-nav-toggle]");
+  const panel = page.locator("[data-nav-panel]");
+  const homeLink = panel.getByRole("link", { name: "Strona główna" });
+  const contactAction = panel.getByRole("link", { name: "Zapytaj o projekt" });
+
+  await expect(panel).toHaveAttribute("inert", "");
+  await toggle.focus();
+  await page.setViewportSize({ width: 1024, height: 844 });
+
+  await expect(toggle).toBeHidden();
+  await expect(panel).not.toHaveAttribute("hidden");
+  await expect(panel).not.toHaveAttribute("inert");
+  await expect(homeLink).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(panel.getByRole("link", { name: "Oferta" })).toBeFocused();
+
+  await page.setViewportSize({ width: 1023, height: 844 });
+
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(panel).toHaveAttribute("hidden", "");
+  await expect(panel).toHaveAttribute("inert", "");
+  await expect(toggle).toBeFocused();
+
+  await page.keyboard.press("Enter");
+  await expect(homeLink).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(contactAction).toBeFocused();
+  await page.setViewportSize({ width: 1024, height: 844 });
+
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(panel).not.toHaveAttribute("data-open");
+  await expect(contactAction).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Włącz tryb ciemny" })).toBeFocused();
+});
+
+test.describe("navigation without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("the mobile panel is skipped and desktop navigation stays reachable", async ({ page }) => {
+    await page.goto("/");
+
+    const navigation = page.getByRole("navigation", { name: "Główna nawigacja" });
+    const brand = page.locator(".brand");
+
+    await expect(navigation).toHaveCount(0);
+    await brand.focus();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Włącz tryb ciemny" })).toBeFocused();
+
+    await page.setViewportSize({ width: 1024, height: 844 });
+
+    const homeLink = navigation.getByRole("link", { name: "Strona główna" });
+    await expect(homeLink).toBeVisible();
+    await brand.focus();
+    await page.keyboard.press("Tab");
+    await expect(homeLink).toBeFocused();
+  });
 });

@@ -3,16 +3,17 @@ import { qs, qsa, setExpanded, trapFocus } from "../utils.js";
 export const initNav = () => {
   const navToggle = qs("[data-nav-toggle]");
   const navPanel = qs("[data-nav-panel]");
-  let releaseFocusTrap = null;
 
-  if (navToggle?.dataset.initialized === "true") return;
+  if (!navToggle || !navPanel || navToggle.dataset.initialized === "true") return;
+
+  let releaseFocusTrap = null;
 
   // Mirrors the desktop breakpoint in `css/components/nav.css`; narrower viewports use the mobile navigation
   const desktopNavQuery = window.matchMedia("(min-width: 1024px)");
   const isMobileNav = () => !desktopNavQuery.matches;
 
   const activateFocusTrap = () => {
-    if (!navPanel || releaseFocusTrap || !isMobileNav()) return;
+    if (releaseFocusTrap || !isMobileNav()) return;
     releaseFocusTrap = trapFocus(navPanel);
   };
 
@@ -21,23 +22,10 @@ export const initNav = () => {
     releaseFocusTrap = null;
   };
 
-  // Sync toggle state and expose the panel on desktop; the mobile closed state is authored in the markup
-  const initPanelState = () => {
-    releaseNavFocusTrap();
-
-    if (!isMobileNav()) {
-      navPanel?.removeAttribute("hidden");
-    }
-
-    setExpanded(navToggle, false);
-  };
-
-  initPanelState();
-
   const closeNav = ({ restoreFocus = true } = {}) => {
-    if (!navPanel || !navToggle) return;
     releaseNavFocusTrap();
-    navPanel.setAttribute("hidden", "");
+    navPanel.inert = true;
+    navPanel.hidden = true;
     navPanel.removeAttribute("data-open");
     setExpanded(navToggle, false);
     if (restoreFocus) {
@@ -46,8 +34,8 @@ export const initNav = () => {
   };
 
   const openNav = () => {
-    if (!navPanel || !navToggle) return;
-    navPanel.removeAttribute("hidden");
+    navPanel.hidden = false;
+    navPanel.inert = false;
     navPanel.setAttribute("data-open", "true");
     setExpanded(navToggle, true);
     activateFocusTrap();
@@ -55,8 +43,8 @@ export const initNav = () => {
     firstLink?.focus();
   };
 
-  navToggle?.addEventListener("click", () => {
-    if (!navPanel || !navToggle) return;
+  navToggle.addEventListener("click", () => {
+    if (!isMobileNav()) return;
     const isOpen = navToggle.getAttribute("aria-expanded") === "true";
     if (isOpen) {
       closeNav();
@@ -79,32 +67,35 @@ export const initNav = () => {
   const handleEscape = (event) => {
     if (event.key !== "Escape") return;
 
-    if (navToggle?.getAttribute("aria-expanded") === "true") {
+    if (navToggle.getAttribute("aria-expanded") === "true") {
       closeNav();
     }
   };
 
   document.addEventListener("keydown", handleEscape);
 
-  // Reconcile the panel state when the viewport crosses the navigation breakpoint
+  // Apply the same state on startup and when crossing the navigation breakpoint.
   const syncNavMode = () => {
-    if (!isMobileNav()) {
-      releaseNavFocusTrap();
-      navPanel?.removeAttribute("hidden");
-      navPanel?.removeAttribute("data-open");
-      setExpanded(navToggle, false);
-    } else if (navToggle?.getAttribute("aria-expanded") !== "true") {
-      releaseNavFocusTrap();
-      navPanel?.setAttribute("hidden", "");
-      navPanel?.removeAttribute("data-open");
-    } else {
-      activateFocusTrap();
+    if (isMobileNav()) {
+      closeNav({ restoreFocus: navPanel.contains(document.activeElement) });
+      return;
+    }
+
+    const toggleHadFocus = document.activeElement === navToggle;
+    releaseNavFocusTrap();
+    navPanel.hidden = false;
+    navPanel.inert = false;
+    navPanel.removeAttribute("data-open");
+    setExpanded(navToggle, false);
+    if (toggleHadFocus) {
+      qs("a, button", navPanel)?.focus();
     }
   };
 
+  syncNavMode();
   desktopNavQuery.addEventListener("change", syncNavMode);
 
-  navToggle && (navToggle.dataset.initialized = "true");
+  navToggle.dataset.initialized = "true";
 
   return () => {
     releaseNavFocusTrap();

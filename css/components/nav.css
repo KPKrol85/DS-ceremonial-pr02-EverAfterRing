@@ -224,9 +224,9 @@
   transform: translateX(0);
 }
 
-.nav__panel[hidden] {
-  display: flex;
-  transform: translateX(-100%);
+/* Keep the authored mobile panel hidden until inert takes over. */
+.nav__panel:where([hidden]:not([inert])) {
+  visibility: hidden;
 }
 
 .site-nav {
@@ -333,11 +333,11 @@
   }
 
   .nav__panel,
-  .nav__panel[hidden],
   .nav__panel[data-open="true"] {
     position: static;
     inset: auto;
     display: flex;
+    visibility: visible;
     width: auto;
     height: auto;
     padding: 0;
