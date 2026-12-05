@@ -8,10 +8,11 @@
   gap: var(--space-4);
 }
 
-@media (min-width: 700px) {
-  .form__grid--2 {
-    grid-template-columns: repeat(2, 1fr);
-  }
+/* Paired fields share a row only when the form itself has room for two 14rem fields — the width
+   the longest select option needs — and otherwise stack. Keying this to the form's width rather
+   than the viewport keeps the narrower column beside the contact card in one column. */
+.form__grid--2 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
 }
 
 .form__field {
@@ -25,9 +26,12 @@
   font-weight: var(--font-weight-medium);
 }
 
+/* Native controls default to an intrinsic width (about 20 characters for text inputs); a zero
+   minimum lets them follow their field's track instead of widening it. */
 .form__input,
 .form__select,
 .form__textarea {
+  min-width: 0;
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-sm);
   border: 1px solid var(--color-border-subtle);
