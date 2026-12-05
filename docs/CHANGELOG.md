@@ -48,6 +48,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 * Replaced all hero and portfolio photographs with a cohesive native-resolution collection, giving the utility pages a dedicated image, every photograph accurate alternative text, and standard heroes and home previews layout-derived responsive `sizes`, and removed the obsolete variants.
 * Replaced the shared Open Graph image with a composition that identifies the demonstrational project and KP_Code Digital Studio, keeping its URL, and synchronized its `og:image:alt` and `twitter:image:alt` text across all ten pages.
 * Replaced the outdated PWA manifest screenshots with light-theme captures of the redesigned production home page at the existing 1440 × 900 and 390 × 844 sizes.
+* Clarified the site's demonstration scope and identified KP_Code Digital Studio as the recipient for project inquiries.
 
 ### Removed
 

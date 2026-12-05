@@ -1,7 +1,7 @@
 {
   "name": "EverAfter Ring",
   "short_name": "EverAfter",
-  "description": "Premium wedding planning and ceremonial services for elegant celebrations.",
+  "description": "Demonstracyjna witryna ślubna fikcyjnej marki EverAfter Ring, opracowana przez KP_Code Digital Studio.",
   "start_url": "/index.html",
   "scope": "/",
   "display": "standalone",
@@ -36,7 +36,7 @@
   "shortcuts": [
     {
       "name": "Oferta",
-      "description": "Poznaj ofertę kompleksowej organizacji uroczystości.",
+      "description": "Porównaj przykładowe pakiety organizacji ślubu.",
       "url": "/oferta.html",
       "icons": [
         {
@@ -48,7 +48,7 @@
     },
     {
       "name": "Realizacje",
-      "description": "Zobacz wybrane realizacje i inspiracje ślubne.",
+      "description": "Zobacz przykładowe koncepcje ślubne.",
       "url": "/realizacje.html",
       "icons": [
         {
@@ -60,7 +60,7 @@
     },
     {
       "name": "Kontakt",
-      "description": "Skontaktuj się w sprawie planowania uroczystości.",
+      "description": "Skontaktuj się z KP_Code Digital Studio w sprawie projektu.",
       "url": "/kontakt.html",
       "icons": [
         {

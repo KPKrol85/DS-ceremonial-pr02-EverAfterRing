@@ -6,7 +6,7 @@
 
 EverAfter Ring to statyczny, wielostronicowy serwis w języku polskim, zbudowany w HTML, CSS i Vanilla JavaScript, bez zależności runtime. Repozytorium zawiera jedenaście stron w katalogu głównym: stronę główną, ofertę, usługi, realizacje, stronę o zespole, formularz kontaktowy, potwierdzenie wysłania formularza, trzy dokumenty prawne oraz własną stronę błędu 404.
 
-Projekt jest realizacją referencyjną KP_Code Digital Studio przedstawiającą przykładowy serwis dla branży ślubnej. Charakter demonstracyjny jest zakomunikowany w samym interfejsie — modal „Informacja o projekcie” w `partials/footer.html` oraz strony prawne opisują serwis jako projekt portfolio, a nie działającą firmę.
+Projekt referencyjny KP_Code Digital Studio przedstawia witrynę fikcyjnej marki ślubnej. Stała informacja o charakterze demonstracyjnym znajduje się w stopce. Modal „Informacja o projekcie” i strony prawne uzupełniają tę informację. Wygenerowane fotografie w portfolio ilustrują fikcyjne koncepcje ślubne. Dane kontaktowe, mapa i profile społecznościowe dotyczą autora projektu.
 
 Wspólny nagłówek i stopka są utrzymywane jako partiale i wstawiane do HTML przez tę samą transformację Vite w trybie deweloperskim i podczas builda produkcyjnego. Vite jest narzędziem developmentu, builda i podglądu — nie jest frameworkiem runtime — a wersja produkcyjna jest generowana do katalogu `dist/`.
 
@@ -23,7 +23,7 @@ Ten adres jest zadeklarowany jako kanoniczny w metadanych stron indeksowanych, w
 - Nawigacja mobilna poniżej progu 1024 px: `aria-expanded`, `aria-controls`, pułapka fokusa, zamykanie klawiszem `Escape`, kliknięciem linku i przy zmianie szerokości okna.
 - Przełącznik motywu jasnego i ciemnego zapisywany w `localStorage` pod kluczem `everafterring-theme`, z synchronizacją między kartami przez zdarzenie `storage` i aktualizacją `meta[name="theme-color"]`.
 - Osobny skrypt `js/theme-bootstrap.js` ładowany synchronicznie w `<head>` przed arkuszem stylów, ustawiający `data-theme` na `<html>`; przy braku zapisanego wyboru bierze pod uwagę `prefers-color-scheme`. W buildzie produkcyjnym jest minifikowany i wstawiany w to samo miejsce jako skrypt inline, żeby pozostał synchroniczny i wykonał się przed pierwszym malowaniem.
-- Formularz kontaktowy z walidacją po stronie klienta (`novalidate`, komunikaty per pole, fokus na pierwszym niepoprawnym polu) oraz statusem `aria-live="polite"`; wysyłka jest obsługiwana przez Netlify Forms z honeypotem i przekierowaniem na `dziekujemy.html`.
+- Formularz kieruje wiadomości do KP_Code Digital Studio. Pola ślubne, w tym wybór pakietu, pokazują przykładowy przebieg zapytania. Formularz używa walidacji po stronie klienta (`novalidate`, komunikaty przy polach, fokus na pierwszym niepoprawnym polu) i statusu `aria-live="polite"`. Netlify Forms obsługuje wysyłkę z honeypotem i przekierowaniem na `dziekujemy.html`.
 - Modal informacji o projekcie (`role="dialog"`, `aria-modal="true"`) z zapisem akceptacji w `localStorage` pod kluczem `everafterringProjectNoticeAccepted` i przywróceniem wcześniejszego fokusa.
 - Lightbox portfolio na `realizacje.html`: dziewięć zdjęć realizacji otwiera się w jednym wspólnym natywnym oknie `dialog` — dwuklikiem myszą, pojedynczym dotknięciem na ekranach dotykowych oraz klawiszem `Enter` lub `Spacja`. Powiększona kopia jest klonem elementu `picture` z karty, więc korzysta z tych samych źródeł AVIF, WebP i JPG oraz z większych wariantów — aż do natywnego 1448 px — tam, gdzie wymaga tego szerokość ekranu.
 - Zmiana stanu nagłówka przy przewijaniu z histerezą (klasa dodawana powyżej 96 px, usuwana poniżej 48 px), aktualizowana w `requestAnimationFrame`.
@@ -358,7 +358,7 @@ Materiały podmiotów trzecich pozostają objęte własnymi licencjami — zasad
 
 EverAfter Ring is a static, multi-page website in Polish, built with HTML, CSS, and Vanilla JavaScript, with no runtime dependencies. The repository contains eleven top-level pages: home, offer, services, portfolio, about, contact form, form confirmation, three legal documents, and a custom 404 error page.
 
-The project is a KP_Code Digital Studio reference build that demonstrates a website for the wedding industry. Its demonstration character is stated in the interface itself — the "Informacja o projekcie" modal in `partials/footer.html` and the legal pages describe the site as a portfolio project rather than an operating business.
+This KP_Code Digital Studio portfolio project demonstrates a website for a fictional wedding brand. The shared footer provides a persistent disclosure, which the project notice and legal pages supplement. Generated portfolio photographs illustrate fictional wedding concepts. The contact details, map, and social profiles belong to the project author.
 
 The shared header and footer are maintained as partials and inserted into HTML by the same Vite transformation in development and during the production build. Vite is the development, build, and preview tool — not a runtime framework — and the production version is generated into `dist/`.
 
@@ -375,7 +375,7 @@ This address is declared as canonical in the metadata of the indexable pages, in
 - Mobile navigation below the 1024 px threshold: `aria-expanded`, `aria-controls`, focus trap, and closing via `Escape`, a link click, or a window resize.
 - Light/dark theme toggle persisted in `localStorage` under the `everafterring-theme` key, synchronized across tabs through the `storage` event and reflected in `meta[name="theme-color"]`.
 - A separate `js/theme-bootstrap.js` script loaded synchronously in `<head>` before the stylesheet, setting `data-theme` on `<html>`; with no stored choice it falls back to `prefers-color-scheme`. The production build minifies it and inlines it in the same position, so it stays synchronous and runs before the first paint.
-- Contact form with client-side validation (`novalidate`, per-field messages, focus on the first invalid field) and an `aria-live="polite"` status region; submission is handled by Netlify Forms with a honeypot and a redirect to `dziekujemy.html`.
+- The contact form routes messages to KP_Code Digital Studio. Wedding fields, including package selection, demonstrate the inquiry flow. The form uses client-side validation (`novalidate`, per-field messages, focus on the first invalid field) and an `aria-live="polite"` status region. Netlify Forms handles submission with a honeypot and a redirect to `dziekujemy.html`.
 - Project notice modal (`role="dialog"`, `aria-modal="true"`) with acceptance stored in `localStorage` under the `everafterringProjectNoticeAccepted` key and previous focus restored.
 - Portfolio lightbox on `realizacje.html`: the nine portfolio images open in a single shared native `dialog` — from a mouse double-click, a single tap on touch screens, and `Enter` or `Space`. The enlarged copy is a clone of the card's own `picture` element, so it reuses the same AVIF, WebP, and JPG sources and the larger variants, up to the native 1448 px, where the viewport calls for it.
 - Header scroll state with hysteresis (class added above 96 px, removed below 48 px), updated inside `requestAnimationFrame`.

@@ -157,7 +157,7 @@ for (const packageName of ["Essential", "Signature", "Full Service"]) {
     await page.goto("/oferta.html");
 
     const card = page.locator(".card--package").filter({ has: page.getByText(packageName, { exact: true }) });
-    const inquiryLink = card.getByRole("link", { name: `Zapytaj o pakiet ${packageName}`, exact: true });
+    const inquiryLink = card.getByRole("link", { name: `Zapytaj o przykładowy pakiet ${packageName}`, exact: true });
     const destination = `kontakt.html?package=${encodeURIComponent(packageName)}`;
 
     await expect(inquiryLink).toHaveAttribute("href", destination);
@@ -258,7 +258,7 @@ test("the form introduction names KP_Code Digital Studio as the recipient of a d
   await page.goto("/kontakt.html");
 
   const formSection = page.locator("section").filter({ has: contactForm(page) });
-  const disclosure = formSection.getByText("Formularz umożliwia przesłanie zapytania do autora projektu");
+  const disclosure = formSection.getByText("Formularz wysyła wiadomość do autora projektu");
 
   await expect(disclosure).toBeVisible();
   await expect(disclosure).toContainText("KP_Code Digital Studio");

@@ -17,8 +17,8 @@ const pages = [
   },
   {
     path: "/kontakt.html",
-    title: "Kontakt – EverAfter Ring",
-    heading: "Opowiedz nam o swoim ślubie – przygotujemy spersonalizowaną ofertę."
+    title: "Kontakt z autorem – EverAfter Ring",
+    heading: "Kontakt z autorem projektu"
   }
 ];
 
