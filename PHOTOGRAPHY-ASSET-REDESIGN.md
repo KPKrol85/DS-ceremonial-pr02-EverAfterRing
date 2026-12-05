@@ -3,8 +3,8 @@
 **Project:** EverAfterRing — KP_Code Digital Studio
 **Repository:** `KPKrol85/DS-ceremonial-pr02-EverAfterRing`
 **Document date:** 2026-11-29 (progress updated 2026-12-04)
-**Phase:** Production — photographs, Open Graph image, and PWA screenshots integrated; final verification pending
-**Status:** ACTIVE — the 16 native-resolution PNG photographs are integrated on all 8 image pages and in the lightbox (PIPE-02, PIPE-03, MARK-01–03, DOC-01, TEST-01; Section 8.5). The owner-generated Open Graph image and its alt text are integrated on 10 pages (IMG-OG-01, DER-OG-01, D7, MARK-05; Section 8.6). The PWA screenshots are recaptured from the production build (DER-PWA-01, DER-PWA-02, D8; Section 8.7). External social-preview checks and final collection verification remain open.
+**Phase:** Local implementation and verification complete — awaiting deployment checks and owner approvals
+**Status:** ACTIVE — the 16 native-resolution PNG photographs are integrated on all 8 image pages and in the lightbox (PIPE-02, PIPE-03, MARK-01–03, DOC-01, TEST-01; Section 8.5). The owner-generated Open Graph image and its alt text are integrated on 10 pages (IMG-OG-01, DER-OG-01, D7, MARK-05; Section 8.6). The PWA screenshots are recaptured from the production build after the skip-link correction (DER-PWA-01, DER-PWA-02, D8; Sections 8.7–8.8). Final local verification is recorded in Section 8.8. The post-deployment Open Graph check and the owner approvals listed in Section 8.8 remain open; the plan is not yet archived.
 
 Evidence labels used throughout:
 
@@ -838,8 +838,10 @@ Status values: `PLANNED — awaiting generation` → `GENERATED — under review
 - [ ] No text, pseudo-text, logos, watermarks, signage, or technical equipment.
 - [ ] Focal subject inside the stated safe area; verified on the final crop (4:5, 16:9, and 3:2 for IMG-HERO-01).
 - [ ] Exposure within the style-guide targets; no large clipped highlights; acceptable on `#faf7f2` and `#171311`.
-- [ ] Final source dimensions meet the profile minimum; aspect ratio exact (3:2 or 4:3).
-- [ ] Alt text rewritten to describe what is actually visible.
+- [x] Final source dimensions meet the profile minimum; aspect ratio exact (3:2 or 4:3). Aspect ratios verified exact; the portfolio minimum is superseded by D2 (Section 7.2).
+- [x] Alt text rewritten to describe what is actually visible (Section 8.5).
+
+The remaining criteria are the owner's visual review of the supplied photographs and stay open (Section 8.8).
 
 ### 8.4 Content and provenance decisions requiring separate approval
 
@@ -889,10 +891,25 @@ Hero variants use widths 400/800/1200/1536 and portfolio variants 400/800/1200/1
 
 - **Capture:** `/index.html` from `npm run build` served by `npm run preview` (port 8182), captured with headless Playwright Chromium in a fresh context per screenshot. The light theme and the accepted project notice were set through the application's own storage keys, and `prefers-color-scheme` was light. The browser used the default motion preference; capture waited for fonts, the decoded hero image, and finished entrance animations. Each file is the initial viewport at scroll position 0, with no browser chrome. Desktop was captured at 1440 × 900, DPR 1; mobile at 390 × 844, DPR 1 with mobile and touch emulation. No pixels were edited afterwards.
 - **State at capture:** light theme, collapsed navigation, no open dialog or visible project notice, no horizontal overflow, no running animations, and no failed requests. Every visible image was loaded: `hero-1200.avif` on desktop and `hero-400.avif` on mobile.
-- **Files:** `assets/favicon/screenshot-desktop.png` — PNG, 1440 × 900, 8-bit sRGB RGB, 479,198 B (previously 508,200 B). `assets/favicon/screenshot-mobile.png` — PNG, 390 × 844, 8-bit sRGB RGB, 174,883 B (previously 233,960 B). Both match their manifest `sizes` and `type` (`form_factor: wide` on desktop); the manifest is unchanged.
+- **Files:** `assets/favicon/screenshot-desktop.png` — PNG, 1440 × 900, 8-bit sRGB RGB, 478,589 B after the recapture in Section 8.8 (first capture 479,198 B; original 508,200 B). `assets/favicon/screenshot-mobile.png` — PNG, 390 × 844, 8-bit sRGB RGB, 173,895 B (first capture 174,883 B; original 233,960 B). Both match their manifest `sizes` and `type` (`form_factor: wide` on desktop); the manifest is unchanged.
 - **Content:** the redesigned home cover, with the arched gold-rings photograph beside the headline on desktop and below the actions on mobile, the editorial header, and the light palette.
-- **Verification:** `npm run check` resolves both manifest screenshot references; `git diff --check` is clean. The existing static copy in `vite.config.js` deploys everything under `assets/` except `assets/img-src/`, which includes `assets/favicon/`. The build used for the capture predates the replacement, so `dist/` still holds the previous files; the new screenshots were verified at source level only, and the next production build will copy them.
-- **Observed application artifact (not corrected):** `.skip-link` is 41.6 px tall at `top: -40px`, so its bottom 1.6 px and shadow show as a thin light sliver at the top left (x ≈ 20–162 px) on every page, including both captures. The CSS is unchanged since the repository move and outside this task; the screenshots can be recaptured after a separate fix.
+- **Verification:** `npm run check` resolves both manifest screenshot references; `git diff --check` is clean. The existing static copy in `vite.config.js` deploys everything under `assets/` except `assets/img-src/`, which includes `assets/favicon/`. The final production build (Section 8.8) contains byte-identical copies.
+- **Skip-link artifact:** the first capture showed the unfocused `.skip-link` edge and shadow as a thin sliver at the top left. **Resolved 2026-12-05:** corrected in `css/base.css` and both screenshots recaptured under the same conditions (Section 8.8).
+
+### 8.8 Final local verification record (2026-12-05) [Measured]
+
+All checks ran with headless Playwright Chromium against `npm run preview` of production builds; the previously recorded evidence in Sections 8.5–8.7 was reused, not repeated.
+
+- **Skip-link correction (`css/base.css`):** the link was hidden at `top: -40px` with its own card shadow, but renders 41.6 px tall, so 1.6 px and the shadow showed on every page. It now sits at its focused `top` and is moved up by `translateY(calc(-100% - var(--space-3)))` with `opacity: 0` until `:focus-visible`. The unused card shadow is removed; when focused, the link has always shown the shared `a:focus-visible` ring. A transform-only variant still left a sub-pixel row from pixel snapping, so opacity was added. Unfocused, the link changes 0 pixels in the top 6 rows (desktop and mobile, light and dark, and reduced motion). The first Tab focuses it at the same 12 px position, and its focused rendering is pixel-identical to the pre-fix baseline in all five profiles. Enter moves to `#main`, and the next Tab reaches the first link in the main content; `404.html` keeps its same-document jump, and the link remains in the accessibility tree.
+- **PWA screenshots:** recaptured from the corrected build under the Section 8.7 conditions: 1440 × 900, 478,589 B and 390 × 844, 173,895 B (PNG, 8-bit sRGB RGB). Compared with the first capture, only the area x 0–186, y 0–34 changed, where the sliver and its shadow had been.
+- **Responsive frames:** at 1024, 820, and 640 px in both themes on all 8 image pages, there was no horizontal overflow, no failed request, and every image loaded. The cover frame is 4:5 at 1024 px and 16:9 at 820 and 640 px; the compact contact hero is 3:2; standard heroes 3:2; and the featured plate (with its inner line), index, and previews 4:3. Screenshot sheets were reviewed visually.
+- **Candidate selection:** at 1024 and 640 px, DPR 1 and 2, all 80 images selected the smallest candidate covering the evaluated `sizes` slot × DPR. The only demand above the largest candidate was the cover at 1024 px DPR 2 (≈ 1,652 px against the native 1,536 px), accepted under D2. The 1440, 820, and 390 px results are in Section 8.5.
+- **Layout stability:** Layout Instability API on all 8 pages at 1440 and 390 px. No image or `picture` element appears among the shift sources. Small non-image shifts were recorded at 1440 px — maximum 0.0114 on `kontakt.html`, from header, navigation, text, and section nodes — and rounded to 0 at 390 px. They are outside the photography scope and were not investigated.
+- **Loading and intrinsic size:** all 20 `picture` elements keep eager heroes, lazy portfolio images, `decoding="async"`, no `fetchpriority` (MARK-04 deferred), native `width`/`height`, and the AVIF → WebP → JPG order.
+- **Lightbox:** for each of the nine entries, double-click → Escape, Enter → close button, Space → backdrop click (desktop), and tap → backdrop tap (touch). Each cycle checked the accessible name, heading, description, alt text, image file, close-button focus, closing, body lock, and focus return to the trigger: 36 cycles with 0 failed assertions. A single mouse click never opened the lightbox.
+- **Final production artifacts:** a final `npm run build` after the recapture produced the same CSS bundle (`app-BalGa0Go.css`) as the verified build. `dist/assets/favicon/screenshot-*.png` are byte-identical to the sources and match the unchanged manifest (sizes, `image/png`, PNG signature). All 192 photographic variants and `og-img.jpg` are byte-identical in `dist/`, `dist/assets` mirrors `assets/` without `assets/img-src/`, and `npm run check` passed with `git diff --check` clean.
+- **Owner approvals still required:** the Section 8.3 visual review of the 16 photographs; D4 for the soft-focus cellist in Intimate Boutique; acceptance of the cover framing, where at 1440 px the narrower ring sits close to the right inner frame line, without clipping; and acknowledgement of the weight deviations (three AVIF variants, Section 8.5; `og-img.jpg` 336.7 kB, Section 8.6).
+- **Pending until deployment:** Open Graph re-scrape and platform preview (D7, Section 9.2). After that and the owner approvals, the plan can be closed and archived.
 
 ---
 
@@ -913,12 +930,12 @@ Requirements for the integration phase. The 2026-12-04 photographic integration 
 ### 9.2 Visual and technical checklist
 
 - [x] All 8 hero pages, the home preview, and all 9 portfolio entries render the new images; no 404 requests for images (production preview).
-- [ ] Light and dark themes at 1440, 1024, 820, 640, and 390 px: cover arch crop (4:5 / 16:9 / 3:2), compact contact crop (3:2 / 16:9), standard frames, featured plate inner line, index rows.
-- [ ] DPR 1, 2, and 3 emulation: `currentSrc` selects the smallest adequate candidate; no visible upscaling on the cover, featured scene, or lightbox at DPR 2.
-- [ ] Layout stability: `width`/`height` equal the source dimensions; no layout shift on load.
-- [ ] Loading: heroes eager; portfolio lazy; `fetchpriority` only where approved; variant weights within the guidelines or justified.
+- [x] Light and dark themes at 1440, 1024, 820, 640, and 390 px: cover arch crop (4:5 / 16:9 / 3:2), compact contact crop (3:2 / 16:9), standard frames, featured plate inner line, index rows. (1440 and 390 on 2026-12-04; 1024, 820, and 640 on 2026-12-05; Section 8.8.)
+- [x] DPR 1, 2, and 3 emulation: `currentSrc` selects the smallest adequate candidate; no visible upscaling on the cover, featured scene, or lightbox at DPR 2. **Reconciled with D2:** the largest candidate is the native width, so demand above 1536 / 1448 px is served by the native variant and upscaled by the browser; this is accepted, not a defect.
+- [x] Layout stability: `width`/`height` equal the source dimensions; no image-related layout shift on load. (Measured with the Layout Instability API: no image or `picture` element among shift sources; small non-image shifts are recorded in Section 8.8.)
+- [x] Loading: heroes eager; portfolio lazy; `fetchpriority` only where approved; variant weights within the guidelines or justified. (Three AVIF weights above the guidelines are floral scenes, justified by the Section 7.2 note; Section 8.5.)
 - [x] Alt text accurate, Polish, and identical wherever a source is shared; `og:image:alt` and `twitter:image:alt` updated on 10 pages.
-- [ ] Lightbox: all nine entries open the correct image, title, and description by double-click, Enter, Space, and tap; close by Escape, button, and backdrop; focus returns.
+- [x] Lightbox: all nine entries open the correct image, title, and description by double-click, Enter, Space, and tap; close by Escape, button, and backdrop; focus returns. (36 cycles on 2026-12-05; Section 8.8.)
 - [ ] Open Graph: `og-img.jpg` is 1200 × 630 and matches its metadata; preview checked with at least one platform debugger after deployment (re-scrape if the URL is unchanged, D7). File and metadata verified 2026-12-04 (Section 8.6); the platform check is pending until deployment.
 - [x] PWA: screenshots recaptured at 1440 × 900 and 390 × 844 from the finished site; manifest sizes match; `npm run check` resolves them.
 - [x] Duplication: no two different sources produce byte-identical variants; the 48 stale variants (Section 5.2) removed (if approved).
@@ -945,7 +962,7 @@ Requirements for the integration phase. The 2026-12-04 photographic integration 
 | D1 | Approve the “Quiet Ceremony Editorial” art direction and style guide | Approve; validate with the four-image pilot. |
 | D2 | Upscaling policy and tool (or native resolution only) | Approve one upscaler for portfolio images; heroes may stay native if ≥ 1536 × 1024. **Decided 2026-12-04:** native resolution only, no upscaling (Section 7.2). |
 | D3 | Dedicated utility image (IMG-HERO-07) vs reusing the cover on `dziekujemy.html` and `404.html` | Dedicated image (17 photographs); fallback 16. **Decided:** dedicated `hero-detal` image, integrated on both utility pages 2026-12-04. |
-| D4 | People policy: anonymous figures only, no identifiable faces | Approve. |
+| D4 | People policy: anonymous figures only, no identifiable faces | Approve. **Owner confirmation pending:** the cellist in IMG-PORTFOLIO-06 (Intimate Boutique) is a small, soft-focus background figure in profile (Section 8.8). |
 | D5 | Disclosure of AI-generated imagery and portfolio wording | Owner decision; separate content task if needed. |
 | D6 | PIPE-01 (add 1600 px width) | Approve. **Decided 2026-12-04:** not adopted; native sources do not exceed 1536 px. |
 | D7 | OG filename: keep `og-img.jpg` (re-scrape caches) or version it (update 10 pages) | Keep the filename; re-scrape after deployment. **Decided 2026-12-04:** filename and absolute URL kept, without cache-busting; platform re-scrape is pending until deployment. |

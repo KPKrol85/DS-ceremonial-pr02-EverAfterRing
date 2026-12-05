@@ -88,20 +88,27 @@ main {
   display: block;
 }
 
+/* Until focused, the link is transparent and moved up by its own height plus its top offset, so
+   no edge shows (pixel snapping can leave a sub-pixel row at the viewport edge) and it never covers
+   the header controls, whatever its rendered height. Both properties leave it focusable and in
+   the accessibility tree. It carries no shadow of its own: the focused state shows the shared
+   `a:focus-visible` ring. */
 .skip-link {
   position: absolute;
-  top: -40px;
+  top: var(--space-3);
   left: var(--space-4);
   background: var(--color-surface);
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-card);
+  opacity: 0;
+  transform: translateY(calc(-100% - var(--space-3)));
   transition: var(--transition-fast);
   z-index: 1100;
 }
 
 .skip-link:focus-visible {
-  top: var(--space-3);
+  opacity: 1;
+  transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
