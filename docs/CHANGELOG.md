@@ -49,6 +49,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 * Replaced the shared Open Graph image with a composition that identifies the demonstrational project and KP_Code Digital Studio, keeping its URL, and synchronized its `og:image:alt` and `twitter:image:alt` text across all ten pages.
 * Replaced the outdated PWA manifest screenshots with light-theme captures of the redesigned production home page at the existing 1440 × 900 and 390 × 844 sizes.
 * Clarified the site's demonstration scope and identified KP_Code Digital Studio as the recipient for project inquiries.
+* Refreshed the PWA manifest screenshots so they show the current home-page calls to action and hero details.
 
 ### Removed
 
