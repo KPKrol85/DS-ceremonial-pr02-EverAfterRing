@@ -74,6 +74,17 @@ export const initNav = () => {
 
   document.addEventListener("keydown", handleEscape);
 
+  const showDesktopNav = ({ focusFirstLink }) => {
+    releaseNavFocusTrap();
+    navPanel.hidden = false;
+    navPanel.inert = false;
+    navPanel.removeAttribute("data-open");
+    setExpanded(navToggle, false);
+    if (focusFirstLink) {
+      qs("a, button", navPanel)?.focus();
+    }
+  };
+
   // Apply the same state on startup and when crossing the navigation breakpoint.
   const syncNavMode = () => {
     if (isMobileNav()) {
@@ -81,19 +92,20 @@ export const initNav = () => {
       return;
     }
 
-    const toggleHadFocus = document.activeElement === navToggle;
-    releaseNavFocusTrap();
-    navPanel.hidden = false;
-    navPanel.inert = false;
-    navPanel.removeAttribute("data-open");
-    setExpanded(navToggle, false);
-    if (toggleHadFocus) {
-      qs("a, button", navPanel)?.focus();
-    }
+    showDesktopNav({ focusFirstLink: document.activeElement === navToggle });
+  };
+
+  // The desktop CSS hides the toggle once layout reaches the breakpoint, and the browser may drop its
+  // focus before the `change` event runs `syncNavMode()`. In desktop mode, a toggle blur that leaves
+  // no new focus target can only come from that, so the desktop navigation takes over focus here.
+  const handleToggleBlur = (event) => {
+    if (isMobileNav() || event.relatedTarget) return;
+    showDesktopNav({ focusFirstLink: true });
   };
 
   syncNavMode();
   desktopNavQuery.addEventListener("change", syncNavMode);
+  navToggle.addEventListener("blur", handleToggleBlur);
 
   navToggle.dataset.initialized = "true";
 
@@ -101,5 +113,6 @@ export const initNav = () => {
     releaseNavFocusTrap();
     document.removeEventListener("keydown", handleEscape);
     desktopNavQuery.removeEventListener("change", syncNavMode);
+    navToggle.removeEventListener("blur", handleToggleBlur);
   };
 };

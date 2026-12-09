@@ -96,6 +96,7 @@ test("the navigation reconciles focus and interactivity at the desktop breakpoin
 
   await expect(panel).toHaveAttribute("inert", "");
   await toggle.focus();
+  await expect(toggle).toBeFocused();
   await page.setViewportSize({ width: 1024, height: 844 });
 
   await expect(toggle).toBeHidden();
@@ -123,6 +124,43 @@ test("the navigation reconciles focus and interactivity at the desktop breakpoin
   await expect(contactAction).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Włącz tryb ciemny" })).toBeFocused();
+});
+
+test("the desktop navigation keeps focus when the browser drops the hidden toggle's focus first", async ({ page }) => {
+  await page.setViewportSize({ width: 1023, height: 844 });
+  await acceptProjectNotice(page);
+  await page.goto("/");
+
+  const toggle = page.locator("[data-nav-toggle]");
+  const panel = page.locator("[data-nav-panel]");
+  const homeLink = panel.getByRole("link", { name: "Strona główna" });
+  const themeToggle = page.getByRole("button", { name: "Włącz tryb ciemny" });
+
+  await expect(panel).toHaveAttribute("inert", "");
+  await toggle.focus();
+  await expect(toggle).toBeFocused();
+  // Chromium blurs a focused element that stops rendering in a separate task, which can run before
+  // the breakpoint `change` event. `resize` fires earlier in the same rendering update, so blurring
+  // the toggle there reproduces that order deterministically.
+  await toggle.evaluate((element) => {
+    window.addEventListener("resize", () => element.blur(), { once: true });
+  });
+  await page.setViewportSize({ width: 1024, height: 844 });
+
+  await expect(toggle).toBeHidden();
+  await expect(panel).not.toHaveAttribute("inert");
+  await expect(homeLink).toBeFocused();
+
+  // Focus that has already moved from the toggle to an unrelated control stays there.
+  await page.setViewportSize({ width: 1023, height: 844 });
+  await expect(toggle).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(themeToggle).toBeFocused();
+  await page.setViewportSize({ width: 1024, height: 844 });
+
+  await expect(toggle).toBeHidden();
+  await expect(panel).not.toHaveAttribute("inert");
+  await expect(themeToggle).toBeFocused();
 });
 
 test.describe("navigation without JavaScript", () => {
