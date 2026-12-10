@@ -24,8 +24,8 @@ const expectReadableLegalPage = async (page) => {
 };
 
 for (const [path, linkName] of [
-  ["regulamin.html", "Regulamin"],
-  ["polityka-prywatnosci.html", "Polityka prywatności"],
+  ["terms.html", "Regulamin"],
+  ["privacy-policy.html", "Polityka prywatności"],
   ["cookies.html", "Cookies"]
 ]) {
   test(`a direct visit to ${path} skips the notice without accepting it`, async ({ page }) => {

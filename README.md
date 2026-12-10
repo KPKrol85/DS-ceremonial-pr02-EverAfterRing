@@ -23,9 +23,9 @@ Ten adres jest zadeklarowany jako kanoniczny w metadanych stron indeksowanych, w
 - Nawigacja mobilna poniżej progu 1024 px: `aria-expanded`, `aria-controls`, pułapka fokusa, zamykanie klawiszem `Escape`, kliknięciem linku i przy zmianie szerokości okna.
 - Przełącznik motywu jasnego i ciemnego zapisywany w `localStorage` pod kluczem `everafterring-theme`, z synchronizacją między kartami przez zdarzenie `storage` i aktualizacją `meta[name="theme-color"]`.
 - Osobny skrypt `js/theme-bootstrap.js` ładowany synchronicznie w `<head>` przed arkuszem stylów, ustawiający `data-theme` na `<html>`; przy braku zapisanego wyboru bierze pod uwagę `prefers-color-scheme`. W buildzie produkcyjnym jest minifikowany i wstawiany w to samo miejsce jako skrypt inline, żeby pozostał synchroniczny i wykonał się przed pierwszym malowaniem.
-- Formularz kieruje wiadomości do KP_Code Digital Studio. Pola ślubne, w tym wybór pakietu, pokazują przykładowy przebieg zapytania. Formularz używa walidacji po stronie klienta (`novalidate`, komunikaty przy polach, fokus na pierwszym niepoprawnym polu) i statusu `aria-live="polite"`. Netlify Forms obsługuje wysyłkę z honeypotem i przekierowaniem na `dziekujemy.html`.
+- Formularz kieruje wiadomości do KP_Code Digital Studio. Pola ślubne, w tym wybór pakietu, pokazują przykładowy przebieg zapytania. Formularz używa walidacji po stronie klienta (`novalidate`, komunikaty przy polach, fokus na pierwszym niepoprawnym polu) i statusu `aria-live="polite"`. Netlify Forms obsługuje wysyłkę z honeypotem i przekierowaniem na `thank-you.html`.
 - Modal informacji o projekcie (`role="dialog"`, `aria-modal="true"`) z zapisem akceptacji w `localStorage` pod kluczem `everafterringProjectNoticeAccepted` i przywróceniem wcześniejszego fokusa.
-- Lightbox portfolio na `realizacje.html`: dziewięć zdjęć realizacji otwiera się w jednym wspólnym natywnym oknie `dialog` — dwuklikiem myszą, pojedynczym dotknięciem na ekranach dotykowych oraz klawiszem `Enter` lub `Spacja`. Powiększona kopia jest klonem elementu `picture` z karty, więc korzysta z tych samych źródeł AVIF, WebP i JPG oraz z większych wariantów — aż do natywnego 1448 px — tam, gdzie wymaga tego szerokość ekranu.
+- Lightbox portfolio na `portfolio.html`: dziewięć zdjęć realizacji otwiera się w jednym wspólnym natywnym oknie `dialog` — dwuklikiem myszą, pojedynczym dotknięciem na ekranach dotykowych oraz klawiszem `Enter` lub `Spacja`. Powiększona kopia jest klonem elementu `picture` z karty, więc korzysta z tych samych źródeł AVIF, WebP i JPG oraz z większych wariantów — aż do natywnego 1448 px — tam, gdzie wymaga tego szerokość ekranu.
 - Zmiana stanu nagłówka przy przewijaniu z histerezą (klasa dodawana powyżej 96 px, usuwana poniżej 48 px), aktualizowana w `requestAnimationFrame`.
 - Ruch obrazu hero sterowany kursorem, uruchamiany i zatrzymywany zgodnie z aktualnym stanem `prefers-reduced-motion`.
 - Osadzona mapa Google Maps na stronie kontaktowej wraz z linkiem otwierającym tę samą lokalizację w nowej karcie.
@@ -60,21 +60,21 @@ Ten adres jest zadeklarowany jako kanoniczny w metadanych stron indeksowanych, w
 
 - JPG, WebP, AVIF, SVG
 - lokalne fonty WOFF2 (Cormorant Garamond, Inter)
-- `robots.txt`, `sitemap.xml`
+- `robots.txt`, `sitemap.xml`, `_redirects`
 - dane strukturalne JSON-LD
 - `assets/favicon/site.webmanifest`
 
 **Usługi zewnętrzne w markupie**
 
 - Netlify Forms (atrybuty formularza kontaktowego)
-- Google Maps (osadzony `iframe` na `kontakt.html`)
+- Google Maps (osadzony `iframe` na `contact.html`)
 
 ### Architektura
 
 - **Strony** — każda strona to samodzielny plik HTML w katalogu głównym z pełnym zestawem metadanych i własną treścią; `main` jest celem linku pomijającego `#main`. Wyjątkiem jest `404.html`, które celowo ma ograniczony zestaw metadanych — opisuje to sekcja SEO.
 - **Partiale** — źródłowe elementy `header` i `footer` są hostami z atrybutami `data-partial` i `data-partial-src`. Wtyczka Vite wywołuje `resolveSharedShell()` z `scripts/html-shell.mjs` w trybie deweloperskim i podczas builda: zastępuje hosty gotowym markupem i ustawia `aria-current="page"` na podstawie nazwy dokumentu. Przeglądarka otrzymuje rozwiązany shell już w odpowiedzi HTML, bez pobierania partiali przez JavaScript.
 - **CSS** — `css/main.css` jest jedynym punktem wejścia i importuje kolejno tokeny, fonty, bazę, layout, komponenty i sekcje. Wartości motywu są zdefiniowane jako właściwości custom w `css/tokens.css`, a wariant ciemny jako `:root[data-theme="dark"]`.
-- **JavaScript** — `js/app.js` jest punktem wejścia i przez `onReady()` uruchamia moduły w ustalonej kolejności: motyw, nagłówek, nawigacja, formularz, hero, modal projektu, lightbox portfolio. Inicjalizacja nie wymaga oczekiwania na partiale. Każdy moduł sam sprawdza, czy jego markup istnieje, więc lightbox inicjalizuje się wyłącznie na `realizacje.html`. Pomocnicze funkcje DOM i pułapka fokusa są w `js/utils.js`, a logika interakcji w `js/modules/`; każdy moduł deklaruje lokalnie selektory, z których korzysta.
+- **JavaScript** — `js/app.js` jest punktem wejścia i przez `onReady()` uruchamia moduły w ustalonej kolejności: motyw, nagłówek, nawigacja, formularz, hero, modal projektu, lightbox portfolio. Inicjalizacja nie wymaga oczekiwania na partiale. Każdy moduł sam sprawdza, czy jego markup istnieje, więc lightbox inicjalizuje się wyłącznie na `portfolio.html`. Pomocnicze funkcje DOM i pułapka fokusa są w `js/utils.js`, a logika interakcji w `js/modules/`; każdy moduł deklaruje lokalnie selektory, z których korzysta.
 - **Dwa punkty wejścia JS** — `js/app.js` jest modułem ES bundlowanym przez Vite, a `js/theme-bootstrap.js` pozostaje osobnym plikiem poza bundlem: w trybie deweloperskim jest ładowany jako klasyczny skrypt, a w buildzie minifikowany i wstawiany inline w to samo miejsce, ponieważ musi wykonać się synchronicznie przed renderowaniem stylów.
 - **Obrazy** — pliki źródłowe znajdują się w `assets/img-src/`, a warianty generowane przez `scripts/optimize-images.mjs` w `assets/img/`. W markupie używany jest element `picture` z kolejnością AVIF, WebP i JPG.
 - **Build** — `vite.config.js` deklaruje jedenaście wejść HTML (`appType: "mpa"`), wtyczkę wspólnego shellu opartą o `scripts/html-shell.mjs` oraz kopiowanie plików statycznych z pominięciem `assets/img-src/`. Build generuje katalog `dist/`, który jest wykluczony z repozytorium przez `.gitignore` i nie powinien być edytowany ręcznie.
@@ -125,6 +125,7 @@ Ten adres jest zadeklarowany jako kanoniczny w metadanych stron indeksowanych, w
 │   └── *.spec.js           # smoke testy Playwright (Chromium)
 ├── *.html                 # samodzielne strony serwisu, w tym poniższa strona błędu
 ├── 404.html                # własna strona błędu, wykluczona z sitemap.xml
+├── _redirects              # przekierowania 301 z wcześniejszych adresów (Netlify)
 ├── robots.txt
 ├── sitemap.xml
 ├── start-local-preview.bat
@@ -182,7 +183,7 @@ Przebieg pełnego builda:
 1. Wyczyszczenie katalogu `dist/`.
 2. Transformacja jedenastu stron HTML: wstawienie partiali, statyczne ustawienie `aria-current="page"` na aktywnym linku nawigacji głównej oraz zastąpienie tagu `js/theme-bootstrap.js` zminifikowanym skryptem inline.
 3. Bundlowanie i minifikacja CSS oraz JavaScriptu do `dist/css/` i `dist/js/`, z hashem treści w nazwach plików.
-4. Skopiowanie katalogu `assets/` bez `assets/img-src/` oraz plików `robots.txt` i `sitemap.xml` do `dist/`.
+4. Skopiowanie katalogu `assets/` bez `assets/img-src/` oraz plików `robots.txt`, `sitemap.xml` i `_redirects` do `dist/`.
 
 Transformacja HTML zawiera własne kontrole spójności i przerywa build błędem, gdy transformowany plik nie należy do listy `htmlPages`, gdy w pliku źródłowym brakuje hosta partiala lub tagu synchronicznego theme bootstrapu, albo gdy na stronie należącej do nawigacji głównej nie ma dokładnie jednego linku `nav__link` z `aria-current="page"`.
 
@@ -209,7 +210,7 @@ Zakres kontroli (`scripts/check.mjs`):
 - kontrakty wspólnego shellu dla wszystkich jedenastu stron, wykonywane w pamięci na tych samych funkcjach z `scripts/html-shell.mjs`, których używa build: obecność hostów partiali `header` i `footer`, dokładnie jeden link `nav__link` z `aria-current="page"` na stronie należącej do nawigacji głównej oraz obecność tagu synchronicznego theme bootstrapu,
 - rozwiązywanie lokalnych referencji: `src`, `href`, `srcset` (każdy kandydat osobno), `data-partial-src` i `action` formularza w stronach oraz partialach, `url()` i `@import` w plikach CSS, a także wpisy `src` ikon, skrótów i zrzutów ekranu w `assets/favicon/site.webmanifest`,
 - integralność ID w obrębie dokumentu dla każdej z jedenastu stron po rozwiązaniu w pamięci wspólnego nagłówka i stopki przez `resolveSharedShell()`: unikalność wartości `id` (także między stroną a wstawionym partialem) oraz istnienie celu każdego ID wskazanego w `aria-labelledby`, `aria-describedby` i `aria-controls` (każde ID z listy osobno), w `for` elementu `<label>` oraz w linkach zawierających wyłącznie fragment, np. `href="#main"`. Ten sam ID na dwóch różnych stronach jest poprawny. Kontrola ID pomija komentarze HTML i treść skryptów,
-- kompletność i unikalność wpisów `sitemap.xml` względem `htmlPages` oraz zgodność adresów kanonicznych z adresami publicznymi stron. `index.html` używa adresu `/`. `dziekujemy.html` ma adres kanoniczny. Sitemapa pomija `dziekujemy.html` i `404.html`. Dla `404.html` checker wymaga braku deklaracji kanonicznej,
+- kompletność i unikalność wpisów `sitemap.xml` względem `htmlPages` oraz zgodność adresów kanonicznych z adresami publicznymi stron. `index.html` używa adresu `/`. `thank-you.html` ma adres kanoniczny. Sitemapa pomija `thank-you.html` i `404.html`. Dla `404.html` checker wymaga braku deklaracji kanonicznej,
 - zgodność originu deklaracji `Sitemap` w `robots.txt`, wpisów sitemapy oraz własnych adresów w metadanych HTML (canonical, Open Graph, Twitter i JSON-LD) i definicji serwisu w regulaminie z polem `homepage` w `package.json`.
 
 Referencje są rozwiązywane względem pliku, który je deklaruje: strony i partiale względem katalogu głównego projektu — partiale są wstawiane do stron leżących w katalogu głównym — pliki CSS względem własnej lokalizacji, a ścieżki zaczynające się od `/` względem katalogu głównego. Ciągi zapytań i fragmenty nie wpływają na wyszukiwanie pliku. Adresy zewnętrzne (`http:`, `https:`, `mailto:`, `tel:`, `data:`), linki zawierające wyłącznie fragment oraz deklaracja `<base href="/">` nie są traktowane jako referencje do plików. Linki zawierające wyłącznie fragment są natomiast sprawdzane jako referencje do ID w tym samym dokumencie.
@@ -273,8 +274,9 @@ CI instaluje zależności przez `npm ci`, sprawdza źródła przez `npm run chec
 ### Wdrożenie
 
 - Artefaktem przeznaczonym do hostingu jest katalog `dist/`, generowany komendą `npm run build`. Katalog jest wykluczony z repozytorium, więc wdrożenie wymaga wykonania builda.
-- Repozytorium nie zawiera pliku konfiguracji hostingu (na przykład `netlify.toml`) — ustawienia builda i publikacji są utrzymywane poza repozytorium.
-- Formularz kontaktowy jest przygotowany pod Netlify Forms: `data-netlify="true"`, `netlify-honeypot="bot-field"`, ukryte pole `form-name` oraz `action="/dziekujemy.html"`. Poza środowiskiem obsługującym Netlify Forms wysyłka nie zostanie przetworzona.
+- Repozytorium nie zawiera pliku `netlify.toml` — ustawienia builda i publikacji są utrzymywane poza repozytorium. Jedynym plikiem reguł hostingu jest `_redirects` w katalogu głównym, kopiowany przez build do katalogu głównego `dist/`.
+- `_redirects` przekierowuje kodem 301 osiem wcześniejszych polskich adresów stron bezpośrednio na obecne adresy kanoniczne, np. `/oferta.html` i `/oferta` na `/offer.html`. Obejmuje formy z rozszerzeniem i bez niego, ponieważ Netlify publikował obie, a parametry zapytania, np. `package`, są przekazywane do adresu docelowego. Reguły działają wyłącznie na Netlify — `npm run dev` i `npm run preview` ich nie stosują.
+- Formularz kontaktowy jest przygotowany pod Netlify Forms: `data-netlify="true"`, `netlify-honeypot="bot-field"`, ukryte pole `form-name` oraz `action="/thank-you.html"`. Poza środowiskiem obsługującym Netlify Forms wysyłka nie zostanie przetworzona.
 - Adresy kanoniczne, `og:url`, `robots.txt` i `sitemap.xml` wskazują na origin `https://ds-ceremonial-pr02-everafterring.netlify.app`.
 
 ### Dostępność
@@ -285,7 +287,7 @@ CI instaluje zależności przez `npm ci`, sprawdza źródła przez `npm run chec
 - Przeglądarka pomija zamknięty panel nawigacji mobilnej przy ustawianiu fokusa, obsłudze wskaźnika i tworzeniu drzewa dostępności. Otwarty panel przenosi fokus na pierwszy element interaktywny i utrzymuje go w pułapce fokusa (`js/utils.js`), a zamknięcie przywraca fokus na przycisk.
 - Modal informacji o projekcie ma `role="dialog"`, `aria-modal="true"` oraz powiązany tytuł i opis (`aria-labelledby`, `aria-describedby`).
 - Otwarty modal przenosi fokus na kontener dialogu (`tabindex="-1"`) i utrzymuje go w pułapce fokusa (`js/utils.js`); zamknięcie klawiszem `Escape`, przyciskiem akceptacji lub kliknięciem tła zwalnia pułapkę i przywraca fokus na wcześniej aktywny element, jeśli nadal istnieje poza modalem.
-- Każde zdjęcie portfolio na `realizacje.html` jest opakowane w zwykły przycisk z etykietą `aria-label` nazywającą akcję i realizację (na przykład „Powiększ zdjęcie: Royal Classic”), z zachowanym tekstem alternatywnym obrazu, widocznym stanem `:focus-visible` i kursorem `zoom-in`.
+- Każde zdjęcie portfolio na `portfolio.html` jest opakowane w zwykły przycisk z etykietą `aria-label` nazywającą akcję i realizację (na przykład „Powiększ zdjęcie: Royal Classic”), z zachowanym tekstem alternatywnym obrazu, widocznym stanem `:focus-visible` i kursorem `zoom-in`.
 - Lightbox jest natywnym elementem `dialog` otwieranym przez `showModal()`, więc przeglądarka sama oznacza go jako modalny, utrzymuje w nim fokus i obsługuje `Escape`; tytuł i opis realizacji są z nim powiązane przez `aria-labelledby` i `aria-describedby`, a zamknięcie — klawiszem `Escape`, przyciskiem zamknięcia lub kliknięciem tła — przywraca fokus na zdjęcie, z którego został otwarty.
 - `css/base.css` definiuje wspólny styl `:focus-visible` dla linków, przycisków i pól formularza.
 - Redukcja ruchu jest obsługiwana zarówno w CSS (`css/base.css`, `css/components/nav.css`, `css/components/project-notice.css`, `css/components/lightbox.css`), jak i w module hero, który nasłuchuje zmian `prefers-reduced-motion`.
@@ -302,7 +304,7 @@ Zakres nie obejmuje formalnego audytu zgodności — powyższe punkty opisują z
 - Każda z tych stron zawiera dwa bloki JSON-LD: `WebPage` z adresem kanonicznym strony, powiązany przez `isPartOf` ze wspólnym blokiem `WebSite`, którego opis wskazuje demonstracyjny charakter projektu. Dane strukturalne nie deklarują działającego podmiotu gospodarczego ani danych kontaktowych.
 - Strona błędu `404.html` jest wyjątkiem: ma własny `title` i `meta name="description"`, ale jako dokument bez własnego adresu nie deklaruje `link rel="canonical"`, metadanych Open Graph, Twitter Card ani danych strukturalnych.
 - `robots.txt` zezwala na indeksowanie całego serwisu i wskazuje `sitemap.xml`.
-- `sitemap.xml` zawiera dziewięć adresów — wszystkie strony poza `dziekujemy.html` i `404.html`.
+- `sitemap.xml` zawiera dziewięć adresów — wszystkie strony poza `thank-you.html` i `404.html`.
 - `meta name="robots"` występuje wyłącznie na `404.html` (`noindex, follow`). Pozostałe strony nie deklarują tego znacznika, więc ich indeksowanie zależy od `robots.txt` i decyzji wyszukiwarki.
 
 ### PWA i obsługa offline
@@ -335,7 +337,7 @@ Repozytorium nie zawiera wyników pomiarów wydajności, dlatego powyższe punkt
 
 - Treść stron edytuje się w plikach HTML w katalogu głównym.
 - Zmiany w nagłówku, nawigacji, stopce lub modalu projektu należy wprowadzać w `partials/header.html` i `partials/footer.html`, nigdy w poszczególnych stronach.
-- Nowa strona wymaga dodania wpisu w tablicy `htmlPages` w `scripts/html-shell.mjs` — ta sama lista definiuje wejścia MPA w `vite.config.js` — a strona należąca do nawigacji głównej dodatkowo w `primaryNavPages` oraz w `partials/header.html`; adresy publiczne dodaje się do `sitemap.xml`.
+- Nowa strona wymaga dodania wpisu w tablicy `htmlPages` w `scripts/html-shell.mjs` — ta sama lista definiuje wejścia MPA w `vite.config.js` — a strona należąca do nawigacji głównej dodatkowo w `primaryNavPages` oraz w `partials/header.html`; adresy publiczne dodaje się do `sitemap.xml`. Nazwy plików HTML są angielskie, pisane małymi literami w kebab-case; zmiana nazwy opublikowanej strony wymaga reguły w `_redirects`.
 - Nowy plik CSS wymaga zarejestrowania importu w `css/main.css`, a nowy moduł JS — wywołania w `js/app.js`.
 - Selektory DOM definiuje lokalnie moduł, który z nich korzysta; projekt nie ma wspólnego rejestru selektorów.
 - Nowe obrazy dodaje się do `assets/img-src/` i generuje komendą `npm run optimize:images`; katalog `assets/img/` zawiera pliki wygenerowane, ale wersjonowane w repozytorium. Nazwa źródła bez rozszerzenia musi być unikalna w swoim katalogu bez względu na rozszerzenie i wielkość liter — przy kolizji nazw lub nieczytelnym źródle skrypt kończy się błędem przed zapisaniem wariantów. Nieaktualne warianty są tylko raportowane, nigdy usuwane.
@@ -375,9 +377,9 @@ This address is declared as canonical in the metadata of the indexable pages, in
 - Mobile navigation below the 1024 px threshold: `aria-expanded`, `aria-controls`, focus trap, and closing via `Escape`, a link click, or a window resize.
 - Light/dark theme toggle persisted in `localStorage` under the `everafterring-theme` key, synchronized across tabs through the `storage` event and reflected in `meta[name="theme-color"]`.
 - A separate `js/theme-bootstrap.js` script loaded synchronously in `<head>` before the stylesheet, setting `data-theme` on `<html>`; with no stored choice it falls back to `prefers-color-scheme`. The production build minifies it and inlines it in the same position, so it stays synchronous and runs before the first paint.
-- The contact form routes messages to KP_Code Digital Studio. Wedding fields, including package selection, demonstrate the inquiry flow. The form uses client-side validation (`novalidate`, per-field messages, focus on the first invalid field) and an `aria-live="polite"` status region. Netlify Forms handles submission with a honeypot and a redirect to `dziekujemy.html`.
+- The contact form routes messages to KP_Code Digital Studio. Wedding fields, including package selection, demonstrate the inquiry flow. The form uses client-side validation (`novalidate`, per-field messages, focus on the first invalid field) and an `aria-live="polite"` status region. Netlify Forms handles submission with a honeypot and a redirect to `thank-you.html`.
 - Project notice modal (`role="dialog"`, `aria-modal="true"`) with acceptance stored in `localStorage` under the `everafterringProjectNoticeAccepted` key and previous focus restored.
-- Portfolio lightbox on `realizacje.html`: the nine portfolio images open in a single shared native `dialog` — from a mouse double-click, a single tap on touch screens, and `Enter` or `Space`. The enlarged copy is a clone of the card's own `picture` element, so it reuses the same AVIF, WebP, and JPG sources and the larger variants, up to the native 1448 px, where the viewport calls for it.
+- Portfolio lightbox on `portfolio.html`: the nine portfolio images open in a single shared native `dialog` — from a mouse double-click, a single tap on touch screens, and `Enter` or `Space`. The enlarged copy is a clone of the card's own `picture` element, so it reuses the same AVIF, WebP, and JPG sources and the larger variants, up to the native 1448 px, where the viewport calls for it.
 - Header scroll state with hysteresis (class added above 96 px, removed below 48 px), updated inside `requestAnimationFrame`.
 - Pointer-driven hero image motion, started and stopped according to the current `prefers-reduced-motion` state.
 - Embedded Google Maps frame on the contact page, together with a link that opens the same location in a new tab.
@@ -412,21 +414,21 @@ This address is declared as canonical in the metadata of the indexable pages, in
 
 - JPG, WebP, AVIF, SVG
 - local WOFF2 fonts (Cormorant Garamond, Inter)
-- `robots.txt`, `sitemap.xml`
+- `robots.txt`, `sitemap.xml`, `_redirects`
 - JSON-LD structured data
 - `assets/favicon/site.webmanifest`
 
 **External services referenced in the markup**
 
 - Netlify Forms (contact form attributes)
-- Google Maps (embedded `iframe` on `kontakt.html`)
+- Google Maps (embedded `iframe` on `contact.html`)
 
 ### Architecture
 
 - **Pages** — each page is a standalone HTML file at the repository root with a full metadata set and its own content; `main` is the target of the `#main` skip link. `404.html` is the exception, carrying a deliberately reduced metadata set — see the SEO section.
 - **Partials** — the source `header` and `footer` elements are hosts carrying `data-partial` and `data-partial-src`. The Vite plugin calls `resolveSharedShell()` from `scripts/html-shell.mjs` in development and during the build: it replaces the hosts with resolved markup and sets `aria-current="page"` based on the document name. The browser receives the resolved shell in the initial HTML response, without fetching partials through JavaScript.
 - **CSS** — `css/main.css` is the single entry point and imports tokens, fonts, base, layout, components, and sections in order. Theme values are defined as custom properties in `css/tokens.css`, with the dark variant under `:root[data-theme="dark"]`.
-- **JavaScript** — `js/app.js` is the entry point and uses `onReady()` to run the modules in a fixed order: theme, header, navigation, form, hero, project notice, portfolio lightbox. Initialization does not wait for partials. Every module checks for its own markup first, so the lightbox initializes on `realizacje.html` only. DOM helpers and the focus trap live in `js/utils.js` and interaction logic in `js/modules/`; each module declares the selectors it uses locally.
+- **JavaScript** — `js/app.js` is the entry point and uses `onReady()` to run the modules in a fixed order: theme, header, navigation, form, hero, project notice, portfolio lightbox. Initialization does not wait for partials. Every module checks for its own markup first, so the lightbox initializes on `portfolio.html` only. DOM helpers and the focus trap live in `js/utils.js` and interaction logic in `js/modules/`; each module declares the selectors it uses locally.
 - **Two JS entry points** — `js/app.js` is an ES module bundled by Vite, while `js/theme-bootstrap.js` stays a separate file outside the bundle: development loads it as a classic script, and the build minifies it and inlines it in the same position, because it must run synchronously before styles render.
 - **Images** — source files live in `assets/img-src/`, and the variants generated by `scripts/optimize-images.mjs` in `assets/img/`. The markup uses the `picture` element with AVIF, WebP, and JPG in that order.
 - **Build** — `vite.config.js` declares the eleven HTML entries (`appType: "mpa"`), the shared-shell plugin backed by `scripts/html-shell.mjs`, and the static asset copy that excludes `assets/img-src/`. The build generates the `dist/` directory, which is excluded from the repository by `.gitignore` and should not be edited manually.
@@ -477,6 +479,7 @@ This address is declared as canonical in the metadata of the indexable pages, in
 │   └── *.spec.js           # Playwright smoke tests (Chromium)
 ├── *.html                 # standalone site pages, including the error page below
 ├── 404.html                # custom error page, excluded from sitemap.xml
+├── _redirects              # 301 redirects from the previous addresses (Netlify)
 ├── robots.txt
 ├── sitemap.xml
 ├── start-local-preview.bat
@@ -534,7 +537,7 @@ Full build sequence:
 1. Emptying the `dist/` directory.
 2. Transforming the eleven HTML pages: inlining the partials, setting `aria-current="page"` statically on the active primary-navigation link, and replacing the `js/theme-bootstrap.js` tag with a minified inline script.
 3. Bundling and minifying CSS and JavaScript into `dist/css/` and `dist/js/`, with a content hash in the file names.
-4. Copying the `assets/` directory without `assets/img-src/`, plus `robots.txt` and `sitemap.xml`, into `dist/`.
+4. Copying the `assets/` directory without `assets/img-src/`, plus `robots.txt`, `sitemap.xml`, and `_redirects`, into `dist/`.
 
 The HTML transformation includes its own consistency checks and fails the build when a transformed file is not part of the `htmlPages` list, when a partial host or the synchronous theme bootstrap tag is missing from a source file, or when a page belonging to the primary navigation does not contain exactly one `nav__link` with `aria-current="page"`.
 
@@ -561,7 +564,7 @@ Check scope (`scripts/check.mjs`):
 - the shared-shell contracts for all eleven pages, run in memory through the same functions from `scripts/html-shell.mjs` that the build uses: the presence of the `header` and `footer` partial hosts, exactly one `nav__link` carrying `aria-current="page"` on a page belonging to the primary navigation, and the presence of the synchronous theme bootstrap tag,
 - local reference resolution: `src`, `href`, `srcset` (each candidate separately), `data-partial-src`, and the form `action` in the pages and the partials, `url()` and `@import` in the CSS files, plus the icon, shortcut-icon, and screenshot `src` entries in `assets/favicon/site.webmanifest`,
 - in-document ID integrity for each of the eleven pages after the shared header and footer are resolved in memory through `resolveSharedShell()`: unique `id` values (including between a page and an inserted partial) and an existing target for every ID referenced by `aria-labelledby`, `aria-describedby`, and `aria-controls` (each ID in the list separately), by `for` on a `<label>` element, and by fragment-only links such as `href="#main"`. The same ID on two different pages is valid. The ID check skips HTML comments and script contents,
-- completeness and uniqueness of `sitemap.xml` entries against `htmlPages`, and matching canonical URLs to public page addresses. `index.html` uses `/`. `dziekujemy.html` has a canonical URL. The sitemap excludes `dziekujemy.html` and `404.html`. The check requires zero canonical declarations on `404.html`,
+- completeness and uniqueness of `sitemap.xml` entries against `htmlPages`, and matching canonical URLs to public page addresses. `index.html` uses `/`. `thank-you.html` has a canonical URL. The sitemap excludes `thank-you.html` and `404.html`. The check requires zero canonical declarations on `404.html`,
 - production-origin consistency with `homepage` in `package.json` for the `Sitemap` directive in `robots.txt`, sitemap entries, and site-owned URLs in HTML metadata (canonical, Open Graph, Twitter, and JSON-LD) and the site definition in the terms.
 
 References are resolved relative to the file that declares them: pages and partials against the project root — the partials are injected into pages that live in the root — CSS files against their own location, and paths starting with `/` against the project root. Query strings and fragments do not affect the filesystem lookup. External addresses (`http:`, `https:`, `mailto:`, `tel:`, `data:`), fragment-only links, and the `<base href="/">` declaration are not treated as file references. Fragment-only links are instead checked as same-document ID references.
@@ -625,8 +628,9 @@ CI runs `npm ci` to install dependencies, `npm run check` to verify the source, 
 ### Deployment
 
 - The artifact intended for hosting is the `dist/` directory, generated by `npm run build`. The directory is excluded from the repository, so deployment requires running the build.
-- The repository contains no hosting configuration file (for example `netlify.toml`) — build and publish settings are maintained outside the repository.
-- The contact form is prepared for Netlify Forms: `data-netlify="true"`, `netlify-honeypot="bot-field"`, a hidden `form-name` field, and `action="/dziekujemy.html"`. Outside an environment that supports Netlify Forms, submissions will not be processed.
+- The repository contains no `netlify.toml` — build and publish settings are maintained outside the repository. The only hosting rule file is `_redirects` at the repository root, which the build copies to the root of `dist/`.
+- `_redirects` sends the eight previous Polish page addresses directly to the current canonical addresses with a 301, for example `/oferta.html` and `/oferta` to `/offer.html`. It covers the forms with and without the extension, because Netlify published both, and query parameters such as `package` are passed on to the destination. The rules apply on Netlify only — `npm run dev` and `npm run preview` do not use them.
+- The contact form is prepared for Netlify Forms: `data-netlify="true"`, `netlify-honeypot="bot-field"`, a hidden `form-name` field, and `action="/thank-you.html"`. Outside an environment that supports Netlify Forms, submissions will not be processed.
 - Canonical URLs, `og:url`, `robots.txt`, and `sitemap.xml` all point to the `https://ds-ceremonial-pr02-everafterring.netlify.app` origin.
 
 ### Accessibility
@@ -637,7 +641,7 @@ CI runs `npm ci` to install dependencies, `npm run check` to verify the source, 
 - The closed mobile navigation panel is excluded from keyboard focus, pointer interaction, and the accessibility tree. The open panel moves focus to the first interactive element and keeps it in a focus trap (`js/utils.js`), and closing restores focus to the button.
 - The project notice modal uses `role="dialog"`, `aria-modal="true"`, and an associated title and description (`aria-labelledby`, `aria-describedby`).
 - The open modal moves focus to the dialog container (`tabindex="-1"`) and keeps it in a focus trap (`js/utils.js`); closing via `Escape`, the accept button, or a backdrop click releases the trap and restores focus to the previously focused element when it still exists outside the modal.
-- Every portfolio image on `realizacje.html` is wrapped in a plain button whose `aria-label` names the action and the portfolio item (for example "Powiększ zdjęcie: Royal Classic"), with the image's alternative text preserved, a visible `:focus-visible` state, and a `zoom-in` cursor.
+- Every portfolio image on `portfolio.html` is wrapped in a plain button whose `aria-label` names the action and the portfolio item (for example "Powiększ zdjęcie: Royal Classic"), with the image's alternative text preserved, a visible `:focus-visible` state, and a `zoom-in` cursor.
 - The lightbox is a native `dialog` opened with `showModal()`, so the browser marks it modal, keeps focus inside it, and handles `Escape` itself; the portfolio title and description are associated through `aria-labelledby` and `aria-describedby`, and closing — with `Escape`, the close button, or a backdrop click — restores focus to the image it was opened from.
 - `css/base.css` defines a shared `:focus-visible` style for links, buttons, and form fields.
 - Reduced motion is handled both in CSS (`css/base.css`, `css/components/nav.css`, `css/components/project-notice.css`, `css/components/lightbox.css`) and in the hero module, which listens for `prefers-reduced-motion` changes.
@@ -654,7 +658,7 @@ A formal conformance audit is out of scope — the points above describe impleme
 - Each of those pages includes two JSON-LD blocks: a `WebPage` carrying the page's canonical URL, linked through `isPartOf` to the shared `WebSite` block whose description states the project's demonstration character. The structured data declares no operating business and no contact details.
 - The `404.html` error page is the exception: it has its own `title` and `meta name="description"`, but as a document without an address of its own it declares no `link rel="canonical"`, no Open Graph metadata, no Twitter Card, and no structured data.
 - `robots.txt` allows indexing of the whole site and points to `sitemap.xml`.
-- `sitemap.xml` lists nine URLs — every page except `dziekujemy.html` and `404.html`.
+- `sitemap.xml` lists nine URLs — every page except `thank-you.html` and `404.html`.
 - `meta name="robots"` appears only on `404.html` (`noindex, follow`). No other page declares the tag, so their indexing depends on `robots.txt` and search engine decisions.
 
 ### PWA and Offline Support
@@ -687,7 +691,7 @@ The repository contains no performance measurements, so the points above describ
 
 - Page content is edited in the HTML files at the repository root.
 - Changes to the header, navigation, footer, or project notice modal belong in `partials/header.html` and `partials/footer.html`, never in individual pages.
-- A new page requires an entry in the `htmlPages` array in `scripts/html-shell.mjs` — the same list defines the MPA entries in `vite.config.js`; a page belonging to the primary navigation additionally requires entries in `primaryNavPages` and in `partials/header.html`, and public URLs are added to `sitemap.xml`.
+- A new page requires an entry in the `htmlPages` array in `scripts/html-shell.mjs` — the same list defines the MPA entries in `vite.config.js`; a page belonging to the primary navigation additionally requires entries in `primaryNavPages` and in `partials/header.html`, and public URLs are added to `sitemap.xml`. HTML filenames are English, lowercase, and kebab-case; renaming a published page requires a rule in `_redirects`.
 - A new CSS file requires an import registered in `css/main.css`, and a new JS module requires a call in `js/app.js`.
 - DOM selectors are defined locally in the module that uses them; the project has no shared selector registry.
 - New images are added to `assets/img-src/` and generated with `npm run optimize:images`; `assets/img/` holds generated files that are nevertheless version-controlled. A source's basename must be unique within its directory regardless of extension and letter case — on a name collision or an unreadable source the script exits with an error before writing any variant. Stale variants are reported, never deleted.

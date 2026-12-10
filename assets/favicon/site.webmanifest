@@ -37,7 +37,7 @@
     {
       "name": "Oferta",
       "description": "Porównaj przykładowe pakiety organizacji ślubu.",
-      "url": "/oferta.html",
+      "url": "/offer.html",
       "icons": [
         {
           "src": "shortcut-offer.png",
@@ -49,7 +49,7 @@
     {
       "name": "Realizacje",
       "description": "Zobacz przykładowe koncepcje ślubne.",
-      "url": "/realizacje.html",
+      "url": "/portfolio.html",
       "icons": [
         {
           "src": "shortcut-portfolio.png",
@@ -61,7 +61,7 @@
     {
       "name": "Kontakt",
       "description": "Skontaktuj się z KP_Code Digital Studio w sprawie projektu.",
-      "url": "/kontakt.html",
+      "url": "/contact.html",
       "icons": [
         {
           "src": "shortcut-contact.png",

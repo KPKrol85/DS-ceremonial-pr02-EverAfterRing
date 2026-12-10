@@ -1,13 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { acceptProjectNotice } from "./support/app.js";
 
-// The first card in the "Wybrane historie" grid, as `realizacje.html` authors it.
+// The first card in the "Wybrane historie" grid, as `portfolio.html` authors it.
 const FIRST_TITLE = "Royal Classic";
 const FIRST_DESCRIPTION = "Pałacowa elegancja z akcentami złota i ciepłego światła.";
 
 test("a portfolio image opens the shared lightbox and returns focus when it closes", async ({ page }) => {
   await acceptProjectNotice(page);
-  await page.goto("/realizacje.html");
+  await page.goto("/portfolio.html");
 
   const trigger = page.getByRole("button", { name: `Powiększ zdjęcie: ${FIRST_TITLE}` });
   // A closed `dialog` is out of the accessibility tree, so the element is addressed through its

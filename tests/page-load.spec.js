@@ -11,12 +11,12 @@ const pages = [
     heading: "EverAfter Ring – tworzymy śluby, które zostają w pamięci na zawsze."
   },
   {
-    path: "/oferta.html",
+    path: "/offer.html",
     title: "Oferta – Pakiety EverAfter Ring",
     heading: "Wybierz zakres wsparcia idealny dla Waszej historii."
   },
   {
-    path: "/kontakt.html",
+    path: "/contact.html",
     title: "Kontakt z autorem – EverAfter Ring",
     heading: "Kontakt z autorem projektu"
   }

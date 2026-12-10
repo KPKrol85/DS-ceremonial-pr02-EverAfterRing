@@ -36,7 +36,7 @@ const INVALID_BORDER = "--color-error";
 test("a submit with a required value missing exposes the first invalid field as invalid", async ({ page }) => {
   // The project notice traps focus while it is open, so the accepted state is seeded before load.
   await acceptProjectNotice(page);
-  await page.goto("/kontakt.html");
+  await page.goto("/contact.html");
 
   const name = page.getByRole("textbox", { name: "Imię i nazwisko" });
 
@@ -65,7 +65,7 @@ test("a submit with a required value missing exposes the first invalid field as 
 for (const theme of ["light", "dark"]) {
   test(`invalid controls use the ${theme} error token without resizing and keep the focus ring`, async ({ page }) => {
     await seedStorage(page, { [PROJECT_NOTICE_STORAGE_KEY]: "true", [THEME_STORAGE_KEY]: theme });
-    await page.goto("/kontakt.html");
+    await page.goto("/contact.html");
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
 
     // The two tokens must differ, or the colour assertions below would not tell the states apart.
@@ -120,7 +120,7 @@ for (const theme of ["light", "dark"]) {
   });
 }
 
-// Fictional values that satisfy every constraint in `kontakt.html`: the `email` type, the
+// Fictional values that satisfy every constraint in `contact.html`: the `email` type, the
 // 10–400 `guests` range, and an option of each required select chosen by its visible label.
 const VALID_INQUIRY = {
   name: "Anna Kowalska",
@@ -134,7 +134,7 @@ const VALID_INQUIRY = {
 };
 
 // The `action` of the contact form, which is also the Netlify Forms success page.
-const FORM_ACTION = "/dziekujemy.html";
+const FORM_ACTION = "/thank-you.html";
 
 const contactForm = (page) => page.locator("form[data-contact-form]");
 
@@ -154,11 +154,11 @@ const fillValidInquiry = async (form, overrides = {}) => {
 for (const packageName of ["Essential", "Signature", "Full Service"]) {
   test(`the ${packageName} inquiry link preselects its package in the contact form`, async ({ page }) => {
     await acceptProjectNotice(page);
-    await page.goto("/oferta.html");
+    await page.goto("/offer.html");
 
     const card = page.locator(".card--package").filter({ has: page.getByText(packageName, { exact: true }) });
     const inquiryLink = card.getByRole("link", { name: `Zapytaj o przykładowy pakiet ${packageName}`, exact: true });
-    const destination = `kontakt.html?package=${encodeURIComponent(packageName)}`;
+    const destination = `contact.html?package=${encodeURIComponent(packageName)}`;
 
     await expect(inquiryLink).toHaveAttribute("href", destination);
     await inquiryLink.click();
@@ -190,7 +190,7 @@ for (const { title, query } of unselectedPackageCases) {
       }
     });
 
-    await page.goto(`/kontakt.html${query}`);
+    await page.goto(`/contact.html${query}`);
 
     const form = contactForm(page);
     const packageSelect = form.getByRole("combobox", { name: "Preferowany pakiet" });
@@ -209,7 +209,7 @@ for (const { title, query } of unselectedPackageCases) {
     await expect(packageSelect).toBeFocused();
     await expect(form.locator("[data-validate][aria-invalid]")).toHaveCount(1);
     await expect(form.locator("[data-form-status]")).toHaveText("Uzupełnij zaznaczone pola, aby wysłać zapytanie.");
-    expect(new URL(page.url()).pathname).toBe("/kontakt.html");
+    expect(new URL(page.url()).pathname).toBe("/contact.html");
     expect(submissions).toEqual([]);
   });
 }
@@ -233,7 +233,7 @@ test("a user can change a preselected package and submit the current value in th
     });
   });
 
-  await page.goto("/kontakt.html?package=Essential");
+  await page.goto("/contact.html?package=Essential");
 
   const form = contactForm(page);
   const packageSelect = form.getByRole("combobox", { name: "Preferowany pakiet" });
@@ -243,7 +243,7 @@ test("a user can change a preselected package and submit the current value in th
   // The shared helper changes Essential to the valid inquiry's Signature through the select.
   await fillValidInquiry(form);
   await expect(packageSelect).toHaveValue(VALID_INQUIRY.package);
-  await expect(page).toHaveURL(/\/kontakt\.html\?package=Essential$/);
+  await expect(page).toHaveURL(/\/contact\.html\?package=Essential$/);
   await form.getByRole("button", { name: "Wyślij zapytanie" }).click();
   await page.waitForURL(`**${FORM_ACTION}`);
 
@@ -255,7 +255,7 @@ test("a user can change a preselected package and submit the current value in th
 
 test("the form introduction names KP_Code Digital Studio as the recipient of a demonstration project", async ({ page }) => {
   await acceptProjectNotice(page);
-  await page.goto("/kontakt.html");
+  await page.goto("/contact.html");
 
   const formSection = page.locator("section").filter({ has: contactForm(page) });
   const disclosure = formSection.getByText("Formularz wysyła wiadomość do autora projektu");
@@ -351,7 +351,7 @@ const fieldCases = [
 for (const { title, locate, makeInvalid, message, makeValid } of fieldCases) {
   test(`${title} is exposed as invalid and recovers once corrected`, async ({ page }) => {
     await acceptProjectNotice(page);
-    await page.goto("/kontakt.html");
+    await page.goto("/contact.html");
 
     const field = locate(contactForm(page));
 
@@ -382,7 +382,7 @@ test("an invalid submit is prevented, announced, and focuses the first invalid f
     }
   });
 
-  await page.goto("/kontakt.html");
+  await page.goto("/contact.html");
 
   const form = contactForm(page);
   // Every field is valid except the email, so it is the first invalid field rather than `name`.
@@ -400,7 +400,7 @@ test("an invalid submit is prevented, announced, and focuses the first invalid f
 
   // The submit handler runs before any navigation starts, so a submission that was not prevented
   // would already have issued its POST by the time the status message is written.
-  await expect(page).toHaveURL(/\/kontakt\.html$/);
+  await expect(page).toHaveURL(/\/contact\.html$/);
   expect(submissions).toEqual([]);
 });
 
@@ -431,7 +431,7 @@ test("a valid submit sends the Netlify Forms payload as a native POST to the suc
     });
   });
 
-  await page.goto("/kontakt.html");
+  await page.goto("/contact.html");
 
   const form = contactForm(page);
   await expect(form).toHaveAttribute("action", FORM_ACTION);

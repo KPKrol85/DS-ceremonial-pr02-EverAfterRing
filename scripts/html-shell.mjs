@@ -10,14 +10,14 @@ const projectRoot = path.resolve(__dirname, "..");
 // production input; the list is the single source of truth for the Vite MPA entries.
 export const htmlPages = [
   "index.html",
-  "oferta.html",
-  "uslugi.html",
-  "realizacje.html",
-  "o-nas.html",
-  "kontakt.html",
-  "dziekujemy.html",
-  "polityka-prywatnosci.html",
-  "regulamin.html",
+  "offer.html",
+  "services.html",
+  "portfolio.html",
+  "about.html",
+  "contact.html",
+  "thank-you.html",
+  "privacy-policy.html",
+  "terms.html",
   "cookies.html",
   "404.html"
 ];
@@ -25,11 +25,11 @@ export const htmlPages = [
 // Pages that own a primary-navigation link. Only these may receive `aria-current="page"`.
 export const primaryNavPages = new Set([
   "index.html",
-  "oferta.html",
-  "uslugi.html",
-  "realizacje.html",
-  "o-nas.html",
-  "kontakt.html"
+  "offer.html",
+  "services.html",
+  "portfolio.html",
+  "about.html",
+  "contact.html"
 ]);
 
 const themeBootstrapTag = '<script src="js/theme-bootstrap.js"></script>';

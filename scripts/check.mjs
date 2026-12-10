@@ -21,7 +21,7 @@ const partialFiles = ["partials/header.html", "partials/footer.html"];
 const styleRoot = "css";
 const webManifestFile = "assets/favicon/site.webmanifest";
 const errorPage = "404.html";
-const sitemapExclusions = new Set([errorPage, "dziekujemy.html"]);
+const sitemapExclusions = new Set([errorPage, "thank-you.html"]);
 
 const failures = [];
 const counts = { pages: 0, partials: 0, stylesheets: 0, manifests: 0, references: 0, idDocuments: 0, idReferences: 0 };
@@ -362,7 +362,7 @@ const checkHtmlMetadata = (page, html, expectedUrl, origin) => {
     }
   }
 
-  if (page === "regulamin.html") {
+  if (page === "terms.html") {
     const address = markup.match(/<li>Serwis\s+–[^<]*?dostępna pod adresem\s+([^\s<]+)\.\s*<\/li>/u);
 
     if (address) {

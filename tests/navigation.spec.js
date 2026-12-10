@@ -11,7 +11,7 @@ test("the shared primary navigation reaches another MPA document", async ({ page
   await expect(offerLink).toBeVisible();
   await offerLink.click();
 
-  await expect(page).toHaveURL(/\/oferta\.html$/);
+  await expect(page).toHaveURL(/\/offer\.html$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Wybierz zakres wsparcia idealny dla Waszej historii.");
 
   // The build resolves the active primary-navigation state into the emitted document.

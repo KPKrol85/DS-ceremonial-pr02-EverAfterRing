@@ -1,0 +1,20 @@
+# Permanent redirects from the previously published Polish page addresses.
+# Netlify also served every page without its extension, so both forms are mapped.
+# Query strings are passed on to the destination by Netlify for 301 rules.
+
+/oferta.html                 /offer.html           301
+/oferta                      /offer.html           301
+/uslugi.html                 /services.html        301
+/uslugi                      /services.html        301
+/realizacje.html             /portfolio.html       301
+/realizacje                  /portfolio.html       301
+/o-nas.html                  /about.html           301
+/o-nas                       /about.html           301
+/kontakt.html                /contact.html         301
+/kontakt                     /contact.html         301
+/dziekujemy.html             /thank-you.html       301
+/dziekujemy                  /thank-you.html       301
+/polityka-prywatnosci.html   /privacy-policy.html  301
+/polityka-prywatnosci        /privacy-policy.html  301
+/regulamin.html              /terms.html           301
+/regulamin                   /terms.html           301

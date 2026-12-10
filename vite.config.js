@@ -17,7 +17,8 @@ const previewPort = 8182;
 
 // `assets/img-src/` holds the inputs for `npm run optimize:images`, never deployment payload.
 const imageSourceDirectory = "img-src";
-const metadataFiles = ["robots.txt", "sitemap.xml"];
+// `_redirects` is the Netlify rule file, which the host reads from the root of the published tree.
+const metadataFiles = ["robots.txt", "sitemap.xml", "_redirects"];
 
 const toPosixPath = (value) => value.replace(/\\/g, "/");
 
