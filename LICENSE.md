@@ -138,7 +138,7 @@ Dotyczy to w szczególności:
 
 Zapytania dotyczące licencji i dodatkowych zezwoleń można kierować na adres:
 
-**kontakt@kp-code.pl**
+**kpkrol85@gmail.com**
 
 Brak odpowiedzi nie oznacza udzielenia zgody.
 
@@ -314,7 +314,7 @@ można kierować na adres:
 
 **Kamil Król**
 **KP_Code**
-**kontakt@kp-code.pl**
+**kpkrol85@gmail.com**
 
 ---
 
@@ -452,7 +452,7 @@ This includes, in particular:
 
 Licensing and permission requests may be submitted to:
 
-**kontakt@kp-code.pl**
+**kpkrol85@gmail.com**
 
 The absence of a response does not constitute permission.
 
@@ -624,7 +624,7 @@ may be submitted to:
 
 **Kamil Król**
 **KP_Code**
-**kontakt@kp-code.pl**
+**kpkrol85@gmail.com**
 
 ---
 
