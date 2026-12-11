@@ -195,8 +195,9 @@ const getOutputWidths = (sourceWidth) => {
   return [...new Set(availableWidths)].sort((a, b) => a - b);
 };
 
-// Reads every source before any variant is written, so one unreadable file cannot leave a partly
-// regenerated output tree behind; all invalid sources are reported together.
+// Check every source's metadata and dimensions before writing variants and report failures together.
+// Decoding, encoding, and writing happen during generation and can fail after earlier variants
+// have already been written.
 const inspectSources = async (sources) => {
   const inspectedSources = await mapWithConcurrency(sources, maxConcurrentOperations, async (source) => {
     try {

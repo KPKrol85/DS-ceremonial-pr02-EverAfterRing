@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-// `js/modules/nav.js` treats viewports of 1024px and below as mobile navigation. The light
-// color scheme pinned in `playwright.config.js` still applies, so the fallback theme is `light`.
+// Mobile navigation applies below 1024 px. Desktop mode starts at 1024 px.
+// With storage blocked, the light color scheme in `playwright.config.js` resolves to `light`.
 test.use({ viewport: { width: 390, height: 844 } });
 
 test("the site stays operable when accessing localStorage throws a SecurityError", async ({ page }) => {

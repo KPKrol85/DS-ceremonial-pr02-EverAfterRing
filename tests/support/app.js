@@ -3,8 +3,8 @@
 export const THEME_STORAGE_KEY = "everafterring-theme";
 export const PROJECT_NOTICE_STORAGE_KEY = "everafterringProjectNoticeAccepted";
 
-// Every test gets a fresh browser context, so `localStorage` always starts empty. Preconditions
-// are written through an init script because both features read storage before first paint.
+// Seed each test's fresh browser context before the synchronous theme bootstrap and the
+// project notice's storage read during `onReady()`.
 // Playwright also runs init scripts in child frames, so seed the top-level document only.
 export const seedStorage = (page, entries) =>
   page.addInitScript((items) => {
@@ -15,8 +15,7 @@ export const seedStorage = (page, entries) =>
     }
   }, entries);
 
-// The project notice opens on every page for a visitor without stored acceptance, and its
-// backdrop covers the viewport. Tests that are not about the notice seed the accepted state
-// so the header stays reachable.
+// Without stored acceptance, the notice opens on pages that omit `data-project-notice-skip`.
+// Tests seed acceptance when they need the header to stay reachable.
 export const acceptProjectNotice = (page) =>
   seedStorage(page, { [PROJECT_NOTICE_STORAGE_KEY]: "true" });

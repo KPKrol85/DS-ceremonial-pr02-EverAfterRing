@@ -1,9 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { acceptProjectNotice } from "./support/app.js";
 
-// A representative subset of the maintained pages: the home page, a secondary public page and
-// the contact page. Every one of them proves the same shared runtime contracts, so the suite
-// does not repeat this check across all ten documents.
+// This spec checks the shared shell and theme bootstrap on three of the eleven MPA pages.
+// The sample covers the home, offer, and contact pages.
 const pages = [
   {
     path: "/",

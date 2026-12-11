@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { acceptProjectNotice } from "./support/app.js";
 
-// The first card in the "Wybrane historie" grid, as `portfolio.html` authors it.
+// Royal Classic is the featured story before the portfolio index in `portfolio.html`.
 const FIRST_TITLE = "Royal Classic";
 const FIRST_DESCRIPTION = "Pałacowa elegancja z akcentami złota i ciepłego światła.";
 

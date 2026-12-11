@@ -4,7 +4,7 @@
 
 ### Przegląd projektu
 
-EverAfter Ring to statyczny, wielostronicowy serwis w języku polskim, zbudowany w HTML, CSS i Vanilla JavaScript, bez zależności runtime. Repozytorium zawiera jedenaście stron w katalogu głównym: stronę główną, ofertę, usługi, realizacje, stronę o zespole, formularz kontaktowy, potwierdzenie wysłania formularza, trzy dokumenty prawne oraz własną stronę błędu 404.
+EverAfter Ring to statyczny, wielostronicowy serwis w języku polskim, zbudowany w HTML, CSS i Vanilla JavaScript. Repozytorium zawiera jedenaście stron w katalogu głównym: stronę główną, ofertę, usługi, realizacje, stronę o zespole, formularz kontaktowy, potwierdzenie wysłania formularza, trzy dokumenty prawne oraz własną stronę błędu 404.
 
 Projekt referencyjny KP_Code Digital Studio przedstawia witrynę fikcyjnej marki ślubnej. Stała informacja o charakterze demonstracyjnym znajduje się w stopce. Modal „Informacja o projekcie” i strony prawne uzupełniają tę informację. Wygenerowane fotografie w portfolio ilustrują fikcyjne koncepcje ślubne. Dane kontaktowe, mapa i profile społecznościowe dotyczą autora projektu.
 
@@ -14,13 +14,13 @@ Wspólny nagłówek i stopka są utrzymywane jako partiale i wstawiane do HTML p
 
 [https://ds-ceremonial-pr02-everafterring.netlify.app/](https://ds-ceremonial-pr02-everafterring.netlify.app/)
 
-Ten adres jest zadeklarowany jako kanoniczny w metadanych stron indeksowanych, w `robots.txt` oraz w `sitemap.xml`. Podczas przygotowania tego dokumentu adres zwracał stronę główną EverAfter Ring.
+To adres kanoniczny strony głównej zadeklarowany w jej HTML. `robots.txt` wskazuje sitemapę, której adresy używają tego samego originu. Podczas przygotowania tego dokumentu adres zwracał stronę główną EverAfter Ring.
 
 ### Kluczowe funkcje
 
 - Wielostronicowa struktura oparta na plikach HTML w katalogu głównym, bez routingu klienckiego.
 - Wspólny `header` i `footer` z `partials/`, z automatycznym oznaczaniem aktywnej strony przez `aria-current="page"` na podstawie nazwy dokumentu HTML w obu trybach Vite.
-- Nawigacja mobilna poniżej progu 1024 px: `aria-expanded`, `aria-controls`, pułapka fokusa, zamykanie klawiszem `Escape`, kliknięciem linku i przy zmianie szerokości okna.
+- Nawigacja działa w trybie mobilnym poniżej 1024 px, a od 1024 px w trybie desktopowym. Przekroczenie progu przełącza tryb. Przycisk panelu używa `aria-expanded` i `aria-controls`. Otwarty panel zatrzymuje fokus i zamyka się po użyciu przycisku, naciśnięciu `Escape` lub kliknięciu linku.
 - Przełącznik motywu jasnego i ciemnego zapisywany w `localStorage` pod kluczem `everafterring-theme`, z synchronizacją między kartami przez zdarzenie `storage` i aktualizacją `meta[name="theme-color"]`.
 - Osobny skrypt `js/theme-bootstrap.js` ładowany synchronicznie w `<head>` przed arkuszem stylów, ustawiający `data-theme` na `<html>`; przy braku zapisanego wyboru bierze pod uwagę `prefers-color-scheme`. W buildzie produkcyjnym jest minifikowany i wstawiany w to samo miejsce jako skrypt inline, żeby pozostał synchroniczny i wykonał się przed pierwszym malowaniem.
 - Formularz kieruje wiadomości do KP_Code Digital Studio. Pola ślubne, w tym wybór pakietu, pokazują przykładowy przebieg zapytania. Formularz używa walidacji po stronie klienta (`novalidate`, komunikaty przy polach, fokus na pierwszym niepoprawnym polu) i statusu `aria-live="polite"`. Netlify Forms obsługuje wysyłkę z honeypotem i przekierowaniem na `thank-you.html`.
@@ -37,7 +37,7 @@ Ten adres jest zadeklarowany jako kanoniczny w metadanych stron indeksowanych, w
 - HTML5
 - CSS z własnymi właściwościami i warstwowymi importami
 - Vanilla JavaScript jako ES modules
-- brak zależności runtime i brak frameworka
+- kod aplikacji działa w przeglądarce bez frameworka i bez zależności npm deklarowanych w `dependencies`
 
 **Build tooling**
 
@@ -49,7 +49,7 @@ Ten adres jest zadeklarowany jako kanoniczny w metadanych stron indeksowanych, w
 - `playwright.config.js` — konfiguracja testów uruchamianych na podglądzie produkcyjnym
 - własne skrypty `scripts/html-shell.mjs` i `scripts/optimize-images.mjs`
 
-`vite`, `sharp` i `@playwright/test` to jedyne bezpośrednie zależności projektu; wszystkie są zależnościami deweloperskimi.
+`vite`, `sharp` i `@playwright/test` to jedyne bezpośrednie zależności projektu. Wszystkie są zależnościami deweloperskimi. Pakiet produkcyjny zawiera kod zewnętrzny dołączany podczas builda, w tym polyfill `modulepreload` emitowany przez Vite. [Atrybucje kodu dołączanego podczas builda](THIRD-PARTY-NOTICES.md#development-dependencies)
 
 **Development i podgląd lokalny**
 
@@ -74,11 +74,11 @@ Ten adres jest zadeklarowany jako kanoniczny w metadanych stron indeksowanych, w
 - **Strony** — każda strona to samodzielny plik HTML w katalogu głównym z pełnym zestawem metadanych i własną treścią; `main` jest celem linku pomijającego `#main`. Wyjątkiem jest `404.html`, które celowo ma ograniczony zestaw metadanych — opisuje to sekcja SEO.
 - **Partiale** — źródłowe elementy `header` i `footer` są hostami z atrybutami `data-partial` i `data-partial-src`. Wtyczka Vite wywołuje `resolveSharedShell()` z `scripts/html-shell.mjs` w trybie deweloperskim i podczas builda: zastępuje hosty gotowym markupem i ustawia `aria-current="page"` na podstawie nazwy dokumentu. Przeglądarka otrzymuje rozwiązany shell już w odpowiedzi HTML, bez pobierania partiali przez JavaScript.
 - **CSS** — `css/main.css` jest jedynym punktem wejścia i importuje kolejno tokeny, fonty, bazę, layout, komponenty i sekcje. Wartości motywu są zdefiniowane jako właściwości custom w `css/tokens.css`, a wariant ciemny jako `:root[data-theme="dark"]`.
-- **JavaScript** — `js/app.js` jest punktem wejścia i przez `onReady()` uruchamia moduły w ustalonej kolejności: motyw, nagłówek, nawigacja, formularz, hero, modal projektu, lightbox portfolio. Inicjalizacja nie wymaga oczekiwania na partiale. Każdy moduł sam sprawdza, czy jego markup istnieje, więc lightbox inicjalizuje się wyłącznie na `portfolio.html`. Pomocnicze funkcje DOM i pułapka fokusa są w `js/utils.js`, a logika interakcji w `js/modules/`; każdy moduł deklaruje lokalnie selektory, z których korzysta.
+- **JavaScript** — po synchronicznym bootstrapie motywu `js/app.js` uruchamia przez `onReady()` kolejno moduły motywu, stanu nagłówka przy przewijaniu, nawigacji, formularza, hero, modala projektu i lightboxa portfolio. Modal pomija `terms.html`, `privacy-policy.html` i `cookies.html`, które mają `data-project-notice-skip` na `<body>`. Inicjalizacja nie wymaga oczekiwania na partiale. Każdy moduł sam sprawdza, czy jego markup istnieje, więc lightbox inicjalizuje się wyłącznie na `portfolio.html`. Pomocnicze funkcje DOM i pułapka fokusa są w `js/utils.js`, a logika interakcji w `js/modules/`. Każdy moduł deklaruje lokalnie selektory, z których korzysta.
 - **Dwa punkty wejścia JS** — `js/app.js` jest modułem ES bundlowanym przez Vite, a `js/theme-bootstrap.js` pozostaje osobnym plikiem poza bundlem: w trybie deweloperskim jest ładowany jako klasyczny skrypt, a w buildzie minifikowany i wstawiany inline w to samo miejsce, ponieważ musi wykonać się synchronicznie przed renderowaniem stylów.
-- **Obrazy** — pliki źródłowe znajdują się w `assets/img-src/`, a warianty generowane przez `scripts/optimize-images.mjs` w `assets/img/`. W markupie używany jest element `picture` z kolejnością AVIF, WebP i JPG.
+- **Obrazy** — źródła fotografii znajdują się w `assets/img-src/`, a warianty generowane przez `scripts/optimize-images.mjs` w `assets/img/`. Fotografie używają elementu `picture` z kolejnością AVIF, WebP i JPG.
 - **Build** — `vite.config.js` deklaruje jedenaście wejść HTML (`appType: "mpa"`), wtyczkę wspólnego shellu opartą o `scripts/html-shell.mjs` oraz kopiowanie plików statycznych z pominięciem `assets/img-src/`. Build generuje katalog `dist/`, który jest wykluczony z repozytorium przez `.gitignore` i nie powinien być edytowany ręcznie.
-- **Nazwy plików wynikowych** — bundlowany CSS i JavaScript trafiają do `dist/css/` i `dist/js/` z hashem treści w nazwie, natomiast pliki z `assets/` są kopiowane pod swoimi oryginalnymi ścieżkami, ponieważ odwołują się do nich `site.webmanifest`, bezwzględne adresy w metadanych i wygenerowane `srcset`.
+- **Nazwy plików wynikowych** — bundlowany CSS i JavaScript trafiają do `dist/css/` i `dist/js/` z hashem treści w nazwie. Build kopiuje zasoby z `assets/` pod ich oryginalnymi ścieżkami z pominięciem `assets/img-src/`. Te ścieżki są używane w manifeście, metadanych i atrybutach `srcset`. Ustawienie `assetsInlineLimit: 0` wyłącza automatyczne osadzanie zasobów inline. Podczas builda wtyczka wspólnego shellu jawnie wstawia bootstrap motywu inline w HTML.
 
 ### Struktura projektu
 
@@ -140,6 +140,8 @@ Ten adres jest zadeklarowany jako kanoniczny w metadanych stron indeksowanych, w
 Źródłem prawdy dla wejść HTML jest `htmlPages` w [`scripts/html-shell.mjs`](scripts/html-shell.mjs), a dla importów CSS — [`css/main.css`](css/main.css).
 
 ### Instalacja
+
+Użyj wersji Node.js zgodnej z zakresem `^20.19.0 || >=22.12.0` zadeklarowanym w `package.json`. Workflow GitHub Actions używa Node.js `22.x`.
 
 Zależności są potrzebne do uruchomienia serwera deweloperskiego, builda produkcyjnego, podglądu builda, testów oraz optymalizacji obrazów.
 
@@ -286,11 +288,11 @@ CI instaluje zależności przez `npm ci`, sprawdza źródła przez `npm run chec
 - Każda strona zawiera link pomijający prowadzący do `#main`, z widocznym stanem `:focus-visible`.
 - Layout korzysta z semantycznych elementów `header`, `nav`, `main` i `footer`; grupy linków w stopce mają własne etykiety `aria-label`.
 - Przycisk nawigacji używa `aria-expanded` i `aria-controls`, a aktywna pozycja menu jest oznaczana `aria-current="page"`.
-- Przeglądarka pomija zamknięty panel nawigacji mobilnej przy ustawianiu fokusa, obsłudze wskaźnika i tworzeniu drzewa dostępności. Otwarty panel przenosi fokus na pierwszy element interaktywny i utrzymuje go w pułapce fokusa (`js/utils.js`), a zamknięcie przywraca fokus na przycisk.
+- Przeglądarka pomija zamknięty panel nawigacji mobilnej przy ustawianiu fokusa, obsłudze wskaźnika i tworzeniu drzewa dostępności. Otwarcie przenosi fokus na pierwszy element interaktywny i uruchamia pułapkę fokusa (`js/utils.js`). Zamknięcie panelu w trybie mobilnym przywraca fokus na przycisk. Przy przejściu na tryb desktopowy fokus z ukrywanego przycisku trafia na pierwszy link. Przy powrocie do trybu mobilnego fokus trafia na przycisk, jeśli znajdował się w panelu.
 - Modal informacji o projekcie ma `role="dialog"`, `aria-modal="true"` oraz powiązany tytuł i opis (`aria-labelledby`, `aria-describedby`).
 - Otwarty modal przenosi fokus na kontener dialogu (`tabindex="-1"`) i utrzymuje go w pułapce fokusa (`js/utils.js`); zamknięcie klawiszem `Escape`, przyciskiem akceptacji lub kliknięciem tła zwalnia pułapkę i przywraca fokus na wcześniej aktywny element, jeśli nadal istnieje poza modalem.
 - Każde zdjęcie portfolio na `portfolio.html` jest opakowane w zwykły przycisk z etykietą `aria-label` nazywającą akcję i realizację (na przykład „Powiększ zdjęcie: Royal Classic”), z zachowanym tekstem alternatywnym obrazu, widocznym stanem `:focus-visible` i kursorem `zoom-in`.
-- Lightbox jest natywnym elementem `dialog` otwieranym przez `showModal()`, więc przeglądarka sama oznacza go jako modalny, utrzymuje w nim fokus i obsługuje `Escape`; tytuł i opis realizacji są z nim powiązane przez `aria-labelledby` i `aria-describedby`, a zamknięcie — klawiszem `Escape`, przyciskiem zamknięcia lub kliknięciem tła — przywraca fokus na zdjęcie, z którego został otwarty.
+- Lightbox jest natywnym elementem `dialog` otwieranym przez `showModal()`, więc przeglądarka sama oznacza go jako modalny, utrzymuje w nim fokus i obsługuje `Escape`. Tytuł i opis realizacji są z nim powiązane przez `aria-labelledby` i `aria-describedby`. Zamknięcie klawiszem `Escape`, przyciskiem zamknięcia lub kliknięciem tła przywraca fokus na przycisk otwierający, jeśli nadal należy on do dokumentu.
 - `css/base.css` definiuje wspólny styl `:focus-visible` dla linków, przycisków i pól formularza.
 - Redukcja ruchu jest obsługiwana zarówno w CSS (`css/base.css`, `css/components/nav.css`, `css/components/project-notice.css`, `css/components/lightbox.css`), jak i w module hero, który nasłuchuje zmian `prefers-reduced-motion`.
 - Formularz kontaktowy używa powiązanych etykiet, `aria-describedby` dla komunikatów błędów i regionu statusu `aria-live="polite"`.
@@ -301,13 +303,13 @@ Zakres nie obejmuje formalnego audytu zgodności — powyższe punkty opisują z
 
 ### SEO
 
-- Wszystkie dziesięć stron indeksowanych ma własny `title`, `meta name="description"` i `link rel="canonical"`.
+- Dziesięć stron deklaruje w HTML własny `title`, `meta name="description"` i `link rel="canonical"`.
 - Każda z tych stron zawiera pełny zestaw metadanych Open Graph (wraz z wymiarami i typem obrazu) oraz Twitter Card `summary_large_image`.
 - Każda z tych stron zawiera dwa bloki JSON-LD: `WebPage` z adresem kanonicznym strony, powiązany przez `isPartOf` ze wspólnym blokiem `WebSite`, którego opis wskazuje demonstracyjny charakter projektu. Dane strukturalne nie deklarują działającego podmiotu gospodarczego ani danych kontaktowych.
-- Strona błędu `404.html` jest wyjątkiem: ma własny `title` i `meta name="description"`, ale jako dokument bez własnego adresu nie deklaruje `link rel="canonical"`, metadanych Open Graph, Twitter Card ani danych strukturalnych.
-- `robots.txt` zezwala na indeksowanie całego serwisu i wskazuje `sitemap.xml`.
-- `sitemap.xml` zawiera dziewięć adresów — wszystkie strony poza `thank-you.html` i `404.html`.
-- `meta name="robots"` występuje wyłącznie na `404.html` (`noindex, follow`). Pozostałe strony nie deklarują tego znacznika, więc ich indeksowanie zależy od `robots.txt` i decyzji wyszukiwarki.
+- Strona błędu `404.html` ma własny `title` i `meta name="description"`. Jej HTML pomija deklarację kanoniczną, metadane Open Graph i Twitter Card oraz dane strukturalne.
+- `robots.txt` zezwala robotom na dostęp do całego serwisu (`Allow: /`) i wskazuje `sitemap.xml`.
+- `sitemap.xml` zawiera dziewięć adresów. `thank-you.html` ma własny adres kanoniczny i pozostaje poza mapą wraz z `404.html`.
+- Tylko `404.html` deklaruje `meta name="robots"` z wartością `noindex, follow`. Dyrektywa wskazuje robotom, aby pominęły stronę w indeksie, i pozwala im śledzić linki. O faktycznym indeksowaniu adresów decydują wyszukiwarki.
 
 ### PWA i obsługa offline
 
@@ -319,12 +321,11 @@ Zakres nie obejmuje formalnego audytu zgodności — powyższe punkty opisują z
 ### Wydajność
 
 - Build produkcyjny (Vite) bundluje i minifikuje CSS oraz JavaScript, a pliki wynikowe otrzymują w nazwie hash treści. `js/theme-bootstrap.js` jest minifikowany i wstawiany inline, więc nie wymaga osobnego żądania przed pierwszym malowaniem.
-- Obrazy są dostarczane przez element `picture` z wariantami AVIF i WebP oraz fallbackiem JPG; `srcset` i `sizes` są zdefiniowane dla każdego wariantu.
-- Obrazy mają jawne atrybuty `width` i `height` oraz `decoding="async"`; obrazy poza pierwszym widokiem używają `loading="lazy"`.
+- Fotografie są osadzane w responsywnych elementach `picture` z wariantami AVIF i WebP oraz zapasowym JPEG. HTML podaje `srcset` i `sizes` dla każdego formatu.
+- Elementy `img` fotografii mają jawne `width`, `height` i `decoding="async"`. Zdjęcia w kartach strony głównej i portfolio mają `loading="lazy"`. Nagłówek i stopka używają samodzielnych elementów `img` z logo w formacie SVG.
 - `scripts/optimize-images.mjs` zapisuje JPG z `quality: 82` i `mozjpeg`, WebP z `quality: 80` oraz AVIF z `quality: 50`, bez powiększania obrazów źródłowych.
 - Warianty mają szerokości 400, 800 i 1200 px — z pominięciem większych od źródła — oraz natywną szerokość źródła po zastosowaniu orientacji EXIF. Skrypt sprawdza wymiary każdego zapisanego pliku, wykonuje jednocześnie najwyżej dwie operacje Sharp i raportuje liczbę oraz rozmiar wariantów w każdym formacie.
 - Fonty są hostowane lokalnie jako subsety WOFF2 z `font-display: swap` i podziałem `unicode-range` na `latin` oraz `latin-ext`.
-- Runtime nie zawiera zależności zewnętrznych ani frameworka.
 
 Repozytorium nie zawiera wyników pomiarów wydajności, dlatego powyższe punkty opisują wyłącznie zaimplementowane mechanizmy.
 
@@ -342,9 +343,9 @@ Repozytorium nie zawiera wyników pomiarów wydajności, dlatego powyższe punkt
 - Nowa strona wymaga dodania wpisu w tablicy `htmlPages` w `scripts/html-shell.mjs` — ta sama lista definiuje wejścia MPA w `vite.config.js` — a strona należąca do nawigacji głównej dodatkowo w `primaryNavPages` oraz w `partials/header.html`; adresy publiczne dodaje się do `sitemap.xml`. Nazwy plików HTML są angielskie, pisane małymi literami w kebab-case; zmiana nazwy opublikowanej strony wymaga reguły w `_redirects`.
 - Nowy plik CSS wymaga zarejestrowania importu w `css/main.css`, a nowy moduł JS — wywołania w `js/app.js`.
 - Selektory DOM definiuje lokalnie moduł, który z nich korzysta; projekt nie ma wspólnego rejestru selektorów.
-- Nowe obrazy dodaje się do `assets/img-src/` i generuje komendą `npm run optimize:images`; katalog `assets/img/` zawiera pliki wygenerowane, ale wersjonowane w repozytorium. Nazwa źródła bez rozszerzenia musi być unikalna w swoim katalogu bez względu na rozszerzenie i wielkość liter — przy kolizji nazw lub nieczytelnym źródle skrypt kończy się błędem przed zapisaniem wariantów. Nieaktualne warianty są tylko raportowane, nigdy usuwane.
+- Nowe obrazy dodaje się do `assets/img-src/`, a warianty generuje komendą `npm run optimize:images` do wersjonowanego katalogu `assets/img/`. Przed generowaniem skrypt wykrywa kolizje nazw bazowych w obrębie katalogu, niezależnie od rozszerzenia i wielkości liter. Sprawdza też czytelność metadanych oraz poprawność wymiarów zapisanych w pliku i skorygowanych o orientację EXIF. Błędy dekodowania, kodowania lub zapisu mogą wystąpić po utworzeniu wcześniejszych wariantów. Skrypt raportuje nieaktualne warianty i pozostawia je na dysku.
 - Katalog `dist/` jest generowany i wykluczony z repozytorium — nie należy edytować go ręcznie.
-- Klucze `localStorage` są zduplikowane w `js/theme-bootstrap.js` i `js/modules/theme.js`; zmiana klucza wymaga aktualizacji obu plików oraz dokumentów prawnych, które go opisują.
+- Klucz `everafterring-theme` jest współdzielony przez `js/theme-bootstrap.js` i `js/modules/theme.js`. Klucz `everafterringProjectNoticeAccepted` należy do `js/modules/project-notice.js`. Zmiana klucza wymaga aktualizacji jego deklaracji, opisu w `cookies.html` i odpowiadającej stałej w `tests/support/app.js`.
 
 ### Licencja
 
@@ -362,7 +363,7 @@ Build kopiuje licencje i noty z katalogów `assets/fonts/` i `assets/licenses/` 
 
 ### Project Overview
 
-EverAfter Ring is a static, multi-page website in Polish, built with HTML, CSS, and Vanilla JavaScript, with no runtime dependencies. The repository contains eleven top-level pages: home, offer, services, portfolio, about, contact form, form confirmation, three legal documents, and a custom 404 error page.
+EverAfter Ring is a static, multi-page website in Polish, built with HTML, CSS, and Vanilla JavaScript. The repository contains eleven top-level pages: home, offer, services, portfolio, about, contact form, form confirmation, three legal documents, and a custom 404 error page.
 
 This KP_Code Digital Studio portfolio project demonstrates a website for a fictional wedding brand. The shared footer provides a persistent disclosure, which the project notice and legal pages supplement. Generated portfolio photographs illustrate fictional wedding concepts. The contact details, map, and social profiles belong to the project author.
 
@@ -372,13 +373,13 @@ The shared header and footer are maintained as partials and inserted into HTML b
 
 [https://ds-ceremonial-pr02-everafterring.netlify.app/](https://ds-ceremonial-pr02-everafterring.netlify.app/)
 
-This address is declared as canonical in the metadata of the indexable pages, in `robots.txt`, and in `sitemap.xml`. While this document was prepared, the address returned the EverAfter Ring home page.
+The home page declares this address as its canonical URL in HTML. `robots.txt` points to the sitemap, whose entries use the same origin. While this document was prepared, the address returned the EverAfter Ring home page.
 
 ### Key Features
 
 - Multi-page structure based on top-level HTML files, without client-side routing.
 - Shared `header` and `footer` from `partials/`, with the active page marked by `aria-current="page"` based on the HTML document name in both Vite modes.
-- Mobile navigation below the 1024 px threshold: `aria-expanded`, `aria-controls`, focus trap, and closing via `Escape`, a link click, or a window resize.
+- Navigation uses mobile mode below 1024 px and desktop mode from 1024 px. Crossing the breakpoint switches modes. The panel toggle uses `aria-expanded` and `aria-controls`. The open panel traps focus and closes via the toggle, `Escape`, or a link click.
 - Light/dark theme toggle persisted in `localStorage` under the `everafterring-theme` key, synchronized across tabs through the `storage` event and reflected in `meta[name="theme-color"]`.
 - A separate `js/theme-bootstrap.js` script loaded synchronously in `<head>` before the stylesheet, setting `data-theme` on `<html>`; with no stored choice it falls back to `prefers-color-scheme`. The production build minifies it and inlines it in the same position, so it stays synchronous and runs before the first paint.
 - The contact form routes messages to KP_Code Digital Studio. Wedding fields, including package selection, demonstrate the inquiry flow. The form uses client-side validation (`novalidate`, per-field messages, focus on the first invalid field) and an `aria-live="polite"` status region. Netlify Forms handles submission with a honeypot and a redirect to `thank-you.html`.
@@ -395,7 +396,7 @@ This address is declared as canonical in the metadata of the indexable pages, in
 - HTML5
 - CSS with custom properties and layered imports
 - Vanilla JavaScript as ES modules
-- no runtime dependencies and no framework
+- application code runs in the browser without a framework or npm packages declared in `dependencies`
 
 **Build tooling**
 
@@ -407,7 +408,7 @@ This address is declared as canonical in the metadata of the indexable pages, in
 - `playwright.config.js` — configuration for the tests run against the production preview
 - custom scripts in `scripts/html-shell.mjs` and `scripts/optimize-images.mjs`
 
-`vite`, `sharp`, and `@playwright/test` are the project's only direct dependencies; all are development dependencies.
+`vite`, `sharp`, and `@playwright/test` are the project's only direct dependencies. All three are development dependencies. The production package includes third-party code added during the build, including the `modulepreload` polyfill emitted by Vite. [Bundled code attributions](THIRD-PARTY-NOTICES.md#development-dependencies)
 
 **Local development and preview**
 
@@ -432,11 +433,11 @@ This address is declared as canonical in the metadata of the indexable pages, in
 - **Pages** — each page is a standalone HTML file at the repository root with a full metadata set and its own content; `main` is the target of the `#main` skip link. `404.html` is the exception, carrying a deliberately reduced metadata set — see the SEO section.
 - **Partials** — the source `header` and `footer` elements are hosts carrying `data-partial` and `data-partial-src`. The Vite plugin calls `resolveSharedShell()` from `scripts/html-shell.mjs` in development and during the build: it replaces the hosts with resolved markup and sets `aria-current="page"` based on the document name. The browser receives the resolved shell in the initial HTML response, without fetching partials through JavaScript.
 - **CSS** — `css/main.css` is the single entry point and imports tokens, fonts, base, layout, components, and sections in order. Theme values are defined as custom properties in `css/tokens.css`, with the dark variant under `:root[data-theme="dark"]`.
-- **JavaScript** — `js/app.js` is the entry point and uses `onReady()` to run the modules in a fixed order: theme, header, navigation, form, hero, project notice, portfolio lightbox. Initialization does not wait for partials. Every module checks for its own markup first, so the lightbox initializes on `portfolio.html` only. DOM helpers and the focus trap live in `js/utils.js` and interaction logic in `js/modules/`; each module declares the selectors it uses locally.
+- **JavaScript** — after the synchronous theme bootstrap, `js/app.js` uses `onReady()` to initialize the theme, header scroll state, navigation, form, hero, project notice, and portfolio lightbox in that order. The notice skips `terms.html`, `privacy-policy.html`, and `cookies.html`, which carry `data-project-notice-skip` on `<body>`. Initialization does not wait for partials. Every module checks for its own markup first, so the lightbox initializes on `portfolio.html` only. DOM helpers and the focus trap live in `js/utils.js` and interaction logic in `js/modules/`. Each module declares the selectors it uses locally.
 - **Two JS entry points** — `js/app.js` is an ES module bundled by Vite, while `js/theme-bootstrap.js` stays a separate file outside the bundle: development loads it as a classic script, and the build minifies it and inlines it in the same position, because it must run synchronously before styles render.
-- **Images** — source files live in `assets/img-src/`, and the variants generated by `scripts/optimize-images.mjs` in `assets/img/`. The markup uses the `picture` element with AVIF, WebP, and JPG in that order.
+- **Images** — photography masters live in `assets/img-src/`, and `scripts/optimize-images.mjs` generates variants in `assets/img/`. Photographs use the `picture` element with AVIF, WebP, and JPG in that order.
 - **Build** — `vite.config.js` declares the eleven HTML entries (`appType: "mpa"`), the shared-shell plugin backed by `scripts/html-shell.mjs`, and the static asset copy that excludes `assets/img-src/`. The build generates the `dist/` directory, which is excluded from the repository by `.gitignore` and should not be edited manually.
-- **Output file names** — bundled CSS and JavaScript land in `dist/css/` and `dist/js/` with a content hash in the file name, while files under `assets/` are copied at their authored paths, because `site.webmanifest`, the absolute URLs in the metadata, and the generated `srcset` values all reference them there.
+- **Output file names** — bundled CSS and JavaScript land in `dist/css/` and `dist/js/` with a content hash in the file name. The build copies assets at their authored paths, excluding `assets/img-src/`. The manifest, metadata, and `srcset` attributes use these paths. `assetsInlineLimit: 0` disables automatic asset inlining. The shared-shell plugin explicitly inlines the theme bootstrap in the production HTML.
 
 ### Project Structure
 
@@ -498,6 +499,8 @@ This address is declared as canonical in the metadata of the indexable pages, in
 The source of truth for HTML entries is `htmlPages` in [`scripts/html-shell.mjs`](scripts/html-shell.mjs), and for CSS imports — [`css/main.css`](css/main.css).
 
 ### Installation
+
+Use a Node.js version within the `^20.19.0 || >=22.12.0` range declared in `package.json`. The GitHub Actions workflow specifies Node.js `22.x`.
 
 Dependencies are required to run the development server, the production build, the build preview, the tests, and image optimization.
 
@@ -644,11 +647,11 @@ CI runs `npm ci` to install dependencies, `npm run check` to verify the source, 
 - Every page includes a skip link targeting `#main`, with a visible `:focus-visible` state.
 - The layout uses semantic `header`, `nav`, `main`, and `footer` elements; footer link groups carry their own `aria-label`.
 - The navigation button uses `aria-expanded` and `aria-controls`, and the active menu item is marked with `aria-current="page"`.
-- The closed mobile navigation panel is excluded from keyboard focus, pointer interaction, and the accessibility tree. The open panel moves focus to the first interactive element and keeps it in a focus trap (`js/utils.js`), and closing restores focus to the button.
+- The closed mobile navigation panel is excluded from keyboard focus, pointer interaction, and the accessibility tree. Opening moves focus to the first interactive element and activates the focus trap (`js/utils.js`). Closing the panel in mobile mode restores focus to the toggle. When switching to desktop, focus moves to the first link if the toggle had focus as it became hidden. When switching back to mobile, focus moves to the toggle if it was inside the panel.
 - The project notice modal uses `role="dialog"`, `aria-modal="true"`, and an associated title and description (`aria-labelledby`, `aria-describedby`).
 - The open modal moves focus to the dialog container (`tabindex="-1"`) and keeps it in a focus trap (`js/utils.js`); closing via `Escape`, the accept button, or a backdrop click releases the trap and restores focus to the previously focused element when it still exists outside the modal.
 - Every portfolio image on `portfolio.html` is wrapped in a plain button whose `aria-label` names the action and the portfolio item (for example "Powiększ zdjęcie: Royal Classic"), with the image's alternative text preserved, a visible `:focus-visible` state, and a `zoom-in` cursor.
-- The lightbox is a native `dialog` opened with `showModal()`, so the browser marks it modal, keeps focus inside it, and handles `Escape` itself; the portfolio title and description are associated through `aria-labelledby` and `aria-describedby`, and closing — with `Escape`, the close button, or a backdrop click — restores focus to the image it was opened from.
+- The lightbox is a native `dialog` opened with `showModal()`, so the browser marks it modal, keeps focus inside it, and handles `Escape` itself. The portfolio title and description are associated through `aria-labelledby` and `aria-describedby`. Closing with `Escape`, the close button, or a backdrop click restores focus to the opening button if it is still connected to the document.
 - `css/base.css` defines a shared `:focus-visible` style for links, buttons, and form fields.
 - Reduced motion is handled both in CSS (`css/base.css`, `css/components/nav.css`, `css/components/project-notice.css`, `css/components/lightbox.css`) and in the hero module, which listens for `prefers-reduced-motion` changes.
 - The contact form uses associated labels, `aria-describedby` for error messages, and an `aria-live="polite"` status region.
@@ -659,13 +662,13 @@ A formal conformance audit is out of scope — the points above describe impleme
 
 ### SEO
 
-- All ten indexable pages have their own `title`, `meta name="description"`, and `link rel="canonical"`.
+- Ten pages declare their own `title`, `meta name="description"`, and `link rel="canonical"` in HTML.
 - Each of those pages includes a complete Open Graph metadata set (including image type and dimensions) and a Twitter Card of type `summary_large_image`.
 - Each of those pages includes two JSON-LD blocks: a `WebPage` carrying the page's canonical URL, linked through `isPartOf` to the shared `WebSite` block whose description states the project's demonstration character. The structured data declares no operating business and no contact details.
-- The `404.html` error page is the exception: it has its own `title` and `meta name="description"`, but as a document without an address of its own it declares no `link rel="canonical"`, no Open Graph metadata, no Twitter Card, and no structured data.
-- `robots.txt` allows indexing of the whole site and points to `sitemap.xml`.
-- `sitemap.xml` lists nine URLs — every page except `thank-you.html` and `404.html`.
-- `meta name="robots"` appears only on `404.html` (`noindex, follow`). No other page declares the tag, so their indexing depends on `robots.txt` and search engine decisions.
+- The `404.html` error page has its own `title` and `meta name="description"`. Its HTML omits the canonical declaration, Open Graph and Twitter Card metadata, and structured data.
+- `robots.txt` allows crawlers to access the whole site (`Allow: /`) and points to `sitemap.xml`.
+- `sitemap.xml` lists nine URLs. `thank-you.html` has its own canonical URL and stays out of the sitemap along with `404.html`.
+- Only `404.html` declares `meta name="robots"` with `noindex, follow`. This directive asks crawlers to exclude the page from the index and allows them to follow its links. Search engines decide which URLs to index.
 
 ### PWA and Offline Support
 
@@ -677,12 +680,11 @@ A formal conformance audit is out of scope — the points above describe impleme
 ### Performance
 
 - The production build (Vite) bundles and minifies CSS and JavaScript, and the emitted files carry a content hash in their names. `js/theme-bootstrap.js` is minified and inlined, so it costs no separate request before the first paint.
-- Images are delivered through the `picture` element with AVIF and WebP variants and a JPG fallback; `srcset` and `sizes` are defined for every variant.
-- Images carry explicit `width` and `height` attributes and `decoding="async"`; images below the first viewport use `loading="lazy"`.
+- Photographs use responsive `picture` elements with AVIF and WebP variants and a JPEG fallback. The HTML sets `srcset` and `sizes` for each format.
+- Photo `img` elements have explicit `width`, `height`, and `decoding="async"` attributes. Card photographs on the home and portfolio pages use `loading="lazy"`. The header and footer render the SVG logo through standalone `img` elements.
 - `scripts/optimize-images.mjs` writes JPG at `quality: 82` with `mozjpeg`, WebP at `quality: 80`, and AVIF at `quality: 50`, without enlarging source images.
 - Variants are generated at 400, 800, and 1200 px — skipping widths above the source — plus the source's native width after EXIF orientation. The script verifies the dimensions of every written file, runs at most two Sharp operations at a time, and reports variant counts and sizes per format.
 - Fonts are hosted locally as WOFF2 subsets with `font-display: swap` and `unicode-range` splitting into `latin` and `latin-ext`.
-- The runtime contains no external dependencies and no framework.
 
 The repository contains no performance measurements, so the points above describe implemented mechanisms only.
 
@@ -700,9 +702,9 @@ The repository contains no performance measurements, so the points above describ
 - A new page requires an entry in the `htmlPages` array in `scripts/html-shell.mjs` — the same list defines the MPA entries in `vite.config.js`; a page belonging to the primary navigation additionally requires entries in `primaryNavPages` and in `partials/header.html`, and public URLs are added to `sitemap.xml`. HTML filenames are English, lowercase, and kebab-case; renaming a published page requires a rule in `_redirects`.
 - A new CSS file requires an import registered in `css/main.css`, and a new JS module requires a call in `js/app.js`.
 - DOM selectors are defined locally in the module that uses them; the project has no shared selector registry.
-- New images are added to `assets/img-src/` and generated with `npm run optimize:images`; `assets/img/` holds generated files that are nevertheless version-controlled. A source's basename must be unique within its directory regardless of extension and letter case — on a name collision or an unreadable source the script exits with an error before writing any variant. Stale variants are reported, never deleted.
+- Add new images to `assets/img-src/` and run `npm run optimize:images` to generate variants in the version-controlled `assets/img/` directory. Before generation, the script checks for basename collisions within each directory regardless of extension and case. It also checks metadata readability and validates the stored and EXIF-adjusted dimensions. Decoding, encoding, or writing can fail after earlier variants have been written. The script reports stale variants and leaves them on disk.
 - The `dist/` directory is generated and excluded from the repository — it must not be edited manually.
-- The `localStorage` keys are duplicated in `js/theme-bootstrap.js` and `js/modules/theme.js`; changing a key requires updating both files and the legal documents that describe it.
+- `js/theme-bootstrap.js` and `js/modules/theme.js` share the `everafterring-theme` key. `js/modules/project-notice.js` owns `everafterringProjectNoticeAccepted`. When changing a key, update its declarations, its description in `cookies.html`, and the matching constant in `tests/support/app.js`.
 
 ### License
 

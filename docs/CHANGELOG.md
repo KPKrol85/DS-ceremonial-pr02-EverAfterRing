@@ -1,6 +1,6 @@
 # Changelog
 
-All significant changes to EverAfterRing Hotels & Travel are documented in this file.
+All significant changes to EverAfter Ring are documented in this file.
 
 ## Entry policy
 
@@ -87,7 +87,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 ### Build and Tooling
 
 * Added repository ignore rules for dependencies, generated output, reports, caches, environment files, logs, and editor or operating-system artifacts.
-* Added worktree environment configuration using `npm ci`.
+* Added automatic Windows worktree setup with `npm ci` in `b8de352` and restored manual dependency installation by removing that configuration in `18fa4b0`.
 * Added a repository-wide LF line-ending policy while excluding binary assets from text conversion.
 * Separated image generation from the production build so `npm run build` no longer rewrites version-controlled image assets.
 * Added stale image variant reporting to `npm run optimize:images` while leaving reported files untouched.
@@ -105,6 +105,6 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 * Extended `npm run check` to validate per-page ID uniqueness and same-document ARIA, `label[for]`, and fragment-link targets with the shared shell resolved.
 * Extended `npm run check` to detect inconsistent sitemap registration, canonical URLs, and production origins in site-owned addresses.
 * Unified development and production shared-shell resolution in Vite and removed runtime partial loading.
-* Hardened `npm run optimize:images` to reject source basename collisions and unreadable sources before writing, verify EXIF-oriented variant dimensions, bound concurrent Sharp operations, and report variant counts and sizes per format.
+* Hardened `npm run optimize:images` with pre-generation checks for basename collisions, metadata readability, and source dimensions, plus EXIF-aware output validation, bounded Sharp concurrency, and variant counts and sizes by format.
 * Restricted smoke-test storage seeding to top-level documents, preventing false page-load failures when an embedded frame cannot access storage.
 * Added GitHub Actions CI for source consistency checks, the production build, and Chromium smoke tests.

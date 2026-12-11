@@ -586,9 +586,8 @@ const main = () => {
   // A top-level document sits at the project root, so its relative references resolve from there.
   pageSources.forEach((html, page) => checkHtmlReferences(page, html, projectRoot));
 
-  // The partials are fragments injected into those top-level documents, in development by
-  // `js/modules/partials.js` and in production by the shared shell, so their references resolve
-  // from the root as well rather than from `partials/`.
+  // Vite resolves the shared partials with the same HTML transformation in development and production.
+  // Their markup becomes part of top-level pages, so relative references resolve from the project root.
   partialFiles.forEach((partial) => {
     const html = readMaintainedFile(partial);
 

@@ -4,8 +4,8 @@ import { acceptProjectNotice, PROJECT_NOTICE_STORAGE_KEY } from "./support/app.j
 const projectNotice = (page) => page.getByRole("dialog", { name: "Informacja o projekcie" });
 
 const expectReadableLegalPage = async (page) => {
-  // This marker is set in the same synchronous app callback as initProjectNotice(), so
-  // authored hidden markup alone cannot satisfy the assertions before initialization.
+  // The marker confirms that theme initialization ran in the shared `onReady()` callback.
+  // The following assertions check the notice state and stored acceptance separately.
   await expect(page.getByRole("banner").locator("[data-theme-toggle]")).toHaveAttribute("data-initialized", "true");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.locator("[data-project-notice]")).toHaveAttribute("hidden", "");
@@ -176,9 +176,8 @@ test("accepting the project notice with its button persists across a reload", as
 
   await page.reload();
 
-  // The notice markup is authored `hidden`, so its hidden state alone would pass before any
-  // script runs. The theme toggle is initialized in the same synchronous step of `js/app.js`
-  // that runs `initProjectNotice()` right after it, so its marker proves initialization ran.
+  // The notice starts hidden in the markup. Wait for the theme toggle to initialize before
+  // checking the notice state after reload.
   await expect(page.getByRole("banner").locator("[data-theme-toggle]")).toHaveAttribute("data-initialized", "true");
   await expect(dialog).toBeHidden();
   await expect(page.locator("body")).not.toHaveClass(/\bis-project-notice-open\b/);

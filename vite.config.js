@@ -39,10 +39,9 @@ const isStylesheet = (assetInfo) => {
   return candidate.endsWith(".css");
 };
 
-// Everything under `assets/` is deployed at its authored path: the web manifest resolves its icons
-// relative to itself, Open Graph metadata points at absolute `/assets/...` URLs, and the tracked
-// image variants are referenced by generated `srcset` values. Hashing them would break those
-// contracts, so only bundled output (CSS/JS) is content-hashed.
+// The production copy keeps authored asset paths and skips `assets/img-src/`.
+// The manifest resolves icons relative to itself. Absolute metadata URLs and image `srcset`
+// values use stable asset paths. Bundled CSS and JavaScript use content hashes.
 const resolveAssetFileName = (assetInfo) => {
   const originalPath = getOriginalAssetPath(assetInfo);
 
@@ -166,7 +165,7 @@ export default defineConfig({
   build: {
     outDir: "dist",
     emptyOutDir: true,
-    // Keeps every local reference a real file request, as the current production output does.
+    // Disables automatic asset inlining. The shared-shell plugin explicitly inlines the theme bootstrap.
     assetsInlineLimit: 0,
     rollupOptions: {
       input: Object.fromEntries(

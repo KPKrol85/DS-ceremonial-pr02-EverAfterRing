@@ -1,10 +1,10 @@
-# Third-Party Notices — EverAfterRing
+# Third-Party Notices — EverAfter Ring
 
-This document records attribution, license terms, and provenance evidence for assets used by EverAfterRing. Sections 3 and 8 of the KP_Code proprietary project license leave third-party materials subject to their own terms. [Project license](LICENSE.md)
+This document records attribution, license terms, and provenance evidence for assets used by EverAfter Ring. Sections 3 and 8 of the KP_Code proprietary project license leave third-party materials subject to their own terms. [Project license](LICENSE.md)
 
 ## Scope
 
-**Zakres (PL)** — Dokument obejmuje fonty, ikony, fotografie, grafiki i narzędzia używane w EverAfterRing. Wskazuje potwierdzone źródła, licencje i pochodzenie wymagające dalszej weryfikacji.
+**Zakres (PL)** — Dokument obejmuje fonty, ikony, fotografie, grafiki i narzędzia używane w EverAfter Ring. Wskazuje potwierdzone źródła, licencje i pochodzenie wymagające dalszej weryfikacji.
 
 The production build includes the inline SVGs in its HTML and copies assets and their notices at their authored paths. The photography masters in `assets/img-src/` and this document stay in the repository. [Build configuration](vite.config.js)
 
