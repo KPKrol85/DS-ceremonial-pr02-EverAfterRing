@@ -89,9 +89,10 @@ Ten adres jest zadeklarowany jako kanoniczny w metadanych stron indeksowanych, w
 │       └── ci.yml          # workflow weryfikacji GitHub Actions
 ├── assets/
 │   ├── favicon/            # zasoby ikon i instalacji PWA, w tym site.webmanifest
-│   ├── fonts/              # lokalne subsety WOFF2
+│   ├── fonts/              # lokalne subsety WOFF2 i ich licencje
 │   ├── img/                # wygenerowane warianty obrazów (JPG, WebP, AVIF)
 │   ├── img-src/            # źródłowe obrazy hero i portfolio
+│   ├── licenses/           # licencje ikon i kodu zewnętrznego w buildzie
 │   ├── logo/               # identyfikacja wizualna wspólnego shellu
 │   └── og-img/             # obrazy do metadanych Open Graph i Twitter Card
 ├── css/
@@ -132,7 +133,8 @@ Ten adres jest zadeklarowany jako kanoniczny w metadanych stron indeksowanych, w
 ├── package.json
 ├── playwright.config.js
 ├── vite.config.js
-└── LICENSE.md
+├── LICENSE.md
+└── THIRD-PARTY-NOTICES.md
 ```
 
 Źródłem prawdy dla wejść HTML jest `htmlPages` w [`scripts/html-shell.mjs`](scripts/html-shell.mjs), a dla importów CSS — [`css/main.css`](css/main.css).
@@ -350,9 +352,11 @@ Projekt jest objęty własnościową licencją KP_Code (wersja 1.0) opisaną w [
 
 Licencja jest dwujęzyczna, a w razie rozbieżności rozstrzygająca jest wersja polska. Właścicielem praw jest Kamil Król — KP_Code.
 
+Materiały podmiotów trzecich podlegają własnym warunkom. Repozytorium zawiera licencje OFL 1.1 dla fontów oraz licencje i noty dla ikon i kodu zewnętrznego. [Cormorant Garamond OFL](assets/fonts/Cormorant-Garamond-OFL.txt) · [Inter OFL](assets/fonts/Inter-OFL.txt) · [Nota Intera](assets/fonts/Inter-NOTICE.txt) · [Licencje i noty ikon oraz kodu](assets/licenses/)
+
 ### Atrybucje
 
-Materiały podmiotów trzecich pozostają objęte własnymi licencjami — zasady opisuje sekcja 8 pliku [LICENSE.md](LICENSE.md). Repozytorium hostuje lokalnie subsety fontów Cormorant Garamond i Inter w `assets/fonts/`, deklarowane w `css/fonts.css`.
+Build kopiuje licencje i noty z katalogów `assets/fonts/` i `assets/licenses/` pod odpowiadające im ścieżki w `dist/assets/`. Opis źródeł i ograniczeń weryfikacji pozostaje w repozytorium. [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)
 
 ## EN
 
@@ -443,9 +447,10 @@ This address is declared as canonical in the metadata of the indexable pages, in
 │       └── ci.yml          # GitHub Actions verification workflow
 ├── assets/
 │   ├── favicon/            # icon and PWA installation assets, including site.webmanifest
-│   ├── fonts/              # local WOFF2 subsets
+│   ├── fonts/              # local WOFF2 subsets and their licenses
 │   ├── img/                # generated image variants (JPG, WebP, AVIF)
 │   ├── img-src/            # hero and portfolio image sources
+│   ├── licenses/           # licenses for distributed icons and third-party code
 │   ├── logo/               # shared-shell branding
 │   └── og-img/             # images for Open Graph and Twitter Card metadata
 ├── css/
@@ -486,7 +491,8 @@ This address is declared as canonical in the metadata of the indexable pages, in
 ├── package.json
 ├── playwright.config.js
 ├── vite.config.js
-└── LICENSE.md
+├── LICENSE.md
+└── THIRD-PARTY-NOTICES.md
 ```
 
 The source of truth for HTML entries is `htmlPages` in [`scripts/html-shell.mjs`](scripts/html-shell.mjs), and for CSS imports — [`css/main.css`](css/main.css).
@@ -704,6 +710,8 @@ The project is covered by the KP_Code proprietary project license (version 1.0) 
 
 The license is bilingual, and the Polish version prevails in case of divergence. The rights owner is Kamil Król — KP_Code.
 
+Third-party materials are subject to their own terms. The repository includes OFL 1.1 licenses for fonts and license notices for icons and third-party code. [Cormorant Garamond OFL](assets/fonts/Cormorant-Garamond-OFL.txt) · [Inter OFL](assets/fonts/Inter-OFL.txt) · [Inter notice](assets/fonts/Inter-NOTICE.txt) · [Icon and code notices](assets/licenses/)
+
 ### Attributions
 
-Third-party materials remain subject to their own licenses — the rules are stated in section 8 of [LICENSE.md](LICENSE.md). The repository hosts local subsets of the Cormorant Garamond and Inter fonts in `assets/fonts/`, declared in `css/fonts.css`.
+The build copies licenses and notices from `assets/fonts/` and `assets/licenses/` to their corresponding paths under `dist/assets/`. The asset sources and verification limits are documented in the repository. [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)

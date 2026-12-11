@@ -1,0 +1,11 @@
+Inter webfont subsets in EverAfterRing
+
+Copyright notice embedded in both WOFF2 files:
+Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
+
+Reserved Font Name declaration from the author at git-66647c0bb:
+"Inter" is a Reserved Font Name by Rasmus Andersson
+https://raw.githubusercontent.com/rsms/inter/66647c0bb/README.md
+
+The SIL Open Font License 1.1 for the distributed Google Fonts subsets
+is included in Inter-OFL.txt.

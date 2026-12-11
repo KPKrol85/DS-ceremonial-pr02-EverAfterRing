@@ -33,6 +33,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 * Added a portfolio hint on `realizacje.html` that names the lightbox opening gesture for the primary input, a mouse double-click or a single tap, and appears only once the lightbox has initialized.
 * Added closing calls to action on `uslugi.html` and `o-nas.html` that lead to the contact form and the packages offer, matching the existing home-page callout.
 * Added package-specific inquiry links on `oferta.html` that automatically preselect the chosen package in the editable contact form.
+* Added third-party attribution documentation and packaged license notices for identified assets and bundled code.
 
 ### Changed
 

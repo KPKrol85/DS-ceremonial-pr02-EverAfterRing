@@ -1,0 +1,18 @@
+Material Design Icons in EverAfterRing
+
+The footer's inline GitHub and LinkedIn SVG paths correspond to geometry
+published by the Pictogrammers Material Design Icons project in v7.4.47.
+
+GitHub:
+https://raw.githubusercontent.com/Templarian/MaterialDesign-SVG/v7.4.47/svg/github.svg
+The local path uses relative commands, converts two vertical cubic segments
+to lines, and omits the explicit close.
+
+LinkedIn:
+https://raw.githubusercontent.com/Templarian/MaterialDesign-SVG/v7.4.47/svg/linkedin.svg
+The local path uses relative commands, changes which subpaths close explicitly,
+and replaces one curve of the dot with an arc.
+
+Both use project SVG wrappers and currentColor fills.
+The distribution terms and Apache License 2.0 accompany this notice in
+Material-Design-Icons-LICENSE.txt and Apache-2.0.txt.
