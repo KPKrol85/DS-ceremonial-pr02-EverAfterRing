@@ -3,6 +3,7 @@
   inset: 0;
   z-index: 1000;
   display: grid;
+  grid-template-rows: minmax(0, 1fr);
   place-items: center;
   padding: var(--space-4);
   background: var(--color-project-notice-backdrop);
@@ -21,7 +22,11 @@
 .project-notice__dialog {
   position: relative;
   width: min(100%, 31rem);
+  max-height: 100%;
   padding: clamp(var(--space-4), 4vw, var(--space-6));
+  overflow-y: auto;
+  scroll-padding-block: var(--space-2);
+  overflow-wrap: anywhere;
   border: 1px solid var(--color-project-notice-border);
   border-radius: var(--radius-sm);
   background: color-mix(in srgb, var(--color-surface) 92%, transparent);

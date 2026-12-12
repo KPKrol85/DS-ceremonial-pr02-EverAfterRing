@@ -135,6 +135,73 @@ test("keyboard focus stays contained in the open project notice and wraps at bot
   }
 });
 
+for (const colorScheme of ["light", "dark"]) {
+  for (const [width, height] of [[320, 256], [667, 210], [1440, 900]]) {
+    test(`the ${colorScheme} project notice keeps keyboard focus visible at ${width} × ${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+      await page.goto("/");
+      await page.evaluate(() => document.fonts.ready);
+
+      const dialog = projectNotice(page);
+      await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
+      await expect(dialog).toBeFocused();
+      await expect(page.locator("body")).toHaveCSS("overflow-y", "hidden");
+
+      const dimensions = await dialog.evaluate((element) => {
+        const { top, bottom } = element.getBoundingClientRect();
+        return {
+          withinViewport: top > 0 && bottom < innerHeight,
+          scrollsVertically: element.scrollHeight > element.clientHeight,
+          scrollsHorizontally: element.scrollWidth > element.clientWidth
+        };
+      });
+      expect(dimensions).toEqual({
+        withinViewport: true,
+        scrollsVertically: height < 300,
+        scrollsHorizontally: false
+      });
+
+      const accept = dialog.getByRole("button", { name: "Akceptuję" });
+      const focusOrder = [
+        dialog.getByRole("link", { name: "Regulamin", exact: true }),
+        dialog.getByRole("link", { name: "Polityka prywatności", exact: true }),
+        dialog.getByRole("link", { name: "Cookies", exact: true }),
+        accept
+      ];
+
+      for (const [key, controls] of [
+        ["Tab", focusOrder],
+        ["Shift+Tab", focusOrder.slice(0, -1).reverse().concat(accept)]
+      ]) {
+        for (const control of controls) {
+          await page.keyboard.press(key);
+          await expect(control).toBeFocused();
+          await expect.poll(() => control.evaluate((element) => {
+            const panel = element.closest('[role="dialog"]');
+            const { top, right, bottom, left } = element.getBoundingClientRect();
+            const dialogRect = panel.getBoundingClientRect();
+            // The common focus ring extends 3 CSS pixels beyond the control.
+            const gutter = 3;
+            const clipTop = Math.max(0, dialogRect.top + panel.clientTop);
+            const clipLeft = Math.max(0, dialogRect.left + panel.clientLeft);
+            return element.matches(":focus-visible") &&
+              top - gutter >= clipTop &&
+              bottom + gutter <= Math.min(innerHeight, clipTop + panel.clientHeight) &&
+              left - gutter >= clipLeft &&
+              right + gutter <= Math.min(innerWidth, clipLeft + panel.clientWidth);
+          })).toBe(true);
+        }
+      }
+
+      await page.keyboard.press("Enter");
+      await expect(dialog).toBeHidden();
+      await expect(page.locator("body")).not.toHaveClass(/\bis-project-notice-open\b/);
+      expect(await page.evaluate((key) => localStorage.getItem(key), PROJECT_NOTICE_STORAGE_KEY)).toBe("true");
+    });
+  }
+}
+
 test("a click on the backdrop outside the dialog panel closes the project notice", async ({ page }) => {
   await page.goto("/");
 
