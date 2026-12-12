@@ -20,6 +20,33 @@ const storeAcceptance = () => {
   }
 };
 
+const isolateBackground = (notice) => {
+  const isolated = [];
+  // Keep the entire notice branch interactive, including the dismissal backdrop.
+  for (let branch = notice; branch !== document.body; branch = branch.parentElement) {
+    for (const sibling of branch.parentElement.children) {
+      if (sibling === branch || sibling.hasAttribute("inert")) continue;
+      sibling.setAttribute("inert", "");
+      isolated.push(sibling);
+    }
+  }
+
+  // The footer still contains the active dialog. Suppress only its landmark while open.
+  const footer = notice.closest("footer");
+  const previousRole = footer?.getAttribute("role");
+  footer?.setAttribute("role", "none");
+
+  return () => {
+    for (const element of isolated) {
+      element.removeAttribute("inert");
+    }
+    if (footer) {
+      if (previousRole === null) footer.removeAttribute("role");
+      else footer.setAttribute("role", previousRole);
+    }
+  };
+};
+
 export function initProjectNotice() {
   if (document.body.hasAttribute("data-project-notice-skip")) {
     return;
@@ -35,6 +62,7 @@ export function initProjectNotice() {
   const acceptButton = notice.querySelector("[data-project-notice-accept]");
   const closeTargets = notice.querySelectorAll("[data-project-notice-close]");
   let previousFocus = null;
+  let restoreBackground = null;
   let releaseFocusTrap = null;
   let isOpen = false;
 
@@ -76,6 +104,7 @@ export function initProjectNotice() {
 
     previousFocus = document.activeElement;
     notice.hidden = false;
+    restoreBackground = isolateBackground(notice);
     document.body.classList.add("is-project-notice-open");
     isOpen = true;
     releaseFocusTrap = trapFocus(dialog);
@@ -90,6 +119,8 @@ export function initProjectNotice() {
     releaseFocusTrap?.();
     releaseFocusTrap = null;
     document.removeEventListener("keydown", handleEscape);
+    restoreBackground?.();
+    restoreBackground = null;
     releaseFocus();
     notice.hidden = true;
     document.body.classList.remove("is-project-notice-open");

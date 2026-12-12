@@ -64,6 +64,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 
 ### Fixed
 
+* Isolated background content from input and assistive technologies while the project notice is open.
 * Kept all project notice content and controls reachable on short viewports by making the dialog scrollable.
 * Prevented the project notice from reopening over linked legal documents without recording acceptance.
 * Aligned the privacy policy, cookies policy, and terms with the implemented Netlify Forms flow, browser storage, embedded map, and demonstrational project scope.

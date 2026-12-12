@@ -54,6 +54,7 @@ for (const [path, linkName] of [
     await expect(dialog).toBeVisible();
     await expect(dialog).toBeFocused();
     await expect(page.locator("body")).toHaveClass(/\bis-project-notice-open\b/);
+    await expect(page.locator("main")).toHaveAttribute("inert", "");
     expect(
       await page.evaluate((key) => window.localStorage.getItem(key), PROJECT_NOTICE_STORAGE_KEY)
     ).toBeNull();
@@ -85,6 +86,73 @@ test("a stored acceptance keeps the project notice closed", async ({ page }) => 
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(projectNotice(page)).toBeHidden();
 });
+
+for (const dismissal of ["acceptance", "Escape", "backdrop"]) {
+  test(`the project notice isolates the background and restores it after ${dismissal}`, async ({ page, context }) => {
+    // Set up pre-existing state before the app initializes from the parsed document.
+    await page.addInitScript((hasExplicitRole) => {
+      document.addEventListener("readystatechange", () => {
+        const footer = document.querySelector("footer");
+        footer.querySelector(".footer__bottom").setAttribute("inert", "inert");
+        if (hasExplicitRole) footer.setAttribute("role", "contentinfo");
+        document.querySelector("[data-theme-toggle]").focus();
+      }, { once: true });
+    }, dismissal === "acceptance");
+    await page.goto("/");
+
+    const dialog = projectNotice(page);
+    const themeToggle = page.locator("[data-theme-toggle]");
+    const footer = page.locator("footer");
+    const footerBottom = footer.locator(".footer__bottom");
+    await expect(dialog).toBeFocused();
+    await expect(dialog.locator("xpath=ancestor-or-self::*[@inert]")).toHaveCount(0);
+
+    const cdp = await context.newCDPSession(page);
+    const accessibleNodes = async () => {
+      const { nodes } = await cdp.send("Accessibility.getFullAXTree");
+      return nodes.filter((node) => !node.ignored);
+    };
+    const landmarks = ["banner", "main", "contentinfo", "navigation"];
+    const openTree = await accessibleNodes();
+    expect(openTree.filter((node) => landmarks.includes(node.role.value))).toEqual([]);
+    expect(openTree.some((node) => node.name?.value === "Włącz tryb ciemny")).toBe(false);
+    expect(openTree.some((node) => node.role.value === "dialog" && node.name?.value === "Informacja o projekcie")).toBe(true);
+
+    await themeToggle.evaluate((element) => element.focus());
+    await expect(dialog).toBeFocused();
+    // Bypass the visual overlay for hit testing so only inert can exclude the theme button.
+    expect(await themeToggle.evaluate((element) => {
+      const overlay = document.querySelector("[data-project-notice]");
+      overlay.style.pointerEvents = "none";
+      const { x, y, width, height } = element.getBoundingClientRect();
+      const hit = document.elementFromPoint(x + width / 2, y + height / 2);
+      overlay.style.removeProperty("pointer-events");
+      return element.contains(hit);
+    })).toBe(false);
+
+    await page.keyboard.press("Tab");
+    await expect(dialog.getByRole("link", { name: "Regulamin" })).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    const accept = dialog.getByRole("button", { name: "Akceptuję" });
+    await expect(accept).toBeFocused();
+
+    if (dismissal === "acceptance") await page.keyboard.press("Enter");
+    else if (dismissal === "Escape") await page.keyboard.press("Escape");
+    else await page.locator("[data-project-notice-close]").click({ position: { x: 5, y: 5 } });
+
+    await expect(dialog).toBeHidden();
+    await expect(themeToggle).toBeFocused();
+    await expect(footerBottom).toHaveAttribute("inert", "inert");
+    expect(await footer.getAttribute("role")).toBe(dismissal === "acceptance" ? "contentinfo" : null);
+    const closedTree = await accessibleNodes();
+    expect(closedTree.map((node) => node.role.value)).toEqual(expect.arrayContaining(landmarks));
+    expect(closedTree.some((node) => node.name?.value === "Linki prawne")).toBe(false);
+    await cdp.detach();
+
+    await themeToggle.click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  });
+}
 
 test("keyboard focus stays contained in the open project notice and wraps at both ends", async ({ page }) => {
   await page.goto("/");
