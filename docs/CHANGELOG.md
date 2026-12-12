@@ -55,6 +55,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 * Standardized the eight Polish HTML filenames to English, migrated their public URLs, and added permanent redirects from the previous addresses.
 * Replaced the obsolete project contact email address across the shared footer, contact page, legal documents, and license.
 * Replaced the Google Maps embed with a responsive address panel and an external location link.
+* Updated the official KP_Code Digital Studio contact email to `studio@kpcode.pl` across the site and project license and identified LH.pl as the email provider in the privacy policy.
 
 ### Removed
 
