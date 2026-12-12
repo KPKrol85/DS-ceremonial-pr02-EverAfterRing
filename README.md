@@ -6,7 +6,7 @@
 
 EverAfter Ring to statyczny, wielostronicowy serwis w języku polskim, zbudowany w HTML, CSS i Vanilla JavaScript. Repozytorium zawiera jedenaście stron w katalogu głównym: stronę główną, ofertę, usługi, realizacje, stronę o zespole, formularz kontaktowy, potwierdzenie wysłania formularza, trzy dokumenty prawne oraz własną stronę błędu 404.
 
-Projekt referencyjny KP_Code Digital Studio przedstawia witrynę fikcyjnej marki ślubnej. Stała informacja o charakterze demonstracyjnym znajduje się w stopce. Modal „Informacja o projekcie” i strony prawne uzupełniają tę informację. Wygenerowane fotografie w portfolio ilustrują fikcyjne koncepcje ślubne. Dane kontaktowe, mapa i profile społecznościowe dotyczą autora projektu.
+Projekt referencyjny KP_Code Digital Studio przedstawia witrynę fikcyjnej marki ślubnej. Stała informacja o charakterze demonstracyjnym znajduje się w stopce. Modal „Informacja o projekcie” i strony prawne uzupełniają tę informację. Wygenerowane fotografie w portfolio ilustrują fikcyjne koncepcje ślubne. Dane kontaktowe, lokalizacja i profile społecznościowe dotyczą autora projektu.
 
 Wspólny nagłówek i stopka są utrzymywane jako partiale i wstawiane do HTML przez tę samą transformację Vite w trybie deweloperskim i podczas builda produkcyjnego. Vite jest narzędziem developmentu, builda i podglądu — nie jest frameworkiem runtime — a wersja produkcyjna jest generowana do katalogu `dist/`.
 
@@ -28,7 +28,7 @@ To adres kanoniczny strony głównej zadeklarowany w jej HTML. `robots.txt` wska
 - Lightbox portfolio na `portfolio.html`: dziewięć zdjęć realizacji otwiera się w jednym wspólnym natywnym oknie `dialog` — dwuklikiem myszą, pojedynczym dotknięciem na ekranach dotykowych oraz klawiszem `Enter` lub `Spacja`. Powiększona kopia jest klonem elementu `picture` z karty, więc korzysta z tych samych źródeł AVIF, WebP i JPG oraz z większych wariantów — aż do natywnego 1448 px — tam, gdzie wymaga tego szerokość ekranu.
 - Zmiana stanu nagłówka przy przewijaniu z histerezą (klasa dodawana powyżej 96 px, usuwana poniżej 48 px), aktualizowana w `requestAnimationFrame`.
 - Ruch obrazu hero sterowany kursorem, uruchamiany i zatrzymywany zgodnie z aktualnym stanem `prefers-reduced-motion`.
-- Osadzona mapa Google Maps na stronie kontaktowej wraz z linkiem otwierającym tę samą lokalizację w nowej karcie.
+- Panel z adresem autora renderowany lokalnie na stronie kontaktowej, z odnośnikiem otwierającym lokalizację w Google Maps w nowej karcie.
 
 ### Stack technologiczny
 
@@ -64,10 +64,10 @@ To adres kanoniczny strony głównej zadeklarowany w jej HTML. `robots.txt` wska
 - dane strukturalne JSON-LD
 - `assets/favicon/site.webmanifest`
 
-**Usługi zewnętrzne w markupie**
+**Usługi i odnośniki zewnętrzne**
 
 - Netlify Forms (atrybuty formularza kontaktowego)
-- Google Maps (osadzony `iframe` na `contact.html`)
+- Google Maps (odnośnik zewnętrzny na `contact.html`)
 
 ### Architektura
 
@@ -365,7 +365,7 @@ Build kopiuje licencje i noty z katalogów `assets/fonts/` i `assets/licenses/` 
 
 EverAfter Ring is a static, multi-page website in Polish, built with HTML, CSS, and Vanilla JavaScript. The repository contains eleven top-level pages: home, offer, services, portfolio, about, contact form, form confirmation, three legal documents, and a custom 404 error page.
 
-This KP_Code Digital Studio portfolio project demonstrates a website for a fictional wedding brand. The shared footer provides a persistent disclosure, which the project notice and legal pages supplement. Generated portfolio photographs illustrate fictional wedding concepts. The contact details, map, and social profiles belong to the project author.
+This KP_Code Digital Studio portfolio project demonstrates a website for a fictional wedding brand. The shared footer provides a persistent disclosure, which the project notice and legal pages supplement. Generated portfolio photographs illustrate fictional wedding concepts. The contact details, location, and social profiles belong to the project author.
 
 The shared header and footer are maintained as partials and inserted into HTML by the same Vite transformation in development and during the production build. Vite is the development, build, and preview tool — not a runtime framework — and the production version is generated into `dist/`.
 
@@ -387,7 +387,7 @@ The home page declares this address as its canonical URL in HTML. `robots.txt` p
 - Portfolio lightbox on `portfolio.html`: the nine portfolio images open in a single shared native `dialog` — from a mouse double-click, a single tap on touch screens, and `Enter` or `Space`. The enlarged copy is a clone of the card's own `picture` element, so it reuses the same AVIF, WebP, and JPG sources and the larger variants, up to the native 1448 px, where the viewport calls for it.
 - Header scroll state with hysteresis (class added above 96 px, removed below 48 px), updated inside `requestAnimationFrame`.
 - Pointer-driven hero image motion, started and stopped according to the current `prefers-reduced-motion` state.
-- Embedded Google Maps frame on the contact page, together with a link that opens the same location in a new tab.
+- Locally rendered panel with the author’s address and a link that opens the location in Google Maps in a new tab.
 
 ### Tech Stack
 
@@ -423,10 +423,10 @@ The home page declares this address as its canonical URL in HTML. `robots.txt` p
 - JSON-LD structured data
 - `assets/favicon/site.webmanifest`
 
-**External services referenced in the markup**
+**External services and links**
 
 - Netlify Forms (contact form attributes)
-- Google Maps (embedded `iframe` on `contact.html`)
+- Google Maps (external link on `contact.html`)
 
 ### Architecture
 

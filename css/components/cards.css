@@ -103,35 +103,60 @@
   box-shadow: none;
 }
 
-.card__map {
+.card__location {
   display: grid;
-  gap: var(--space-3);
+  justify-items: center;
+  gap: var(--space-2);
   margin-top: var(--space-5);
-  padding-top: var(--space-5);
-  border-top: 1px solid var(--color-border-subtle);
-}
-
-.card__map iframe {
-  display: block;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  min-height: 220px;
+  padding: var(--space-5) var(--space-4);
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-sm);
   background: var(--color-surface-alt);
+  text-align: center;
 }
 
-.card__map-link {
-  width: fit-content;
+.card__location > svg {
+  color: var(--color-accent);
+}
+
+.card__location h3 {
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+
+.card__location address {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-style: normal;
+}
+
+.card__location-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1);
+  border-radius: var(--radius-sm);
   color: var(--color-accent);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-compact);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
 }
 
-.card__map-link:hover,
-.card__map-link:focus-visible {
+.card__location-link svg {
+  flex: none;
+}
+
+.card__location-link:hover,
+.card__location-link:focus-visible {
   color: var(--color-accent-strong);
+}
+
+.card__location-link:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  box-shadow: none;
 }
 
 /* Package Card Styles */

@@ -57,7 +57,7 @@ Vite 8.2.1, Sharp 0.34.5, and Playwright Test 1.62.1 are development dependencie
 
 The generated application bundle includes the `modulepreload` polyfill emitted by Vite through Rolldown 1.2.4. It retains the implementation adapted from Guy Bedford’s ES Module Shims. The production package carries the corresponding MIT terms. [Vite MIT](assets/licenses/Vite-MIT.txt) · [Vite license source](https://raw.githubusercontent.com/vitejs/vite/v8.2.1/LICENSE) · [Rolldown MIT](assets/licenses/Rolldown-MIT.txt) · [Rolldown license source](https://raw.githubusercontent.com/rolldown/rolldown/v1.2.4/LICENSE) · [Emitted polyfill source](https://raw.githubusercontent.com/rolldown/rolldown/v1.2.4/crates/rolldown_plugin_vite_module_preload_polyfill/src/module-preload-polyfill.js) · [ES Module Shims MIT](assets/licenses/ES-Module-Shims-MIT.txt) · [ES Module Shims license source](https://raw.githubusercontent.com/guybedford/es-module-shims/1.0.0/LICENSE) · [Vite’s upstream attribution](https://github.com/vitejs/vite/blob/v7.3.0/packages/vite/src/node/plugins/modulePreloadPolyfill.ts)
 
-Netlify hosting and Forms and the Google Maps contact embed are external managed services. Their service implementations run outside the static package. [Deployment](README.md#deployment) · [Contact markup](contact.html)
+Netlify provides managed hosting and Forms outside the static package. The contact page renders the address panel locally and opens Google Maps in a new tab when a visitor follows the external link. [Deployment](README.md#deployment) · [Contact markup](contact.html)
 
 ## Unverified Provenance
 

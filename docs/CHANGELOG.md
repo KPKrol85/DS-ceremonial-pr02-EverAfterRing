@@ -53,6 +53,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 * Refreshed the PWA manifest screenshots so they show the current home-page calls to action and hero details.
 * Standardized the eight Polish HTML filenames to English, migrated their public URLs, and added permanent redirects from the previous addresses.
 * Replaced the obsolete project contact email address across the shared footer, contact page, legal documents, and license.
+* Replaced the Google Maps embed with a responsive address panel and an external location link.
 
 ### Removed
 
