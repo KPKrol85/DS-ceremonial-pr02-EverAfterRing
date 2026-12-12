@@ -64,6 +64,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 
 ### Fixed
 
+* Kept keyboard-focused controls clear of the sticky header as its height changes.
 * Isolated background content from input and assistive technologies while the project notice is open.
 * Kept all project notice content and controls reachable on short viewports by making the dialog scrollable.
 * Prevented the project notice from reopening over linked legal documents without recording acceptance.

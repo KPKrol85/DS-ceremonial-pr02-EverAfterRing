@@ -32,9 +32,19 @@ export const initHeaderScroll = () => {
   };
 
   updateHeaderState();
+
+  const updateScrollPadding = () => {
+    document.documentElement.style.setProperty("--site-header-height", `${header.getBoundingClientRect().height}px`);
+  };
+  updateScrollPadding();
+  const headerSizeObserver = new ResizeObserver(updateScrollPadding);
+  headerSizeObserver.observe(header, { box: "border-box" });
+
   window.addEventListener("scroll", requestUpdate, { passive: true });
 
   return () => {
+    headerSizeObserver.disconnect();
+    document.documentElement.style.removeProperty("--site-header-height");
     window.removeEventListener("scroll", requestUpdate);
   };
 };

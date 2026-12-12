@@ -6,6 +6,8 @@
 
 html {
   scroll-behavior: smooth;
+  /* Clear the sticky header and allow 3px for the focus ring plus 1px for scroll rounding. */
+  scroll-padding-block: calc(var(--site-header-height, 0px) + 4px) 4px;
 }
 
 body {
