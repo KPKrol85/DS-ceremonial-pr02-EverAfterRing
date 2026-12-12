@@ -34,6 +34,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 * Added closing calls to action on `uslugi.html` and `o-nas.html` that lead to the contact form and the packages offer, matching the existing home-page callout.
 * Added package-specific inquiry links on `oferta.html` that automatically preselect the chosen package in the editable contact form.
 * Added third-party attribution documentation and packaged license notices for identified assets and bundled code.
+* Added fullscreen viewing for portfolio photos with mouse, touch, and keyboard controls.
 
 ### Changed
 
