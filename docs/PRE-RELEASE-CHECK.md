@@ -22,13 +22,13 @@
 
 ## 2. Interfejs, UX i responsywność
 
-- [ ] Strona główna, kluczowe podstrony, nawigacja i odnośniki wewnętrzne działają poprawnie.
-- [ ] Przyciski CTA, galerie, menu, okna dialogowe, sekcje FAQ i pozostałe zaimplementowane interakcje działają zgodnie z założeniami.
-- [ ] Układy stron wyświetlają się poprawnie na telefonach, tabletach i komputerach.
-- [ ] Obrazy, ikony, czcionki i pozostałe zasoby wizualne ładują się i wyświetlają prawidłowo.
-- [ ] Obsługiwane motywy jasny, ciemny i systemowy działają spójnie, jeśli występują.
-- [ ] Nie występują istotne błędy układu, niepożądane przewijanie poziome ani regresje wizualne.
-- [ ] W konsoli przeglądarki nie występują krytyczne błędy JavaScript.
+- [x] Strona główna, kluczowe podstrony, nawigacja i odnośniki wewnętrzne działają poprawnie.
+- [x] Przyciski CTA, galerie, menu, okna dialogowe, sekcje FAQ i pozostałe zaimplementowane interakcje działają zgodnie z założeniami.
+- [x] Układy stron wyświetlają się poprawnie na telefonach, tabletach i komputerach.
+- [x] Obrazy, ikony, czcionki i pozostałe zasoby wizualne ładują się i wyświetlają prawidłowo.
+- [x] Obsługiwane motywy jasny, ciemny i systemowy działają spójnie, jeśli występują.
+- [x] Nie występują istotne błędy układu, niepożądane przewijanie poziome ani regresje wizualne.
+- [x] W konsoli przeglądarki nie występują krytyczne błędy JavaScript.
 
 ## 3. Dostępność i wydajność
 
