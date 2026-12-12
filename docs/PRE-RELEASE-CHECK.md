@@ -1,10 +1,10 @@
-# [NAZWA_PROJEKTU] — KONTROLA PRZED WYDANIEM
+# EverAfter Ring — KONTROLA PRZED WYDANIEM
 
-**Projekt:** [IDENTYFIKATOR_PROJEKTU]
-**Wersja:** [WERSJA]
-**Właściciel:** [WŁAŚCICIEL]
-**Data weryfikacji:** [RRRR-MM-DD]
-**Adres produkcyjny:** [ADRES_PRODUKCYJNY]
+**Projekt:** DS-ceremonial-pr02-EverAfterRing
+**Wersja:** 1.0.0
+**Właściciel:** Kamil Król — KP_Code Digital Studio
+**Data weryfikacji:** 2026-12-12
+**Adres produkcyjny:** https://ds-ceremonial-pr02-everafterring.netlify.app/
 **Status:** W TRAKCIE
 
 **Zasada weryfikacji:** Potwierdź każdy punkt na podstawie aktualnego stanu projektu, dostępnych wyników testów i kontroli końcowych. Punkty niedotyczące projektu oznacz jako `N/D` z krótkim uzasadnieniem. Nierozwiązane problemy blokujące wydanie uniemożliwiają jego zatwierdzenie.
@@ -110,11 +110,11 @@
 
 ## Status końcowy wydania
 
-**Wynik:** OCZEKUJE / WYDANO / ZABLOKOWANE
-**Wersja:** [WERSJA]
+**Wynik:** OCZEKUJE
+**Wersja:** 1.0.0
 **Commit wydania:** [COMMIT_SHA]
 **Tag Git:** [TAG]
-**Adres produkcyjny:** [ADRES_PRODUKCYJNY]
+**Adres produkcyjny:** https://ds-ceremonial-pr02-everafterring.netlify.app/
 **Data wydania:** [RRRR-MM-DD]
 
 **Uwagi / wyjątki:** [BRAK / N/D Z UZASADNIENIEM / PROBLEMY BLOKUJĄCE]
