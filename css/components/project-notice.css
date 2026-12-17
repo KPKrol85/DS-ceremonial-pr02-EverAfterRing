@@ -35,6 +35,10 @@
   text-align: center;
 }
 
+.project-notice__dialog:focus-visible {
+  outline-offset: -3px;
+}
+
 .project-notice .project-notice__title {
   margin: 0 0 var(--space-3);
   font-size: var(--font-size-lg);

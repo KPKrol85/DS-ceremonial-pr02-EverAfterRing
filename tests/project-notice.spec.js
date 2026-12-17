@@ -231,6 +231,9 @@ for (const colorScheme of ["light", "dark"]) {
       });
 
       const accept = dialog.getByRole("button", { name: "Akceptuję" });
+      const themeFocusColor = await page.locator("html").evaluate((root) =>
+        getComputedStyle(root).getPropertyValue("--color-focus-ring")
+      );
       const focusOrder = [
         dialog.getByRole("link", { name: "Regulamin", exact: true }),
         dialog.getByRole("link", { name: "Polityka prywatności", exact: true }),
@@ -245,6 +248,8 @@ for (const colorScheme of ["light", "dark"]) {
         for (const control of controls) {
           await page.keyboard.press(key);
           await expect(control).toBeFocused();
+          // The notice shares the footer markup but uses the dialog surface.
+          await expect(control).toHaveCSS("--color-focus-ring", themeFocusColor);
           await expect.poll(() => control.evaluate((element) => {
             const panel = element.closest('[role="dialog"]');
             const { top, right, bottom, left } = element.getBoundingClientRect();

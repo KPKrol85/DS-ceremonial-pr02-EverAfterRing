@@ -6,6 +6,8 @@
    the actions opening above the footer's contact column. */
 
 .callout {
+  --color-focus-ring: var(--color-callout-action);
+
   padding-top: var(--section-space);
   background: var(--color-footer-bg);
   color: var(--color-callout-text);
@@ -75,15 +77,6 @@
 .callout__link:hover {
   color: var(--color-callout-action);
   text-decoration-color: currentColor;
-}
-
-/* The shared focus ring is a translucent gold shadow; on the dark closing surface and beside the
-   gold fill a solid, offset gold outline keeps focus clearly visible. */
-.callout__contact:focus-visible,
-.callout__link:focus-visible {
-  outline: 2px solid var(--color-callout-action);
-  outline-offset: 3px;
-  box-shadow: none;
 }
 
 @media (min-width: 960px) {

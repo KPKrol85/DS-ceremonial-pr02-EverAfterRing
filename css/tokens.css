@@ -132,7 +132,7 @@
   --section-space: clamp(3rem, 7.5vw, 6rem);
 
   /* Focus Ring */
-  --focus-ring: 0 0 0 3px rgba(198, 167, 122, 0.5);
+  --color-focus-ring: var(--color-accent);
 }
 
 :root[data-theme="dark"] {
@@ -173,5 +173,4 @@
 
   --shadow-soft: 0 20px 44px rgba(0, 0, 0, 0.28);
   --shadow-card: 0 14px 30px rgba(0, 0, 0, 0.32);
-  --focus-ring: 0 0 0 3px rgba(217, 189, 143, 0.5);
 }

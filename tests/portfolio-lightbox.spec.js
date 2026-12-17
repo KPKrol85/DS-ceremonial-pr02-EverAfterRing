@@ -36,6 +36,30 @@ const expectNativeFullscreen = async (page, active) => {
   );
 };
 
+for (const media of [{ colorScheme: "light" }, { colorScheme: "dark" }, { colorScheme: "light", forcedColors: "active" }]) {
+  test(`all portfolio images show a two-color inset focus indicator in ${media.forcedColors ? "forced colors" : media.colorScheme}`, async ({ page }) => {
+    await page.emulateMedia({ ...media, reducedMotion: "reduce" });
+    await loadPortfolio(page);
+
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("link", { name: "Przejdź do treści" })).toBeFocused();
+    await page.keyboard.press("Enter");
+
+    const triggers = page.getByRole("button", { name: /^Powiększ zdjęcie:/ });
+    await expect(triggers).toHaveCount(9);
+    for (const trigger of await triggers.all()) {
+      await page.keyboard.press("Tab");
+      await expect(trigger).toBeFocused();
+      const ring = await trigger.evaluate((element) => {
+        const { content, inset, borderTopWidth, borderTopColor, outlineWidth, outlineColor } = getComputedStyle(element, "::after");
+        return { content, inset, borderTopWidth, borderTopColor, outlineWidth, outlineColor };
+      });
+      expect(ring).toMatchObject({ content: '""', inset: "4px", borderTopWidth: "2px", outlineWidth: "2px" });
+      expect(ring.borderTopColor).not.toBe(ring.outlineColor);
+    }
+  });
+}
+
 test("a portfolio image opens the shared lightbox and returns focus when it closes", async ({ page }) => {
   await acceptProjectNotice(page);
   await page.goto("/portfolio.html");

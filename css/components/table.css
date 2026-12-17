@@ -8,11 +8,6 @@
   border-radius: var(--radius-sm);
 }
 
-.table-scroll:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
 /* min-width is the scrolled width; below it the sentence columns wrap to unreadable slivers */
 .table {
   width: 100%;

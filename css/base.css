@@ -48,13 +48,15 @@ button {
   cursor: pointer;
 }
 
-button:focus-visible,
-a:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
+:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 1px;
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-color: CanvasText;
+  }
 }
 
 h1 {
@@ -93,8 +95,7 @@ main {
 /* Until focused, the link is transparent and moved up by its own height plus its top offset, so
    no edge shows (pixel snapping can leave a sub-pixel row at the viewport edge) and it never covers
    the header controls, whatever its rendered height. Both properties leave it focusable and in
-   the accessibility tree. It carries no shadow of its own: the focused state shows the shared
-   `a:focus-visible` ring. */
+   the accessibility tree. The focused state shows the shared outline. */
 .skip-link {
   position: absolute;
   top: var(--space-3);

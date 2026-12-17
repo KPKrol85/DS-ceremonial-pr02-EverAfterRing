@@ -114,8 +114,11 @@ for (const theme of ["light", "dark"]) {
     await page.keyboard.press("Shift+Tab");
     await expect(name).toBeFocused();
     expect(await name.evaluate((element) => element.matches(":focus-visible"))).toBe(true);
-    const focusRing = await resolveToken(page, "box-shadow", "--focus-ring");
-    expect(await name.evaluate((element) => getComputedStyle(element).boxShadow)).toBe(focusRing);
+    const focusColor = await resolveToken(page, "color", "--color-focus-ring");
+    await expect(name).toHaveCSS("outline-style", "solid");
+    await expect(name).toHaveCSS("outline-width", "2px");
+    await expect(name).toHaveCSS("outline-offset", "1px");
+    await expect(name).toHaveCSS("outline-color", focusColor);
     await expectBorderToken(name, INVALID_BORDER);
   });
 }

@@ -1,3 +1,8 @@
+.footer__grid,
+.footer__bottom {
+  --color-focus-ring: var(--color-callout-action);
+}
+
 .site-footer {
   background: var(--color-footer-bg);
   color: var(--color-footer-heading);

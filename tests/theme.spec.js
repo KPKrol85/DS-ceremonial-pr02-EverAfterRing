@@ -19,6 +19,24 @@ test("a stored dark preference is applied before first paint", async ({ page }) 
   await expect(themeToggle(page)).toHaveAccessibleName("Włącz tryb jasny");
 });
 
+test("the keyboard-focused theme control retains a system outline in forced colors", async ({ page }) => {
+  await acceptProjectNotice(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/");
+
+  await page.keyboard.press("Tab"); // Skip link
+  await page.keyboard.press("Tab"); // Brand link
+  await page.keyboard.press("Tab"); // Theme control
+
+  const toggle = themeToggle(page);
+  await expect(toggle).toBeFocused();
+  await expect(toggle).toHaveCSS("outline-style", "solid");
+  await expect(toggle).toHaveCSS("outline-width", "2px");
+  const canvasText = await page.locator("body").evaluate((body) => getComputedStyle(body).color);
+  await expect(toggle).toHaveCSS("outline-color", canvasText);
+});
+
 test("the theme control switches the document theme and persists the choice", async ({ page }) => {
   await acceptProjectNotice(page);
   await page.goto("/");

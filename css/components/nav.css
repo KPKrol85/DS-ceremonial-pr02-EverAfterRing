@@ -54,7 +54,6 @@
 }
 
 .brand:focus-visible {
-  outline: var(--focus-ring);
   border-radius: var(--radius-sm);
 }
 
@@ -107,7 +106,6 @@
 }
 
 .nav__toggle:focus-visible {
-  outline: var(--focus-ring);
   border-radius: var(--radius-sm);
 }
 
@@ -161,10 +159,6 @@
 
 .theme-toggle:hover {
   color: var(--color-accent);
-}
-.theme-toggle:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
 }
 
 .theme-toggle__icon {
@@ -295,7 +289,6 @@
 }
 
 .nav__link:focus-visible {
-  outline: var(--focus-ring);
   border-radius: var(--radius-sm);
 }
 
