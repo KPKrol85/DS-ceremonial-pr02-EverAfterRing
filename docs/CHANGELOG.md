@@ -64,6 +64,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 
 ### Fixed
 
+* Kept the contact form live region accessible while empty and cleared the validation summary once all fields were valid.
 * Gave the theme toggle a stable accessible name while keeping its pressed state synchronized with the active theme.
 * Kept keyboard focus cycling between lightbox controls in standard view and both fullscreen modes.
 * Kept keyboard focus within the open mobile navigation and isolated background content until dismissal or desktop transition.

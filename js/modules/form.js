@@ -69,39 +69,36 @@ export const initForm = () => {
   fields.forEach((field) => {
     field.addEventListener('blur', () => validateField(field));
     field.addEventListener('input', () => {
-      if (field.validity.valid) {
-        clearError(field);
+      if (!field.validity.valid) return;
+
+      clearError(field);
+      if (status?.textContent && fields.every((candidate) => candidate.validity.valid)) {
+        status.textContent = '';
       }
     });
   });
 
   form.addEventListener('submit', (event) => {
     let firstInvalid = null;
-    let allValid = true;
 
     fields.forEach((field) => {
       const isValid = validateField(field);
       if (!isValid && !firstInvalid) {
         firstInvalid = field;
       }
-      if (!isValid) {
-        allValid = false;
-      }
     });
 
-    if (!allValid) {
+    if (firstInvalid) {
       event.preventDefault();
       if (status) {
         status.textContent = 'Uzupełnij zaznaczone pola, aby wysłać zapytanie.';
-        status.classList.add('status');
       }
-      firstInvalid?.focus();
+      firstInvalid.focus();
       return;
     }
 
-    if (status) {
+    if (status?.textContent) {
       status.textContent = '';
-      status.classList.remove('status');
     }
   });
 

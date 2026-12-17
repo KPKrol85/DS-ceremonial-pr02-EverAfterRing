@@ -297,6 +297,7 @@ CI instaluje zależności przez `npm ci`, sprawdza źródła przez `npm run chec
 - Redukcja ruchu jest obsługiwana zarówno w CSS (`css/base.css`, `css/components/nav.css`, `css/components/project-notice.css`, `css/components/lightbox.css`), jak i w module hero, który nasłuchuje zmian `prefers-reduced-motion`.
 - Formularz kontaktowy używa powiązanych etykiet, `aria-describedby` dla komunikatów błędów i regionu statusu `aria-live="polite"`.
 - Pole walidowane, które nie przeszło walidacji, dostaje `aria-invalid="true"`; atrybut jest usuwany, gdy pole staje się poprawne — razem z komunikatem błędu.
+- Region statusu formularza (`aria-live="polite"`) jest dostępny również wtedy, gdy jest pusty. Nieudana próba wysłania aktualizuje komunikat zbiorczy, który znika po poprawieniu wszystkich walidowanych pól.
 - Przełącznik motywu ma stałą nazwę dostępną „Tryb ciemny”. Atrybut `aria-pressed` ma wartość `true`, gdy aktywny jest ciemny motyw.
 
 Zakres nie obejmuje formalnego audytu zgodności — powyższe punkty opisują zaimplementowane mechanizmy.
@@ -656,6 +657,7 @@ CI runs `npm ci` to install dependencies, `npm run check` to verify the source, 
 - Reduced motion is handled both in CSS (`css/base.css`, `css/components/nav.css`, `css/components/project-notice.css`, `css/components/lightbox.css`) and in the hero module, which listens for `prefers-reduced-motion` changes.
 - The contact form uses associated labels, `aria-describedby` for error messages, and an `aria-live="polite"` status region.
 - A validated field that fails validation carries `aria-invalid="true"`; the attribute is removed once the field becomes valid, together with its error message.
+- The form status region (`aria-live="polite"`) stays accessible while empty. An invalid submission updates the summary, which clears once all validated fields are valid.
 - The theme toggle has the stable accessible name “Tryb ciemny” (Dark mode). Its `aria-pressed` state is `true` when the dark theme is active.
 
 A formal conformance audit is out of scope — the points above describe implemented mechanisms.

@@ -374,37 +374,83 @@ for (const { title, locate, makeInvalid, message, makeValid } of fieldCases) {
   });
 }
 
-test("an invalid submit is prevented, announced, and focuses the first invalid field", async ({ page }) => {
+test("the live validation summary follows failed submissions and clears when the form recovers", async ({ page, context }) => {
   await acceptProjectNotice(page);
 
-  // Only requests to the form action count: the embedded map issues POSTs of its own.
   const submissions = [];
-  page.on("request", (request) => {
-    if (request.method() === "POST" && new URL(request.url()).pathname === FORM_ACTION) {
-      submissions.push(request.url());
-    }
+  await page.route(`**${FORM_ACTION}`, async (route) => {
+    if (route.request().method() !== "POST") return route.continue();
+    submissions.push(route.request().postData());
+    await route.fulfill({ contentType: "text/html", body: "<!doctype html><title>Dziękujemy</title>" });
   });
-
   await page.goto("/contact.html");
 
   const form = contactForm(page);
-  // Every field is valid except the email, so it is the first invalid field rather than `name`.
-  await fillValidInquiry(form, { email: "anna.kowalska" });
-
-  await form.getByRole("button", { name: "Wyślij zapytanie" }).click();
-
+  const status = form.locator("[data-form-status]");
+  const submit = form.getByRole("button", { name: "Wyślij zapytanie" });
   const email = form.getByRole("textbox", { name: "Email", exact: true });
+  const budget = form.getByRole("combobox", { name: "Budżet" });
+  const message = "Uzupełnij zaznaczone pola, aby wysłać zapytanie.";
+  await expect(status).toBeEmpty();
 
-  await expect(form.locator("[data-form-status]")).toHaveText("Uzupełnij zaznaczone pola, aby wysłać zapytanie.");
+  const cdp = await context.newCDPSession(page);
+  const { root } = await cdp.send("DOM.getDocument");
+  const { nodeId } = await cdp.send("DOM.querySelector", { nodeId: root.nodeId, selector: "[data-form-status]" });
+  const { nodes: [statusNode] } = await cdp.send("Accessibility.getPartialAXTree", { nodeId, fetchRelatives: false });
+  expect(statusNode).toMatchObject({
+    ignored: false,
+    role: { value: "status" }
+  });
+  expect(statusNode.properties.find(({ name }) => name === "live")?.value.value).toBe("polite");
+  await cdp.detach();
+
+  const trailingSpace = () => submit.evaluate((button) =>
+    button.form.getBoundingClientRect().bottom - button.getBoundingClientRect().bottom
+  );
+  expect(await trailingSpace()).toBeCloseTo(0);
+
+  const summaryObserver = await status.evaluateHandle((element) => {
+    let updates = 0;
+    new MutationObserver((records) => { updates += records.length; }).observe(element, { childList: true });
+    return () => updates;
+  });
+  const summaryUpdates = () => summaryObserver.evaluate((updates) => updates());
+
+  await fillValidInquiry(form, { email: "anna.kowalska", budget: "Wybierz zakres" });
+  await expect(status).toBeEmpty();
+  expect(await summaryUpdates()).toBe(0);
+  await submit.click();
+
+  await expect(status).toHaveText(message);
   await expect(email).toBeFocused();
   await expect(email).toHaveAttribute("aria-invalid", "true");
   await expect(email).toHaveAccessibleDescription("Podaj poprawny adres e-mail, np. anna@example.com.");
-  await expect(form.locator("[data-validate][aria-invalid]")).toHaveCount(1);
+  await expect(budget).toHaveAttribute("aria-invalid", "true");
+  expect(await summaryUpdates()).toBe(1);
 
-  // The submit handler runs before any navigation starts, so a submission that was not prevented
-  // would already have issued its POST by the time the status message is written.
-  await expect(page).toHaveURL(/\/contact\.html$/);
+  await email.fill(VALID_INQUIRY.email);
+  await expect(email).not.toHaveAttribute("aria-invalid");
+  await expect(status).toHaveText(message);
+  expect(await summaryUpdates()).toBe(1);
+
+  await submit.click();
+  await expect(budget).toBeFocused();
+  await expect(status).toHaveText(message);
+  expect(await summaryUpdates()).toBe(2);
+  await expect(page).toHaveURL("/contact.html");
   expect(submissions).toEqual([]);
+
+  await budget.selectOption({ label: VALID_INQUIRY.budget });
+  await expect(form.locator("[data-validate][aria-invalid]")).toHaveCount(0);
+  await expect(status).toBeEmpty();
+  expect(await summaryUpdates()).toBe(3);
+  expect(await trailingSpace()).toBeCloseTo(0);
+  await summaryObserver.dispose();
+
+  await submit.click();
+  await page.waitForURL(`**${FORM_ACTION}`);
+  expect(submissions).toHaveLength(1);
+  expect(new URLSearchParams(submissions[0]).get("email")).toBe(VALID_INQUIRY.email);
 });
 
 test("a valid submit sends the Netlify Forms payload as a native POST to the success page", async ({ page }) => {
