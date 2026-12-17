@@ -1,4 +1,4 @@
-import { qs, qsa, setExpanded, trapFocus } from "../utils.js";
+import { isolateOutside, qs, setExpanded, trapFocus } from "../utils.js";
 
 export const initNav = () => {
   const navToggle = qs("[data-nav-toggle]");
@@ -7,23 +7,23 @@ export const initNav = () => {
   if (!navToggle || !navPanel || navToggle.dataset.initialized === "true") return;
 
   let releaseFocusTrap = null;
+  let restoreBackground = null;
+  const listeners = new AbortController();
+  const { signal } = listeners;
 
   // Mirrors the desktop breakpoint in `css/components/nav.css`; narrower viewports use the mobile navigation
   const desktopNavQuery = window.matchMedia("(min-width: 1024px)");
   const isMobileNav = () => !desktopNavQuery.matches;
 
-  const activateFocusTrap = () => {
-    if (releaseFocusTrap || !isMobileNav()) return;
-    releaseFocusTrap = trapFocus(navPanel);
-  };
-
-  const releaseNavFocusTrap = () => {
+  const releaseMobileNav = () => {
     releaseFocusTrap?.();
     releaseFocusTrap = null;
+    restoreBackground?.();
+    restoreBackground = null;
   };
 
   const closeNav = ({ restoreFocus = true } = {}) => {
-    releaseNavFocusTrap();
+    releaseMobileNav();
     navPanel.inert = true;
     navPanel.hidden = true;
     navPanel.removeAttribute("data-open");
@@ -38,7 +38,8 @@ export const initNav = () => {
     navPanel.inert = false;
     navPanel.setAttribute("data-open", "true");
     setExpanded(navToggle, true);
-    activateFocusTrap();
+    restoreBackground = isolateOutside(navPanel, navToggle);
+    releaseFocusTrap = trapFocus(navPanel.parentElement);
     const firstLink = qs("a, button", navPanel);
     firstLink?.focus();
   };
@@ -51,17 +52,12 @@ export const initNav = () => {
     } else {
       openNav();
     }
-  });
+  }, { signal });
 
-  // Close menu when clicking on a link
-  const navLinks = qsa(".nav__link", navPanel);
-  navLinks.forEach((link) => {
-    link.addEventListener("click", () => {
-      if (isMobileNav()) {
-        closeNav();
-      }
-    });
-  });
+  // The CTA and navigation links keep their native activation.
+  navPanel.addEventListener("click", (event) => {
+    if (isMobileNav() && event.target.closest("a[href]")) closeNav();
+  }, { signal });
 
   // Handle escape key
   const handleEscape = (event) => {
@@ -72,10 +68,10 @@ export const initNav = () => {
     }
   };
 
-  document.addEventListener("keydown", handleEscape);
+  document.addEventListener("keydown", handleEscape, { signal });
 
   const showDesktopNav = ({ focusFirstLink }) => {
-    releaseNavFocusTrap();
+    releaseMobileNav();
     navPanel.hidden = false;
     navPanel.inert = false;
     navPanel.removeAttribute("data-open");
@@ -104,15 +100,14 @@ export const initNav = () => {
   };
 
   syncNavMode();
-  desktopNavQuery.addEventListener("change", syncNavMode);
-  navToggle.addEventListener("blur", handleToggleBlur);
+  desktopNavQuery.addEventListener("change", syncNavMode, { signal });
+  navToggle.addEventListener("blur", handleToggleBlur, { signal });
 
   navToggle.dataset.initialized = "true";
 
   return () => {
-    releaseNavFocusTrap();
-    document.removeEventListener("keydown", handleEscape);
-    desktopNavQuery.removeEventListener("change", syncNavMode);
-    navToggle.removeEventListener("blur", handleToggleBlur);
+    listeners.abort();
+    syncNavMode();
+    delete navToggle.dataset.initialized;
   };
 };

@@ -64,6 +64,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 
 ### Fixed
 
+* Kept keyboard focus within the open mobile navigation and isolated background content until dismissal or desktop transition.
 * Improved keyboard focus visibility across light, dark, and forced-colors modes, including portfolio images.
 * Kept keyboard-focused controls clear of the sticky header as its height changes.
 * Isolated background content from input and assistive technologies while the project notice is open.

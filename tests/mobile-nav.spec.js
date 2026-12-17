@@ -4,7 +4,7 @@ import { acceptProjectNotice } from "./support/app.js";
 // Mobile navigation is used below 1024 px.
 test.use({ viewport: { width: 390, height: 844 } });
 
-test("the mobile navigation opens from the toggle and closes with Escape", async ({ page }) => {
+test("the open mobile navigation cycles in both directions and isolates the background until Escape", async ({ page, context }) => {
   await acceptProjectNotice(page);
   await page.goto("/");
 
@@ -12,9 +12,10 @@ test("the mobile navigation opens from the toggle and closes with Escape", async
   // The initialized panel stays rendered off-canvas while inert so it can animate.
   const panel = page.locator("[data-nav-panel]");
   const brand = page.locator(".brand");
-  const themeToggle = page.getByRole("button", { name: "Włącz tryb ciemny" });
+  const themeToggle = page.locator("[data-theme-toggle]");
+  const footerLegal = page.locator(".footer__legal");
+  await footerLegal.evaluate((element) => { element.inert = true; });
   const homeLink = panel.getByRole("link", { name: "Strona główna" });
-  const contactAction = panel.getByRole("link", { name: "Zapytaj o projekt" });
 
   await expect(toggle).toBeVisible();
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
@@ -35,12 +36,40 @@ test("the mobile navigation opens from the toggle and closes with Escape", async
   await expect(panel).toHaveAttribute("data-open", "true");
   await expect(homeLink).toBeFocused();
 
-  await page.keyboard.press("Shift+Tab");
-  await expect(contactAction).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(homeLink).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(panel.getByRole("link", { name: "Oferta" })).toBeFocused();
+  const links = panel.getByRole("link");
+  await expect(links).toHaveCount(7);
+  const [first, ...remaining] = await links.all();
+  for (const [key, order] of [
+    ["Tab", [...remaining, toggle, first]],
+    ["Shift+Tab", [toggle, ...remaining.reverse(), first]]
+  ]) {
+    for (const control of order) {
+      await page.keyboard.press(key);
+      await expect(control).toBeFocused();
+      await expect(control).toHaveCSS("outline-style", "solid");
+    }
+  }
+
+  const cdp = await context.newCDPSession(page);
+  const accessibleNodes = async () => {
+    const { nodes } = await cdp.send("Accessibility.getFullAXTree");
+    return nodes.filter((node) => !node.ignored);
+  };
+  const openTree = await accessibleNodes();
+  const backgroundRoles = ["main", "contentinfo"];
+  const backgroundNames = ["Przejdź do treści", "EverAfter Ring - powrót do strony głównej", "Włącz tryb ciemny"];
+  expect(openTree.some((node) => backgroundRoles.includes(node.role.value) || backgroundNames.includes(node.name?.value))).toBe(false);
+  expect(openTree.map((node) => node.name?.value)).toEqual(expect.arrayContaining([
+    "Główna nawigacja", "Zapytaj o projekt", "Przełącz menu nawigacji"
+  ]));
+  for (const control of [brand, themeToggle]) {
+    await control.evaluate((element) => element.focus());
+    await expect(homeLink).toBeFocused();
+  }
+  const { x, y, width, height } = await themeToggle.boundingBox();
+  await page.mouse.click(x + width / 2, y + height / 2);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
 
   await page.keyboard.press("Escape");
 
@@ -49,6 +78,11 @@ test("the mobile navigation opens from the toggle and closes with Escape", async
   await expect(panel).toHaveAttribute("inert", "");
   await expect(panel).not.toHaveAttribute("data-open");
   await expect(toggle).toBeFocused();
+  const closedTree = await accessibleNodes();
+  expect(closedTree.map((node) => node.role.value)).toEqual(expect.arrayContaining(backgroundRoles));
+  expect(closedTree.map((node) => node.name?.value)).toEqual(expect.arrayContaining(backgroundNames));
+  await cdp.detach();
+  await expect(footerLegal).toHaveAttribute("inert", "");
 
   await page.keyboard.press("Shift+Tab");
   await expect(themeToggle).toBeFocused();
@@ -58,13 +92,21 @@ test("the mobile navigation opens from the toggle and closes with Escape", async
   await expect(brand).toBeFocused();
 });
 
-test("the toggle and navigation links close the mobile panel", async ({ page }) => {
+test("Space, the pointer, navigation links and the CTA close the mobile panel", async ({ page }) => {
   await acceptProjectNotice(page);
   await page.goto("/");
 
   const toggle = page.getByRole("button", { name: "Przełącz menu nawigacji" });
   const closedPanel = page.locator("[data-nav-panel][hidden][inert]:not([data-open])");
-  const offerLink = page.getByRole("navigation", { name: "Główna nawigacja" }).getByRole("link", { name: "Oferta" });
+  const panel = page.locator("[data-nav-panel]");
+
+  await toggle.press("Space");
+  await expect(panel.getByRole("link", { name: "Strona główna" })).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(toggle).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(closedPanel).toHaveCount(1);
+  await expect(toggle).toBeFocused();
 
   await toggle.press("Enter");
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
@@ -73,15 +115,22 @@ test("the toggle and navigation links close the mobile panel", async ({ page }) 
   await expect(closedPanel).toHaveCount(1);
   await expect(toggle).toBeFocused();
 
-  await toggle.press("Enter");
-  // Keep the current document so the link's close handler can be observed.
-  await offerLink.evaluate((link) => {
-    link.addEventListener("click", (event) => event.preventDefault(), { once: true });
-  });
-  await offerLink.press("Enter");
-  await expect(toggle).toHaveAttribute("aria-expanded", "false");
-  await expect(closedPanel).toHaveCount(1);
-  await expect(toggle).toBeFocused();
+  for (const [name, destination] of [["Oferta", "/offer.html"], ["Zapytaj o projekt", "/contact.html"]]) {
+    await toggle.press("Enter");
+    const link = panel.getByRole("link", { name, exact: true });
+    // Observe dismissal before exercising the same link's native activation.
+    await link.evaluate((element) => {
+      element.addEventListener("click", (event) => event.preventDefault(), { once: true });
+    });
+    await link.press("Enter");
+    await expect(closedPanel).toHaveCount(1);
+    await expect(toggle).toBeFocused();
+
+    await toggle.press("Enter");
+    await link.press("Enter");
+    await expect(page).toHaveURL(destination);
+    await expect(closedPanel).toHaveCount(1);
+  }
 });
 
 test("the navigation reconciles focus and interactivity at the desktop breakpoint", async ({ page }) => {
@@ -115,12 +164,16 @@ test("the navigation reconciles focus and interactivity at the desktop breakpoin
 
   await page.keyboard.press("Enter");
   await expect(homeLink).toBeFocused();
+  await expect(page.locator("main")).toHaveAttribute("inert", "");
+  await page.keyboard.press("Shift+Tab");
+  await expect(toggle).toBeFocused();
   await page.keyboard.press("Shift+Tab");
   await expect(contactAction).toBeFocused();
   await page.setViewportSize({ width: 1024, height: 844 });
 
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await expect(panel).not.toHaveAttribute("data-open");
+  await expect(page.locator("main")).not.toHaveAttribute("inert");
   await expect(contactAction).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Włącz tryb ciemny" })).toBeFocused();
@@ -137,8 +190,10 @@ test("the desktop navigation keeps focus when the browser drops the hidden toggl
   const themeToggle = page.getByRole("button", { name: "Włącz tryb ciemny" });
 
   await expect(panel).toHaveAttribute("inert", "");
-  await toggle.focus();
+  await toggle.press("Enter");
+  await page.keyboard.press("Shift+Tab");
   await expect(toggle).toBeFocused();
+  await expect(page.locator("main")).toHaveAttribute("inert", "");
   // Chromium blurs a focused element that stops rendering in a separate task, which can run before
   // the breakpoint `change` event. `resize` fires earlier in the same rendering update, so blurring
   // the toggle there reproduces that order deterministically.
@@ -150,6 +205,7 @@ test("the desktop navigation keeps focus when the browser drops the hidden toggl
   await expect(toggle).toBeHidden();
   await expect(panel).not.toHaveAttribute("inert");
   await expect(homeLink).toBeFocused();
+  await expect(page.locator("main")).not.toHaveAttribute("inert");
 
   // Focus that has already moved from the toggle to an unrelated control stays there.
   await page.setViewportSize({ width: 1023, height: 844 });

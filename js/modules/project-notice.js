@@ -1,4 +1,4 @@
-import { trapFocus } from "../utils.js";
+import { isolateOutside, trapFocus } from "../utils.js";
 
 const STORAGE_KEY = "everafterringProjectNoticeAccepted";
 
@@ -21,15 +21,8 @@ const storeAcceptance = () => {
 };
 
 const isolateBackground = (notice) => {
-  const isolated = [];
   // Keep the entire notice branch interactive, including the dismissal backdrop.
-  for (let branch = notice; branch !== document.body; branch = branch.parentElement) {
-    for (const sibling of branch.parentElement.children) {
-      if (sibling === branch || sibling.hasAttribute("inert")) continue;
-      sibling.setAttribute("inert", "");
-      isolated.push(sibling);
-    }
-  }
+  const restoreBackground = isolateOutside(notice);
 
   // The footer still contains the active dialog. Suppress only its landmark while open.
   const footer = notice.closest("footer");
@@ -37,9 +30,7 @@ const isolateBackground = (notice) => {
   footer?.setAttribute("role", "none");
 
   return () => {
-    for (const element of isolated) {
-      element.removeAttribute("inert");
-    }
+    restoreBackground();
     if (footer) {
       if (previousRole === null) footer.removeAttribute("role");
       else footer.setAttribute("role", previousRole);

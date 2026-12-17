@@ -6,6 +6,26 @@ export const setExpanded = (element, expanded) => {
   element.setAttribute('aria-expanded', expanded ? 'true' : 'false');
 };
 
+export const isolateOutside = (...activeElements) => {
+  const activeBranches = new Set();
+  for (const element of activeElements) {
+    for (let branch = element; branch !== document.body; branch = branch.parentElement) {
+      activeBranches.add(branch);
+    }
+  }
+
+  const isolated = [];
+  for (const branch of activeBranches) {
+    for (const sibling of branch.parentElement.children) {
+      if (activeBranches.has(sibling) || sibling.hasAttribute('inert')) continue;
+      sibling.setAttribute('inert', '');
+      isolated.push(sibling);
+    }
+  }
+
+  return () => isolated.forEach((element) => element.removeAttribute('inert'));
+};
+
 export const trapFocus = (container) => {
   const focusableSelectors = [
     'a[href]',
@@ -20,6 +40,7 @@ export const trapFocus = (container) => {
     qsa(focusableSelectors.join(','), container).filter((element) => {
       if (element.hasAttribute('hidden')) return false;
       if (element.getAttribute('aria-hidden') === 'true') return false;
+      if (element.closest('[inert]')) return false;
       return element.getClientRects().length > 0;
     });
 
