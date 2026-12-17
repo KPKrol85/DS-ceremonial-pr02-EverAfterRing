@@ -16,6 +16,17 @@ const getLightbox = (page) => page.locator("[data-lightbox]");
 const fullscreenButton = (lightbox) => lightbox.locator("[data-lightbox-fullscreen]");
 const closeButton = (lightbox) => lightbox.getByRole("button", { name: "Zamknij powiększenie" });
 
+const expectFocusCycle = async (start, other) => {
+  await expect(start).toBeFocused();
+  for (const key of ["Tab", "Shift+Tab"]) {
+    for (const control of [other, start]) {
+      await start.page().keyboard.press(key);
+      await expect(control).toBeFocused();
+      await expect(control).toHaveCSS("outline-style", "solid");
+    }
+  }
+};
+
 const expectMode = async (lightbox, mode) => {
   if (mode) await expect(lightbox).toHaveAttribute("data-fullscreen", mode);
   else await expect(lightbox).not.toHaveAttribute("data-fullscreen");
@@ -100,6 +111,7 @@ test("a portfolio image opens the shared lightbox and returns focus when it clos
   await page.keyboard.press("Enter");
   await expect(lightbox).toBeVisible();
   await expectMode(lightbox);
+  await expectFocusCycle(close, fullscreenButton(lightbox));
   await close.click();
   await expect(lightbox).toBeHidden();
   await expect(trigger).toBeFocused();
@@ -169,7 +181,7 @@ test("Escape leaves native fullscreen before closing and the close control resto
   await page.keyboard.press("Enter");
   await expectNativeFullscreen(page, true);
   await expectMode(lightbox, "native");
-  await expect(fullscreen).toBeFocused();
+  await expectFocusCycle(fullscreen, closeButton(lightbox));
 
   await page.keyboard.press("Escape");
   await expectNativeFullscreen(page, false);
@@ -207,12 +219,13 @@ test("the keyboard controls and dismissal work with the CSS fallback", async ({ 
   const lightbox = getLightbox(page);
   const fullscreen = fullscreenButton(lightbox);
 
+  await expect(closeButton(lightbox)).toBeFocused();
   await page.keyboard.press("Shift+Tab");
   await expect(fullscreen).toBeFocused();
   await page.keyboard.press("Space");
   await expectMode(lightbox, "fallback");
   await expectNativeFullscreen(page, false);
-  await expect(fullscreen).toBeFocused();
+  await expectFocusCycle(fullscreen, closeButton(lightbox));
   await expect(lightbox).toHaveAccessibleDescription(FIRST_DESCRIPTION);
 
   await page.keyboard.press("Escape");

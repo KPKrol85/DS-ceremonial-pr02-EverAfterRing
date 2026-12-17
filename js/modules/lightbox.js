@@ -1,4 +1,4 @@
-import { qs, qsa } from "../utils.js";
+import { qs, qsa, trapFocus } from "../utils.js";
 
 // The card markup declares the layout width of each portfolio image; the lightbox renders the
 // same image at up to the container width, so the enlarged copy asks for that size instead and
@@ -232,6 +232,8 @@ export const initLightbox = () => {
 
   closeButton.addEventListener("click", close);
   fullscreenButton.addEventListener("click", toggleFullscreen);
+  // Both controls remain inside the dialog in fullscreen, and a closed dialog receives no keyboard input.
+  trapFocus(lightbox);
   document.addEventListener("fullscreenchange", syncNativeFullscreen);
   lightbox.addEventListener("cancel", handleFullscreenEscape);
   lightbox.addEventListener("keydown", (event) => {
