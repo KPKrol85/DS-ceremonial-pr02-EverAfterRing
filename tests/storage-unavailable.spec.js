@@ -51,7 +51,7 @@ test("the site stays operable when accessing localStorage throws a SecurityError
   // Theme fallback: no readable preference and a light system scheme resolve to `light`.
   await expect(html).toHaveAttribute("data-theme", "light");
   await expect(themeToggle).toHaveAttribute("aria-pressed", "false");
-  await expect(themeToggle).toHaveAccessibleName("Włącz tryb ciemny");
+  await expect(themeToggle).toHaveAccessibleName("Tryb ciemny");
   await expect(themeColor).toHaveAttribute("content", "#faf7f2");
 
   // Project notice: an unreadable store means no acceptance, so the notice opens on load.
@@ -74,7 +74,7 @@ test("the site stays operable when accessing localStorage throws a SecurityError
 
   await expect(html).toHaveAttribute("data-theme", "dark");
   await expect(themeToggle).toHaveAttribute("aria-pressed", "true");
-  await expect(themeToggle).toHaveAccessibleName("Włącz tryb jasny");
+  await expect(themeToggle).toHaveAccessibleName("Tryb ciemny");
   await expect(themeColor).toHaveAttribute("content", "#171311");
   expect(await blockedAccesses()).toBeGreaterThan(beforeToggle);
 
@@ -82,7 +82,7 @@ test("the site stays operable when accessing localStorage throws a SecurityError
 
   await expect(html).toHaveAttribute("data-theme", "light");
   await expect(themeToggle).toHaveAttribute("aria-pressed", "false");
-  await expect(themeToggle).toHaveAccessibleName("Włącz tryb ciemny");
+  await expect(themeToggle).toHaveAccessibleName("Tryb ciemny");
   await expect(themeColor).toHaveAttribute("content", "#faf7f2");
 
   // Mobile navigation, initialized in `js/app.js` alongside the storage-dependent modules,

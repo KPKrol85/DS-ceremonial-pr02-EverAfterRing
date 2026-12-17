@@ -115,7 +115,7 @@ for (const dismissal of ["acceptance", "Escape", "backdrop"]) {
     const landmarks = ["banner", "main", "contentinfo", "navigation"];
     const openTree = await accessibleNodes();
     expect(openTree.filter((node) => landmarks.includes(node.role.value))).toEqual([]);
-    expect(openTree.some((node) => node.name?.value === "Włącz tryb ciemny")).toBe(false);
+    expect(openTree.some((node) => node.name?.value === "Tryb ciemny")).toBe(false);
     expect(openTree.some((node) => node.role.value === "dialog" && node.name?.value === "Informacja o projekcie")).toBe(true);
 
     await themeToggle.evaluate((element) => element.focus());

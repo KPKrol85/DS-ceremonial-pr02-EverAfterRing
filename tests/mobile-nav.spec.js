@@ -57,7 +57,7 @@ test("the open mobile navigation cycles in both directions and isolates the back
   };
   const openTree = await accessibleNodes();
   const backgroundRoles = ["main", "contentinfo"];
-  const backgroundNames = ["Przejdź do treści", "EverAfter Ring - powrót do strony głównej", "Włącz tryb ciemny"];
+  const backgroundNames = ["Przejdź do treści", "EverAfter Ring - powrót do strony głównej", "Tryb ciemny"];
   expect(openTree.some((node) => backgroundRoles.includes(node.role.value) || backgroundNames.includes(node.name?.value))).toBe(false);
   expect(openTree.map((node) => node.name?.value)).toEqual(expect.arrayContaining([
     "Główna nawigacja", "Zapytaj o projekt", "Przełącz menu nawigacji"
@@ -176,7 +176,7 @@ test("the navigation reconciles focus and interactivity at the desktop breakpoin
   await expect(page.locator("main")).not.toHaveAttribute("inert");
   await expect(contactAction).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("button", { name: "Włącz tryb ciemny" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Tryb ciemny" })).toBeFocused();
 });
 
 test("the desktop navigation keeps focus when the browser drops the hidden toggle's focus first", async ({ page }) => {
@@ -187,7 +187,7 @@ test("the desktop navigation keeps focus when the browser drops the hidden toggl
   const toggle = page.locator("[data-nav-toggle]");
   const panel = page.locator("[data-nav-panel]");
   const homeLink = panel.getByRole("link", { name: "Strona główna" });
-  const themeToggle = page.getByRole("button", { name: "Włącz tryb ciemny" });
+  const themeToggle = page.getByRole("button", { name: "Tryb ciemny" });
 
   await expect(panel).toHaveAttribute("inert", "");
   await toggle.press("Enter");
@@ -231,7 +231,7 @@ test.describe("navigation without JavaScript", () => {
     await expect(navigation).toHaveCount(0);
     await brand.focus();
     await page.keyboard.press("Tab");
-    await expect(page.getByRole("button", { name: "Włącz tryb ciemny" })).toBeFocused();
+    await expect(page.getByRole("button", { name: "Tryb ciemny" })).toBeFocused();
 
     await page.setViewportSize({ width: 1024, height: 844 });
 

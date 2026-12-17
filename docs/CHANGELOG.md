@@ -64,6 +64,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 
 ### Fixed
 
+* Gave the theme toggle a stable accessible name while keeping its pressed state synchronized with the active theme.
 * Kept keyboard focus cycling between lightbox controls in standard view and both fullscreen modes.
 * Kept keyboard focus within the open mobile navigation and isolated background content until dismissal or desktop transition.
 * Improved keyboard focus visibility across light, dark, and forced-colors modes, including portfolio images.

@@ -38,7 +38,6 @@ const updateToggle = (toggle, theme) => {
 
   const isDark = theme === "dark";
   toggle.setAttribute("aria-pressed", String(isDark));
-  toggle.setAttribute("aria-label", isDark ? "Włącz tryb jasny" : "Włącz tryb ciemny");
 };
 
 const updateThemeColor = (theme) => {
