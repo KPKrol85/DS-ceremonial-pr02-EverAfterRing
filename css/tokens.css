@@ -28,6 +28,7 @@
   --color-accent-soft: var(--color-blush);
   --color-accent-contrast: var(--color-white);
   --color-border-subtle: var(--color-border);
+  --color-form-border: #8c796e;
   /* Editorial rule: the fine gold line that separates guide entries and carries planning sequences */
   --color-rule: rgba(198, 167, 122, 0.6);
   --color-header-bg: rgba(250, 247, 242, 0.95);
@@ -151,6 +152,7 @@
   --color-accent-soft: rgba(217, 189, 143, 0.16);
   --color-accent-contrast: #1f1714;
   --color-border-subtle: rgba(242, 231, 218, 0.18);
+  --color-form-border: #817064;
   --color-rule: rgba(217, 189, 143, 0.32);
   --color-header-bg: rgba(23, 19, 17, 0.94);
   --color-header-border: rgba(242, 231, 218, 0.14);

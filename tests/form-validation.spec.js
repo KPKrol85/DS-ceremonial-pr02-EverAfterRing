@@ -27,7 +27,7 @@ const expectBorderToken = async (field, token) => {
   await expect.poll(() => borderColors(field)).toEqual([expected, expected, expected, expected]);
 };
 
-const NORMAL_BORDER = "--color-border-subtle";
+const NORMAL_BORDER = "--color-form-border";
 const INVALID_BORDER = "--color-error";
 
 // `js/modules/form.js` applies `novalidate` itself, so a submit with a required value missing is
@@ -62,65 +62,143 @@ test("a submit with a required value missing exposes the first invalid field as 
   await expectBorderToken(name, NORMAL_BORDER);
 });
 
-for (const theme of ["light", "dark"]) {
-  test(`invalid controls use the ${theme} error token without resizing and keep the focus ring`, async ({ page }) => {
-    await seedStorage(page, { [PROJECT_NOTICE_STORAGE_KEY]: "true", [THEME_STORAGE_KEY]: theme });
-    await page.goto("/contact.html");
-    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+const readBoundary = (field) =>
+  field.evaluate((element) => {
+    const rgba = (color) => color.slice(color.indexOf("(") + 1, -1).split(",").map(Number);
+    const over = ([r, g, b, alpha = 1], background) =>
+      [r, g, b].map((channel, index) => channel * alpha + background[index] * (1 - alpha));
+    const luminance = (color) => color.reduce((sum, channel, index) => {
+      const srgb = channel / 255;
+      const linear = srgb <= 0.04045 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+      return sum + linear * [0.2126, 0.7152, 0.0722][index];
+    }, 0);
+    const contrast = (first, second) => {
+      const a = luminance(first);
+      const b = luminance(second);
+      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    };
 
-    // The two tokens must differ, or the colour assertions below would not tell the states apart.
-    expect(await resolveToken(page, "color", INVALID_BORDER)).not.toBe(
-      await resolveToken(page, "color", NORMAL_BORDER)
-    );
-
-    const form = contactForm(page);
-    // One control of each type that the invalid rule covers.
-    const controls = [
-      form.getByRole("textbox", { name: "Imię i nazwisko" }),
-      form.getByRole("combobox", { name: "Budżet" }),
-      form.getByRole("textbox", { name: "Wiadomość" })
-    ];
-    const phone = form.getByRole("textbox", { name: "Telefon (opcjonalnie)" });
-    const sizeOf = (field) =>
-      field.evaluate((element) => {
-        const { width, height } = element.getBoundingClientRect();
-        return { width, height };
-      });
-
-    const sizesBefore = [];
-    for (const control of controls) {
-      await expectBorderToken(control, NORMAL_BORDER);
-      sizesBefore.push(await sizeOf(control));
+    // Resolve the flat backgrounds behind the control from the actual ancestor styles.
+    const backgrounds = [];
+    for (let ancestor = element.parentElement; ancestor; ancestor = ancestor.parentElement) {
+      const background = rgba(getComputedStyle(ancestor).backgroundColor);
+      backgrounds.push(background);
+      if ((background[3] ?? 1) === 1) break;
     }
+    const outside = backgrounds.reduceRight((base, background) => over(background, base), [255, 255, 255]);
+    const style = getComputedStyle(element);
+    const inside = over(rgba(style.backgroundColor), outside);
+    // The control fill extends under a translucent border when clipped to the border box.
+    const borderBackdrop = style.backgroundClip.split(",").at(-1).trim() === "border-box" ? inside : outside;
+    const borders = ["top", "right", "bottom", "left"].map((side) => {
+      const color = style.getPropertyValue("border-" + side + "-color");
+      const rendered = over(rgba(color), borderBackdrop);
+      return {
+        side, color,
+        width: style.getPropertyValue("border-" + side + "-width"),
+        style: style.getPropertyValue("border-" + side + "-style"),
+        insideContrast: contrast(rendered, inside),
+        outsideContrast: contrast(rendered, outside)
+      };
+    });
 
-    await form.getByRole("button", { name: "Wyślij zapytanie" }).click();
-
-    for (const [index, control] of controls.entries()) {
-      await expect(control).toHaveAttribute("aria-invalid", "true");
-      await expect(control).toHaveAccessibleDescription("To pole jest wymagane.");
-      await expectBorderToken(control, INVALID_BORDER);
-      expect(await sizeOf(control)).toEqual(sizesBefore[index]);
-    }
-
-    // The optional phone field is never validated, so it keeps its normal presentation.
-    await expect(phone).not.toHaveAttribute("aria-invalid");
-    await expectBorderToken(phone, NORMAL_BORDER);
-
-    // Reach the invalid `name` field by keyboard: the error border and the separate focus ring
-    // from `css/base.css` must both be present.
-    const [name] = controls;
-    await expect(name).toBeFocused();
-    await page.keyboard.press("Tab");
-    await page.keyboard.press("Shift+Tab");
-    await expect(name).toBeFocused();
-    expect(await name.evaluate((element) => element.matches(":focus-visible"))).toBe(true);
-    const focusColor = await resolveToken(page, "color", "--color-focus-ring");
-    await expect(name).toHaveCSS("outline-style", "solid");
-    await expect(name).toHaveCSS("outline-width", "2px");
-    await expect(name).toHaveCSS("outline-offset", "1px");
-    await expect(name).toHaveCSS("outline-color", focusColor);
-    await expectBorderToken(name, INVALID_BORDER);
+    const { width, height } = element.getBoundingClientRect();
+    return {
+      id: element.id,
+      size: { width, height },
+      borders,
+      focusVisible: element.matches(":focus-visible"),
+      outline: {
+        color: style.outlineColor,
+        style: style.outlineStyle,
+        width: style.outlineWidth,
+        offset: style.outlineOffset,
+        outsideContrast: contrast(over(rgba(style.outlineColor), outside), outside)
+      }
+    };
   });
+
+const expectBoundary = ({ id, borders }, expectedColor) => {
+  for (const { side, color, width, style, insideContrast, outsideContrast } of borders) {
+    const edge = "#" + id + " " + side + " border";
+    expect({ color, width, style }, edge).toEqual({ color: expectedColor, width: "1px", style: "solid" });
+    expect(insideContrast, edge + " against the control fill").toBeGreaterThanOrEqual(3);
+    expect(outsideContrast, edge + " against the surrounding surface").toBeGreaterThanOrEqual(3);
+  }
+};
+
+const expectFocusOutline = ({ id, focusVisible, outline }, focusColor) => {
+  expect(focusVisible, "#" + id + " has keyboard focus").toBe(true);
+  expect(outline, "#" + id + " focus outline").toMatchObject({
+    color: focusColor, style: "solid", width: "2px", offset: "1px"
+  });
+  expect(outline.outsideContrast, "#" + id + " focus outline against the surrounding surface").toBeGreaterThanOrEqual(3);
+};
+
+for (const theme of ["light", "dark"]) {
+  for (const width of [390, 1440]) {
+    test("contact field boundaries meet contrast requirements in " + theme + " at " + width + "px", async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await seedStorage(page, { [PROJECT_NOTICE_STORAGE_KEY]: "true", [THEME_STORAGE_KEY]: theme });
+      await page.goto("/contact.html");
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+
+      const normalColor = await resolveToken(page, "color", NORMAL_BORDER);
+      const invalidColor = await resolveToken(page, "color", INVALID_BORDER);
+      const focusColor = await resolveToken(page, "color", "--color-focus-ring");
+      expect(new Set([normalColor, invalidColor, focusColor]).size).toBe(3);
+
+      const form = contactForm(page);
+      const fields = form.locator('input:not([type="hidden"]):not([name="bot-field"]), select, textarea');
+      await expect(fields).toHaveCount(9);
+      const controls = await fields.all();
+      const sizes = [];
+      for (const control of controls) {
+        await expect(control).toBeVisible();
+        await expect(control).not.toHaveAttribute("aria-invalid");
+        const boundary = await readBoundary(control);
+        expectBoundary(boundary, normalColor);
+        sizes.push(boundary.size);
+      }
+
+      // Establish keyboard modality before moving focus to each control, including native date inputs.
+      await page.keyboard.press("Tab");
+      for (const control of controls) {
+        await control.focus();
+        const boundary = await readBoundary(control);
+        expectBoundary(boundary, normalColor);
+        expectFocusOutline(boundary, focusColor);
+      }
+
+      await form.getByRole("button", { name: "Wyślij zapytanie" }).click();
+      await expect(form.locator('[data-validate][aria-invalid="true"]')).toHaveCount(8);
+      for (const [index, control] of controls.entries()) {
+        const validates = (await control.getAttribute("data-validate")) !== null;
+        if (validates) {
+          await expect(control).toHaveAttribute("aria-invalid", "true");
+          await expect(control).toHaveAccessibleDescription("To pole jest wymagane.");
+        } else {
+          await expect(control).not.toHaveAttribute("aria-invalid");
+        }
+        const boundary = await readBoundary(control);
+        expectBoundary(boundary, validates ? invalidColor : normalColor);
+        const label = "#" + boundary.id + " size after validation";
+        const before = sizes[index];
+        expect(boundary.size.width, label).toBe(before.width);
+        // The optional phone can stretch vertically when the adjacent date displays its error.
+        if (validates) expect(boundary.size.height, label).toBe(before.height);
+      }
+
+      await page.keyboard.press("Tab");
+      for (const control of controls) {
+        await control.focus();
+        const boundary = await readBoundary(control);
+        const invalid = (await control.getAttribute("aria-invalid")) === "true";
+        expectBoundary(boundary, invalid ? invalidColor : normalColor);
+        expectFocusOutline(boundary, focusColor);
+      }
+    });
+  }
 }
 
 // Fictional values that satisfy every constraint in `contact.html`: the `email` type, the

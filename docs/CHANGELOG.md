@@ -92,6 +92,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 * Kept contact-form fields inside the form column at tablet and small-desktop widths by pairing fields only when the form itself has room for two, removing their overlap with the direct-contact card.
 * Restored the visibility of the mobile menu and close icons in dark mode.
 * Improved light-theme secondary text contrast on champagne surfaces to meet WCAG AA.
+* Improved contact form control boundary contrast to meet WCAG AA in both themes.
 
 ### Documentation
 
