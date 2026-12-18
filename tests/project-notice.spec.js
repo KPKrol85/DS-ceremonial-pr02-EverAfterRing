@@ -45,7 +45,8 @@ for (const [path, linkName] of [
 
     const dialog = projectNotice(page);
     await expect(dialog).toBeVisible();
-    await dialog.getByRole("link", { name: linkName, exact: true }).click();
+    const links = dialog.getByRole("group", { name: "Linki informacyjne", exact: true });
+    await links.getByRole("link", { name: linkName, exact: true }).click();
     await page.waitForURL(`**/${path}`);
     await expectReadableLegalPage(page);
 

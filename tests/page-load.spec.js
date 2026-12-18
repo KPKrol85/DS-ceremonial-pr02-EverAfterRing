@@ -42,3 +42,42 @@ pages.forEach(({ path, title, heading }) => {
     expect(pageErrors).toEqual([]);
   });
 });
+
+test("service processes expose named groups with ordered steps", async ({ page }) => {
+  await acceptProjectNotice(page);
+  await page.goto("/services.html");
+
+  const main = page.getByRole("main");
+  await expect(main.getByRole("group", { name: /^Proces / })).toHaveCount(10);
+  const names = [
+    "Proces wyboru lokalizacji",
+    "Proces wsparcia logistycznego",
+    "Proces koncepcji stylistycznej",
+    "Proces florystyki i światła",
+    "Proces doboru aut ślubnych",
+    "Proces organizacji transportu gości",
+    "Proces przygotowania scenariusza wydarzenia",
+    "Proces opieki w dniu ślubu",
+    "Proces selekcji partnerów",
+    "Proces koordynacji współpracy z dostawcami"
+  ];
+
+  for (const [index, name] of names.entries()) {
+    const list = main.getByRole("group", { name, exact: true }).getByRole("list");
+    await expect(list).toHaveJSProperty("tagName", "OL");
+    await expect(list.getByRole("listitem")).toHaveCount(index === 0 ? 4 : 3);
+  }
+});
+
+test("the direct-contact region contains the named location region", async ({ page }) => {
+  await acceptProjectNotice(page);
+  await page.goto("/contact.html");
+
+  const main = page.getByRole("main");
+  const contact = main.getByRole("region", { name: "Kontakt bezpośredni z autorem", exact: true });
+  const location = contact.getByRole("region", { name: "Tarnów, Polska", exact: true });
+  await expect(contact.getByRole("heading", { name: "Kontakt bezpośredni z autorem", level: 2 })).toBeVisible();
+  await expect(location.getByRole("heading", { name: "Tarnów, Polska", level: 3 })).toBeVisible();
+  await expect(location.getByRole("link", { name: "Otwórz lokalizację w Google Maps" })).toBeVisible();
+  await expect(main.getByRole("complementary")).toHaveCount(0);
+});
