@@ -3,8 +3,7 @@
    From 900px the section heading moves into a side column, like a chapter opening in a printed
    guide; package comparisons keep their boxed cards. */
 
-/* Without a white card behind it, the muted text tone falls just under 4.5:1 on the light muted
-   section surface; entry copy takes a slightly deeper mix that stays readable on both surfaces. */
+/* Give the guide entries more emphasis than the surrounding secondary text. */
 .guide {
   --guide-copy: color-mix(in srgb, var(--color-text-muted) 80%, var(--color-text));
 }

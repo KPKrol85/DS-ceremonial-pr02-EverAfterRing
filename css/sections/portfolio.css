@@ -7,8 +7,7 @@
    raised card chrome is removed here. The `sizes` lists in the markup follow the column widths
    below, so a change to either needs the other. */
 
-/* Without a white card behind it, the muted text tone falls just under 4.5:1 on the light muted
-   section surface; the introduction, captions and tags take the same deeper mix as the guide copy. */
+/* Match the stronger secondary text used in the planning guide. */
 .portfolio {
   --portfolio-copy: color-mix(in srgb, var(--color-text-muted) 80%, var(--color-text));
 }

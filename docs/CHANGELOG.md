@@ -91,6 +91,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 * Hid the unfocused skip link completely, removing a thin edge and shadow at the top of every page while keeping its keyboard focus appearance and target unchanged.
 * Kept contact-form fields inside the form column at tablet and small-desktop widths by pairing fields only when the form itself has room for two, removing their overlap with the direct-contact card.
 * Restored the visibility of the mobile menu and close icons in dark mode.
+* Improved light-theme secondary text contrast on champagne surfaces to meet WCAG AA.
 
 ### Documentation
 
