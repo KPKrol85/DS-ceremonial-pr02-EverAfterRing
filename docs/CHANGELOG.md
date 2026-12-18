@@ -56,6 +56,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 * Replaced the obsolete project contact email address across the shared footer, contact page, legal documents, and license.
 * Replaced the Google Maps embed with a responsive address panel and an external location link.
 * Updated the official KP_Code Digital Studio contact email to `studio@kpcode.pl` across the site and project license and identified LH.pl as the email provider in the privacy policy.
+* Replaced the shared header and footer SVG with one lossless WebP, reducing logo transfer size and keeping the vector master outside the production payload.
 
 ### Removed
 

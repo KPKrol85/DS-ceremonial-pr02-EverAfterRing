@@ -91,9 +91,9 @@ To adres kanoniczny strony głównej zadeklarowany w jej HTML. `robots.txt` wska
 │   ├── favicon/            # zasoby ikon i instalacji PWA, w tym site.webmanifest
 │   ├── fonts/              # lokalne subsety WOFF2 i ich licencje
 │   ├── img/                # wygenerowane warianty obrazów (JPG, WebP, AVIF)
-│   ├── img-src/            # źródłowe obrazy hero i portfolio
+│   ├── img-src/            # źródłowe fotografie i oryginał logo
 │   ├── licenses/           # licencje ikon i kodu zewnętrznego w buildzie
-│   ├── logo/               # identyfikacja wizualna wspólnego shellu
+│   ├── logo/               # logo WebP wspólnego shellu
 │   └── og-img/             # obrazy do metadanych Open Graph i Twitter Card
 ├── css/
 │   ├── components/         # style współdzielonych komponentów interfejsu
@@ -174,7 +174,7 @@ W trybie deweloperskim Vite wstawia aktualną treść partiali przed wysłaniem 
 | `npm run preview` | Serwuje zbudowany katalog `dist/` na porcie 8182. |
 | `npm run check` | Sprawdza kontrakty wspólnego shellu, lokalne referencje, integralność ID, rejestrację stron w sitemapie, adresy kanoniczne i origin produkcyjny. Działa bez budowania i zapisu plików. |
 | `npm run test:smoke` | Buduje `dist/` i uruchamia smoke testy Playwright (Chromium) na podglądzie produkcyjnym. |
-| `npm run optimize:images` | Generuje warianty obrazów z `assets/img-src/` do `assets/img/`. |
+| `npm run optimize:images` | Generuje warianty fotografii z `assets/img-src/` do `assets/img/`. |
 
 ### Build produkcyjny
 
@@ -323,7 +323,7 @@ Zakres nie obejmuje formalnego audytu zgodności — powyższe punkty opisują z
 
 - Build produkcyjny (Vite) bundluje i minifikuje CSS oraz JavaScript, a pliki wynikowe otrzymują w nazwie hash treści. `js/theme-bootstrap.js` jest minifikowany i wstawiany inline, więc nie wymaga osobnego żądania przed pierwszym malowaniem.
 - Fotografie są osadzane w responsywnych elementach `picture` z wariantami AVIF i WebP oraz zapasowym JPEG. HTML podaje `srcset` i `sizes` dla każdego formatu.
-- Elementy `img` fotografii mają jawne `width`, `height` i `decoding="async"`. Zdjęcia w kartach strony głównej i portfolio mają `loading="lazy"`. Nagłówek i stopka używają samodzielnych elementów `img` z logo w formacie SVG.
+- Elementy `img` fotografii mają jawne `width`, `height` i `decoding="async"`. Zdjęcia w kartach strony głównej i portfolio mają `loading="lazy"`. Nagłówek i stopka współdzielą bezstratne, przezroczyste logo WebP 320 × 320 px wyświetlane w rozmiarach 40, 48 i 80 px CSS.
 - `scripts/optimize-images.mjs` zapisuje JPG z `quality: 82` i `mozjpeg`, WebP z `quality: 80` oraz AVIF z `quality: 50`, bez powiększania obrazów źródłowych.
 - Warianty mają szerokości 400, 800 i 1200 px — z pominięciem większych od źródła — oraz natywną szerokość źródła po zastosowaniu orientacji EXIF. Skrypt sprawdza wymiary każdego zapisanego pliku, wykonuje jednocześnie najwyżej dwie operacje Sharp i raportuje liczbę oraz rozmiar wariantów w każdym formacie.
 - Fonty są hostowane lokalnie jako subsety WOFF2 z `font-display: swap` i podziałem `unicode-range` na `latin` oraz `latin-ext`.
@@ -344,7 +344,8 @@ Repozytorium nie zawiera wyników pomiarów wydajności, dlatego powyższe punkt
 - Nowa strona wymaga dodania wpisu w tablicy `htmlPages` w `scripts/html-shell.mjs` — ta sama lista definiuje wejścia MPA w `vite.config.js` — a strona należąca do nawigacji głównej dodatkowo w `primaryNavPages` oraz w `partials/header.html`; adresy publiczne dodaje się do `sitemap.xml`. Nazwy plików HTML są angielskie, pisane małymi literami w kebab-case; zmiana nazwy opublikowanej strony wymaga reguły w `_redirects`.
 - Nowy plik CSS wymaga zarejestrowania importu w `css/main.css`, a nowy moduł JS — wywołania w `js/app.js`.
 - Selektory DOM definiuje lokalnie moduł, który z nich korzysta; projekt nie ma wspólnego rejestru selektorów.
-- Nowe obrazy dodaje się do `assets/img-src/`, a warianty generuje komendą `npm run optimize:images` do wersjonowanego katalogu `assets/img/`. Przed generowaniem skrypt wykrywa kolizje nazw bazowych w obrębie katalogu, niezależnie od rozszerzenia i wielkości liter. Sprawdza też czytelność metadanych oraz poprawność wymiarów zapisanych w pliku i skorygowanych o orientację EXIF. Błędy dekodowania, kodowania lub zapisu mogą wystąpić po utworzeniu wcześniejszych wariantów. Skrypt raportuje nieaktualne warianty i pozostawia je na dysku.
+- Nowe fotografie dodaje się do `assets/img-src/`, a warianty generuje komendą `npm run optimize:images` do wersjonowanego katalogu `assets/img/`. Przed generowaniem skrypt wykrywa kolizje nazw bazowych w obrębie katalogu, niezależnie od rozszerzenia i wielkości liter. Sprawdza też czytelność metadanych oraz poprawność wymiarów zapisanych w pliku i skorygowanych o orientację EXIF. Błędy dekodowania, kodowania lub zapisu mogą wystąpić po utworzeniu wcześniejszych wariantów. Skrypt raportuje nieaktualne warianty i pozostawia je na dysku.
+- Źródło logo znajduje się w `assets/img-src/logo/logo.svg`, poza buildem produkcyjnym. Wersjonowany `assets/logo/logo.webp` eksportuje się osobno w Sharp z `density: 144`, `resize(320, 320)` i bezstratnym WebP (`lossless: true`, `effort: 6`). Skrypt wariantów fotografii pomija SVG.
 - Katalog `dist/` jest generowany i wykluczony z repozytorium — nie należy edytować go ręcznie.
 - Klucz `everafterring-theme` jest współdzielony przez `js/theme-bootstrap.js` i `js/modules/theme.js`. Klucz `everafterringProjectNoticeAccepted` należy do `js/modules/project-notice.js`. Zmiana klucza wymaga aktualizacji jego deklaracji, opisu w `cookies.html` i odpowiadającej stałej w `tests/support/app.js`.
 
@@ -451,9 +452,9 @@ The home page declares this address as its canonical URL in HTML. `robots.txt` p
 │   ├── favicon/            # icon and PWA installation assets, including site.webmanifest
 │   ├── fonts/              # local WOFF2 subsets and their licenses
 │   ├── img/                # generated image variants (JPG, WebP, AVIF)
-│   ├── img-src/            # hero and portfolio image sources
+│   ├── img-src/            # photography masters and original logo
 │   ├── licenses/           # licenses for distributed icons and third-party code
-│   ├── logo/               # shared-shell branding
+│   ├── logo/               # shared-shell WebP logo
 │   └── og-img/             # images for Open Graph and Twitter Card metadata
 ├── css/
 │   ├── components/         # shared UI component styles
@@ -534,7 +535,7 @@ In development, Vite inserts the current partial content before sending HTML and
 | `npm run preview` | Serves the built `dist/` directory on port 8182. |
 | `npm run check` | Checks shared-shell contracts, local references, ID integrity, sitemap registration, canonical URLs, and the production origin. Runs without building or writing files. |
 | `npm run test:smoke` | Builds `dist/` and runs the Playwright smoke tests (Chromium) against the production preview. |
-| `npm run optimize:images` | Generates image variants from `assets/img-src/` into `assets/img/`. |
+| `npm run optimize:images` | Generates photography variants from `assets/img-src/` into `assets/img/`. |
 
 ### Production Build
 
@@ -683,7 +684,7 @@ A formal conformance audit is out of scope — the points above describe impleme
 
 - The production build (Vite) bundles and minifies CSS and JavaScript, and the emitted files carry a content hash in their names. `js/theme-bootstrap.js` is minified and inlined, so it costs no separate request before the first paint.
 - Photographs use responsive `picture` elements with AVIF and WebP variants and a JPEG fallback. The HTML sets `srcset` and `sizes` for each format.
-- Photo `img` elements have explicit `width`, `height`, and `decoding="async"` attributes. Card photographs on the home and portfolio pages use `loading="lazy"`. The header and footer render the SVG logo through standalone `img` elements.
+- Photo `img` elements have explicit `width`, `height`, and `decoding="async"` attributes. Card photographs on the home and portfolio pages use `loading="lazy"`. The header and footer share a lossless, transparent 320 × 320 px WebP logo displayed at 40, 48, and 80 CSS px.
 - `scripts/optimize-images.mjs` writes JPG at `quality: 82` with `mozjpeg`, WebP at `quality: 80`, and AVIF at `quality: 50`, without enlarging source images.
 - Variants are generated at 400, 800, and 1200 px — skipping widths above the source — plus the source's native width after EXIF orientation. The script verifies the dimensions of every written file, runs at most two Sharp operations at a time, and reports variant counts and sizes per format.
 - Fonts are hosted locally as WOFF2 subsets with `font-display: swap` and `unicode-range` splitting into `latin` and `latin-ext`.
@@ -704,7 +705,8 @@ The repository contains no performance measurements, so the points above describ
 - A new page requires an entry in the `htmlPages` array in `scripts/html-shell.mjs` — the same list defines the MPA entries in `vite.config.js`; a page belonging to the primary navigation additionally requires entries in `primaryNavPages` and in `partials/header.html`, and public URLs are added to `sitemap.xml`. HTML filenames are English, lowercase, and kebab-case; renaming a published page requires a rule in `_redirects`.
 - A new CSS file requires an import registered in `css/main.css`, and a new JS module requires a call in `js/app.js`.
 - DOM selectors are defined locally in the module that uses them; the project has no shared selector registry.
-- Add new images to `assets/img-src/` and run `npm run optimize:images` to generate variants in the version-controlled `assets/img/` directory. Before generation, the script checks for basename collisions within each directory regardless of extension and case. It also checks metadata readability and validates the stored and EXIF-adjusted dimensions. Decoding, encoding, or writing can fail after earlier variants have been written. The script reports stale variants and leaves them on disk.
+- Add new photographs to `assets/img-src/` and run `npm run optimize:images` to generate variants in the version-controlled `assets/img/` directory. Before generation, the script checks for basename collisions within each directory regardless of extension and case. It also checks metadata readability and validates the stored and EXIF-adjusted dimensions. Decoding, encoding, or writing can fail after earlier variants have been written. The script reports stale variants and leaves them on disk.
+- The logo master lives at `assets/img-src/logo/logo.svg` and is excluded from production builds. Export the version-controlled `assets/logo/logo.webp` separately with Sharp using `density: 144`, `resize(320, 320)`, and lossless WebP (`lossless: true`, `effort: 6`). The photography script skips SVG.
 - The `dist/` directory is generated and excluded from the repository — it must not be edited manually.
 - `js/theme-bootstrap.js` and `js/modules/theme.js` share the `everafterring-theme` key. `js/modules/project-notice.js` owns `everafterringProjectNoticeAccepted`. When changing a key, update its declarations, its description in `cookies.html`, and the matching constant in `tests/support/app.js`.
 
