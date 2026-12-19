@@ -1,6 +1,7 @@
 import { qs, qsa } from '../utils.js';
 
 const REQUIRED_MESSAGE = 'To pole jest wymagane.';
+const SUBMITTING_MESSAGE = 'Wysyłanie zapytania…';
 
 // The message and the field's invalid state are one transition, so both are set here and cleared
 // in clearError. The attribute is written before the describedby lookup returns, so the state stays
@@ -49,7 +50,10 @@ export const initForm = () => {
   }
 
   const status = qs('[data-form-status]', form);
+  const submitButton = qs('button[type="submit"]', form);
+  const submitLabel = submitButton?.textContent;
   const fields = qsa('[data-validate]', form);
+  let isSubmitting = false;
   form.setAttribute('novalidate', '');
 
   const validateField = (field) => {
@@ -85,13 +89,18 @@ export const initForm = () => {
       if (!syncValidity(field).valid) return;
 
       clearError(field);
-      if (status?.textContent && fields.every((candidate) => syncValidity(candidate).valid)) {
+      if (!isSubmitting && status?.textContent && fields.every((candidate) => syncValidity(candidate).valid)) {
         status.textContent = '';
       }
     });
   });
 
   form.addEventListener('submit', (event) => {
+    if (isSubmitting) {
+      event.preventDefault();
+      return;
+    }
+
     let firstInvalid = null;
 
     fields.forEach((field) => {
@@ -110,9 +119,27 @@ export const initForm = () => {
       return;
     }
 
-    if (status?.textContent) {
-      status.textContent = '';
+    isSubmitting = true;
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.textContent = SUBMITTING_MESSAGE;
     }
+    if (status) {
+      status.textContent = SUBMITTING_MESSAGE;
+    }
+  });
+
+  window.addEventListener('pageshow', (event) => {
+    // The initial pageshow can arrive after a submission has already started.
+    if (isSubmitting && !event.persisted) return;
+
+    if (isSubmitting) {
+      isSubmitting = false;
+      if (submitButton) submitButton.textContent = submitLabel;
+      if (status) status.textContent = '';
+    }
+
+    if (submitButton) submitButton.disabled = false;
   });
 
   form.dataset.initialized = 'true';

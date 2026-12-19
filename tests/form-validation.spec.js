@@ -228,6 +228,7 @@ const VALID_INQUIRY = {
 
 // The `action` of the contact form, which is also the Netlify Forms success page.
 const FORM_ACTION = "/thank-you.html";
+const SUBMITTING_MESSAGE = "Wysyłanie zapytania…";
 
 const contactForm = (page) => page.locator("form[data-contact-form]");
 
@@ -490,6 +491,7 @@ test("the live validation summary blocks an invalid optional value and clears be
   await submit.click();
 
   await expect(status).toHaveText(message);
+  await expect(submit).toBeEnabled();
   await expect(email).toBeFocused();
   await expect(email).toHaveAttribute("aria-invalid", "true");
   await expect(email).toHaveAccessibleDescription("Podaj poprawny adres e-mail, np. anna@example.com.");
@@ -627,6 +629,104 @@ test.describe("native name validation without JavaScript", () => {
     expect(submissions).toHaveLength(1);
     expect(submissions[0].get("name")).toBe(CONTACT_WITH_MULTILINE_MESSAGE.name);
   });
+});
+
+test("a pending native submission sends one POST and can be resubmitted after browser Back", async ({ page }) => {
+  await acceptProjectNotice(page);
+  const submissions = [];
+  let releaseResponse;
+  const responseGate = new Promise((resolve) => { releaseResponse = resolve; });
+  const isContactPost = (request) => request.method() === "POST" && new URL(request.url()).pathname === FORM_ACTION;
+  await page.route(`**${FORM_ACTION}`, async (route) => {
+    const request = route.request();
+    if (!isContactPost(request)) return route.continue();
+
+    submissions.push(Object.fromEntries(new URLSearchParams(request.postData() ?? "")));
+    await responseGate;
+    await route.fulfill({ contentType: "text/html", body: "<!doctype html><title>Dziękujemy</title>" });
+  });
+  await page.goto("/contact.html");
+  const form = contactForm(page);
+  const submit = form.locator('button[type="submit"]');
+  const status = form.getByRole("status");
+  await fillValidInquiry(form);
+
+  try {
+    const firstPost = page.waitForRequest(isContactPost);
+    // Sample the pending document before the delayed response can replace it.
+    const pending = await submit.evaluate((button) => {
+      button.scrollIntoView({ block: "center", behavior: "instant" });
+      const { x, y, width, height } = button.getBoundingClientRect();
+      button.click();
+      button.form.querySelector('[name="email"]').focus({ preventScroll: true });
+
+      return {
+        disabled: button.disabled,
+        label: button.textContent,
+        status: button.form.querySelector("[data-form-status]").textContent,
+        center: { x: x + width / 2, y: y + height / 2 }
+      };
+    });
+    expect((await firstPost).isNavigationRequest()).toBe(true);
+    expect(pending).toMatchObject({ disabled: true, label: SUBMITTING_MESSAGE, status: SUBMITTING_MESSAGE });
+    await expect.poll(() => submissions.length).toBe(1);
+
+    await page.keyboard.press("Enter");
+    await page.mouse.click(pending.center.x, pending.center.y);
+    expect(submissions).toHaveLength(1);
+  } finally {
+    releaseResponse();
+  }
+
+  await page.waitForURL(`**${FORM_ACTION}`);
+  expect(submissions).toHaveLength(1);
+  await page.goBack();
+  await expect(page).toHaveURL("/contact.html");
+  await expect(submit).toBeEnabled();
+  await expect(submit).toHaveAccessibleName("Wyślij zapytanie");
+  await expect(status).toBeEmpty();
+
+  await submit.click();
+  await page.waitForURL(`**${FORM_ACTION}`);
+  const expectedPayload = { "form-name": "kontakt-everafterring", "bot-field": "", phone: "", ...VALID_INQUIRY };
+  expect(submissions).toEqual([expectedPayload, expectedPayload]);
+});
+
+test("a simulated persisted pageshow resets pending feedback without clearing form values", async ({ page }) => {
+  await acceptProjectNotice(page);
+  await page.goto("/contact.html");
+  const form = contactForm(page);
+  const submit = form.locator('button[type="submit"]');
+  const status = form.getByRole("status");
+  const message = form.getByRole("textbox", { name: "Wiadomość" });
+  await fillContactDetails(form);
+
+  // Keep the document mounted to exercise the lifecycle handler separately from browser history.
+  await form.evaluate((element) => {
+    element.addEventListener("submit", (event) => event.preventDefault(), { once: true });
+    element.requestSubmit();
+  });
+  const repeatBlocked = await form.evaluate((element) => {
+    const event = new SubmitEvent("submit", { bubbles: true, cancelable: true });
+    return !element.dispatchEvent(event);
+  });
+  expect(repeatBlocked).toBe(true);
+  await expect(submit).toBeDisabled();
+  await expect(submit).toHaveAccessibleName(SUBMITTING_MESSAGE);
+  await expect(status).toHaveAttribute("aria-live", "polite");
+  await expect(status).toHaveText(SUBMITTING_MESSAGE);
+
+  const revisedMessage = "Uzupełniona treść zapytania.";
+  await message.fill(revisedMessage);
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pageshow")));
+  await expect(submit).toBeDisabled();
+  await expect(status).toHaveText(SUBMITTING_MESSAGE);
+
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
+  await expect(submit).toBeEnabled();
+  await expect(submit).toHaveAccessibleName("Wyślij zapytanie");
+  await expect(status).toBeEmpty();
+  await expect(message).toHaveValue(revisedMessage);
 });
 
 const expectContactFollowUp = async (page) => {
