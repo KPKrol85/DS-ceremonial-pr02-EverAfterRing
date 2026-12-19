@@ -331,6 +331,53 @@ test("a user can change a preselected package and submit the current value in th
   expect(payload.get("package")).toBe(VALID_INQUIRY.package);
 });
 
+for (const [description, selection] of [["changed", "Signature"], ["cleared", ""]]) {
+  test(`a ${description} package is preserved after browser Back from an HTTP 500 response`, async ({ page }) => {
+    await acceptProjectNotice(page);
+    const packages = [];
+    await page.route(`**${FORM_ACTION}`, async (route) => {
+      const request = route.request();
+      if (request.method() !== "POST") return route.continue();
+
+      packages.push(new URLSearchParams(request.postData() ?? "").get("package"));
+      await route.fulfill({
+        status: packages.length === 1 ? 500 : 200,
+        contentType: "text/html; charset=utf-8",
+        body: "<!doctype html><title>Contact form test</title>"
+      });
+    });
+
+    const destination = "/contact.html?package=Essential";
+    await page.goto(destination);
+    const form = contactForm(page);
+    const packageSelect = form.getByRole("combobox", { name: "Preferowany pakiet (opcjonalnie)", exact: true });
+    const submit = form.getByRole("button", { name: "Wyślij zapytanie" });
+    await expect(packageSelect).toHaveValue("Essential");
+    await packageSelect.selectOption(selection);
+    await expect(packageSelect).toHaveValue(selection);
+    await fillContactDetails(form);
+
+    const [failure] = await Promise.all([
+      page.waitForResponse((response) =>
+        new URL(response.url()).pathname === FORM_ACTION && response.request().method() === "POST"),
+      submit.click()
+    ]);
+    expect(failure.status()).toBe(500);
+    await page.waitForURL(`**${FORM_ACTION}`);
+    expect(packages).toEqual([selection]);
+
+    await page.goBack();
+    await expect(page).toHaveURL(destination);
+    await expect(form).toHaveAttribute("data-initialized", "true");
+    await expect(packageSelect).toHaveValue(selection);
+    await expect(submit).toBeEnabled();
+
+    await submit.click();
+    await page.waitForURL(`**${FORM_ACTION}`);
+    expect(packages).toEqual([selection, selection]);
+  });
+}
+
 test("the form introduction names KP_Code Digital Studio as the recipient of a demonstration project", async ({ page }) => {
   await acceptProjectNotice(page);
   await page.goto("/contact.html");

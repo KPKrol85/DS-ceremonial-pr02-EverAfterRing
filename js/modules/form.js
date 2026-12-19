@@ -42,7 +42,10 @@ export const initForm = () => {
 
   const packageSelect = qs('select[name="package"]', form);
   const requestedPackage = new URLSearchParams(window.location.search).get('package');
+  const [navigation] = window.performance?.getEntriesByType?.('navigation') ?? [];
+  // Leave the browser's restored selection intact, including the empty option.
   if (
+    navigation?.type !== 'back_forward' &&
     packageSelect &&
     qsa('option', packageSelect).some((option) => option.value !== '' && option.value === requestedPackage)
   ) {
