@@ -530,12 +530,31 @@ test("the live validation summary blocks an invalid optional value and clears be
   }
 });
 
-test("a valid submit sends the Netlify Forms payload as a native POST to the success page", async ({ page }) => {
+const expectContactFollowUp = async (page) => {
+  const main = page.getByRole("main");
+  await expect(main.locator(".badge")).toHaveText("Kontakt z autorem");
+  await expect(main.getByRole("heading", { level: 1 })).toHaveText("Dziękujemy za zainteresowanie.");
+  await expect(main.locator(".hero__tagline")).toHaveText(
+    "Jeśli korzystasz z formularza kontaktowego, adresatem Twojej wiadomości jest KP_Code Digital Studio, autor projektu EverAfter Ring."
+  );
+};
+
+test("direct access to the contact follow-up page shows the recipient and navigation links", async ({ page }) => {
+  await acceptProjectNotice(page);
+  await page.goto(FORM_ACTION);
+
+  await expectContactFollowUp(page);
+  await expect(page).toHaveTitle("Dziękujemy za zainteresowanie – EverAfter Ring");
+  const main = page.getByRole("main");
+  await expect(main.getByRole("link", { name: "Wróć na stronę główną" })).toHaveAttribute("href", "index.html");
+  await expect(main.getByRole("link", { name: "Kontakt z autorem" })).toHaveAttribute("href", "contact.html");
+});
+
+test("a valid submit sends the Netlify Forms payload as a native POST and renders the contact follow-up page", async ({ page }) => {
   await acceptProjectNotice(page);
 
   const submissions = [];
-  // Only the form's own POST is intercepted. It is answered locally, so the test depends on
-  // neither Netlify nor how Vite preview treats a POST to a static file.
+  // Answer the intercepted POST with the actual built page served by Vite for GET.
   await page.route(`**${FORM_ACTION}`, async (route) => {
     const request = route.request();
     if (request.method() !== "POST") {
@@ -550,11 +569,8 @@ test("a valid submit sends the Netlify Forms payload as a native POST to the suc
       body: request.postData() ?? ""
     });
 
-    await route.fulfill({
-      status: 200,
-      contentType: "text/html; charset=utf-8",
-      body: "<!doctype html><title>Dziękujemy</title>"
-    });
+    const response = await page.request.get(request.url(), { failOnStatusCode: true });
+    await route.fulfill({ response });
   });
 
   await page.goto("/contact.html");
@@ -572,6 +588,7 @@ test("a valid submit sends the Netlify Forms payload as a native POST to the suc
 
   // The browser itself navigates to the action with the intercepted response.
   await page.waitForURL(`**${FORM_ACTION}`);
+  await expectContactFollowUp(page);
 
   expect(submissions).toHaveLength(1);
   const [submission] = submissions;

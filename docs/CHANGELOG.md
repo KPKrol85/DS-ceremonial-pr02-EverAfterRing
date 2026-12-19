@@ -67,6 +67,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 
 ### Fixed
 
+* Replaced the unconditional submission confirmation with an accurate description of who receives contact-form messages.
 * Kept the contact form live region accessible while empty and cleared the validation summary once all fields were valid.
 * Gave the theme toggle a stable accessible name while keeping its pressed state synchronized with the active theme.
 * Kept keyboard focus cycling between lightbox controls in standard view and both fullscreen modes.
