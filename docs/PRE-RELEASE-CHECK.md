@@ -50,12 +50,12 @@
 
 ## 5. Formularze i integracje
 
-- [ ] Zaimplementowane formularze zawierają wymagane pola, etykiety i reguły walidacji.
-- [ ] Wysyłanie formularzy, obsługa błędów i komunikaty potwierdzające działają prawidłowo.
-- [ ] Wymagane zgody dotyczące prywatności, mechanizmy antyspamowe i zabezpieczenia przed botami są poprawnie skonfigurowane.
-- [ ] Formularze kierują zgłoszenia do właściwego odbiorcy lub usługi.
-- [ ] Wymagane integracje zewnętrzne, interfejsy API i usługi podmiotów trzecich są poprawnie skonfigurowane i działają.
-- [ ] Nie występuje niezamierzone zbieranie danych, nieaktywne odwołania do integracji ani wprowadzające w błąd mechanizmy wysyłania formularzy.
+- [x] Zaimplementowane formularze zawierają wymagane pola, etykiety i reguły walidacji.
+- [x] Wysyłanie formularzy, obsługa błędów i komunikaty potwierdzające działają prawidłowo.
+- [x] Wymagane zgody dotyczące prywatności, mechanizmy antyspamowe i zabezpieczenia przed botami są poprawnie skonfigurowane.
+- [x] Formularze kierują zgłoszenia do właściwego odbiorcy lub usługi.
+- [x] Wymagane integracje zewnętrzne, interfejsy API i usługi podmiotów trzecich są poprawnie skonfigurowane i działają.
+- [x] Nie występuje niezamierzone zbieranie danych, nieaktywne odwołania do integracji ani wprowadzające w błąd mechanizmy wysyłania formularzy.
 
 ## 6. SEO i indeksowanie
 
