@@ -38,6 +38,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 
 ### Changed
 
+* Documented the 12-month retention period for contact form and email data after correspondence ends.
 * Made wedding details optional so visitors can contact the project author with just their name, email address, and message.
 * Replaced the whole-card hover lift with a theme-aware accent border on portfolio image controls, keeping informational, team, package, and contact cards stationary, including in reduced-motion mode.
 * Aligned home-page package prices within each grid row by applying the offer page's shared package-card layout, independent of description length.
