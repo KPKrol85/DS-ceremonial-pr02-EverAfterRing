@@ -1,7 +1,9 @@
 import { qs, qsa } from '../utils.js';
 
 const REQUIRED_MESSAGE = 'To pole jest wymagane.';
+const INVALID_FORM_MESSAGE = 'Uzupełnij zaznaczone pola, aby wysłać zapytanie.';
 const SUBMITTING_MESSAGE = 'Wysyłanie zapytania…';
+const RECOVERY_MESSAGE = 'Nie można potwierdzić dostarczenia zapytania. Ponowna wysyłka może spowodować duplikat.';
 
 // The message and the field's invalid state are one transition, so both are set here and cleared
 // in clearError. The attribute is written before the describedby lookup returns, so the state stays
@@ -54,6 +56,7 @@ export const initForm = () => {
 
   const status = qs('[data-form-status]', form);
   const submitButton = qs('button[type="submit"]', form);
+  const recoveryButton = qs('[data-form-recovery]', form);
   const submitLabel = submitButton?.textContent;
   const fields = qsa('[data-validate]', form);
   let isSubmitting = false;
@@ -92,7 +95,7 @@ export const initForm = () => {
       if (!syncValidity(field).valid) return;
 
       clearError(field);
-      if (!isSubmitting && status?.textContent && fields.every((candidate) => syncValidity(candidate).valid)) {
+      if (status?.textContent === INVALID_FORM_MESSAGE && fields.every((candidate) => syncValidity(candidate).valid)) {
         status.textContent = '';
       }
     });
@@ -116,7 +119,7 @@ export const initForm = () => {
     if (firstInvalid) {
       event.preventDefault();
       if (status) {
-        status.textContent = 'Uzupełnij zaznaczone pola, aby wysłać zapytanie.';
+        status.textContent = INVALID_FORM_MESSAGE;
       }
       firstInvalid.focus();
       return;
@@ -130,19 +133,35 @@ export const initForm = () => {
     if (status) {
       status.textContent = SUBMITTING_MESSAGE;
     }
+    if (recoveryButton) recoveryButton.hidden = false;
+  });
+
+  const resetSubmission = () => {
+    isSubmitting = false;
+    if (submitButton) {
+      submitButton.disabled = false;
+      submitButton.textContent = submitLabel;
+    }
+    if (recoveryButton) recoveryButton.hidden = true;
+  };
+
+  recoveryButton?.addEventListener('click', () => {
+    if (!isSubmitting) return;
+
+    window.stop();
+    resetSubmission();
+    if (status) {
+      status.textContent = RECOVERY_MESSAGE;
+      status.focus();
+    }
   });
 
   window.addEventListener('pageshow', (event) => {
     // The initial pageshow can arrive after a submission has already started.
     if (isSubmitting && !event.persisted) return;
 
-    if (isSubmitting) {
-      isSubmitting = false;
-      if (submitButton) submitButton.textContent = submitLabel;
-      if (status) status.textContent = '';
-    }
-
-    if (submitButton) submitButton.disabled = false;
+    if (isSubmitting && status) status.textContent = '';
+    resetSubmission();
   });
 
   form.dataset.initialized = 'true';

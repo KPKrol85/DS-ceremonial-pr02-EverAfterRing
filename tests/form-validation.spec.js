@@ -1,3 +1,4 @@
+import { createServer } from "node:http";
 import { expect, test } from "@playwright/test";
 import { acceptProjectNotice, seedStorage, PROJECT_NOTICE_STORAGE_KEY, THEME_STORAGE_KEY } from "./support/app.js";
 
@@ -229,6 +230,7 @@ const VALID_INQUIRY = {
 // The `action` of the contact form, which is also the Netlify Forms success page.
 const FORM_ACTION = "/thank-you.html";
 const SUBMITTING_MESSAGE = "Wysyłanie zapytania…";
+const RECOVERY_MESSAGE = "Nie można potwierdzić dostarczenia zapytania. Ponowna wysyłka może spowodować duplikat.";
 
 const contactForm = (page) => page.locator("form[data-contact-form]");
 
@@ -659,6 +661,7 @@ test.describe("native name validation without JavaScript", () => {
     const name = form.getByRole("textbox", { name: "Imię i nazwisko" });
     const submit = form.getByRole("button", { name: "Wyślij zapytanie" });
     await expect(form).not.toHaveAttribute("novalidate");
+    await expect(form.locator("[data-form-recovery]")).toBeHidden();
     await fillContactDetails(form);
 
     await name.fill(WHITESPACE_FIELDS.name);
@@ -732,6 +735,7 @@ test("a pending native submission sends one POST and can be resubmitted after br
   await expect(submit).toBeEnabled();
   await expect(submit).toHaveAccessibleName("Wyślij zapytanie");
   await expect(status).toBeEmpty();
+  await expect(form.locator("[data-form-recovery]")).toBeHidden();
 
   await submit.click();
   await page.waitForURL(`**${FORM_ACTION}`);
@@ -775,6 +779,139 @@ test("a simulated persisted pageshow resets pending feedback without clearing fo
   await expect(status).toBeEmpty();
   await expect(message).toHaveValue(revisedMessage);
 });
+
+// Let the browser send a real native POST to a loopback socket. Only the built GET resources
+// come from Vite preview, so we can hold the POST open or cut its connection before any response.
+const startRecoveryServer = async (page, baseURL, disconnect) => {
+  const submissions = [];
+  const server = createServer((request, response) => {
+    if (request.method !== "POST" || request.url !== FORM_ACTION) {
+      response.writeHead(404).end();
+      return;
+    }
+
+    let body = "";
+    request.setEncoding("utf8");
+    request.on("data", (chunk) => { body += chunk; });
+    request.on("end", () => {
+      submissions.push({ body, response, contentType: request.headers["content-type"] });
+      if (submissions.length > 2) {
+        response.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+        response.end("<!doctype html><title>Local form response</title>");
+      } else if (disconnect) {
+        request.socket.destroy();
+      }
+    });
+  });
+  await new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", resolve);
+  });
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  const close = () => new Promise((resolve) => {
+    server.close(resolve);
+    server.closeAllConnections();
+  });
+
+  try {
+    await page.route(`${origin}/**`, async (route) => {
+      if (route.request().method() !== "GET") return route.continue();
+      const { pathname, search } = new URL(route.request().url());
+      await route.fulfill({ response: await page.request.get(new URL(pathname + search, baseURL).href) });
+    });
+    return { origin, submissions, close };
+  } catch (error) {
+    await close();
+    throw error;
+  }
+};
+
+for (const [description, disconnect] of [["a delayed POST", false], ["an interrupted POST in WebKit", true]]) {
+  test(`explicit keyboard recovery from ${description} preserves the form across repeated attempts`, async ({ page, baseURL, browserName }) => {
+    test.skip(disconnect && browserName !== "webkit", "WebKit keeps the document open after this connection failure.");
+    await acceptProjectNotice(page);
+    const { origin, submissions, close } = await startRecoveryServer(page, baseURL, disconnect);
+    const destination = origin + "/contact.html?package=Essential";
+    const action = origin + FORM_ACTION;
+    const form = contactForm(page);
+    const submit = form.locator('button[type="submit"]');
+    const recovery = form.locator("[data-form-recovery]");
+    const status = form.getByRole("status");
+    const packageSelect = form.getByRole("combobox", { name: "Preferowany pakiet (opcjonalnie)" });
+    const phone = "+48 555 000 123";
+    const payload = (selection) => ({ "form-name": "kontakt-everafterring", "bot-field": "", ...VALID_INQUIRY, phone, package: selection });
+
+    try {
+      await page.goto(destination);
+      await expect(recovery).toBeHidden();
+      await expect(packageSelect).toHaveValue("Essential");
+      await fillValidInquiry(form);
+      await form.getByRole("textbox", { name: "Telefon (opcjonalnie)" }).fill(phone);
+
+      for (const [index, selection] of ["Signature", ""].entries()) {
+        await packageSelect.selectOption(selection);
+        const requestFailed = page.waitForEvent("requestfailed", {
+          predicate: (request) => request.method() === "POST" && request.url() === action
+        });
+        const pending = await submit.evaluate((button) => {
+          const form = button.form;
+          const recovery = form.querySelector("[data-form-recovery]");
+          button.click();
+          const repeatBlocked = !form.dispatchEvent(new SubmitEvent("submit", { bubbles: true, cancelable: true }));
+          form.querySelector(".form__hint a").focus({ preventScroll: true });
+          recovery.addEventListener("focus", () => console.debug("Recovery button focused"), { once: true });
+          return {
+            disabled: button.disabled,
+            label: button.textContent,
+            recoveryVisible: recovery.getClientRects().length > 0,
+            repeatBlocked
+          };
+        });
+        expect(pending).toEqual({ disabled: true, label: SUBMITTING_MESSAGE, recoveryVisible: true, repeatBlocked: true });
+        await expect.poll(() => submissions.length).toBe(index + 1);
+        if (disconnect) await requestFailed;
+
+        const focused = page.waitForEvent("console", { predicate: (message) => message.text() === "Recovery button focused" });
+        await page.keyboard.press("Tab");
+        await focused;
+        await page.keyboard.press("Enter");
+        await requestFailed;
+        await expect(recovery).toBeHidden();
+        await expect(submit).toBeEnabled();
+        await expect(submit).toHaveAccessibleName("Wyślij zapytanie");
+        await expect(status).toHaveText(RECOVERY_MESSAGE);
+        await expect(status).toHaveAttribute("aria-live", "polite");
+        await expect(status).toBeFocused();
+        expect(await form.evaluate((element) => Object.fromEntries(new FormData(element)))).toEqual(payload(selection));
+
+        if (!disconnect) submissions[index].response.end("<title>Late response</title>");
+        await expect(page).toHaveURL(destination);
+        expect(submissions).toHaveLength(index + 1);
+      }
+
+      const name = form.getByRole("textbox", { name: "Imię i nazwisko" });
+      await name.fill(" \t ");
+      await expect(status).toHaveText(RECOVERY_MESSAGE);
+      await submit.click();
+      await expect(name).toBeFocused();
+      await expect(name).toHaveAccessibleDescription("To pole jest wymagane.");
+      await expect(recovery).toBeHidden();
+      expect(submissions).toHaveLength(2);
+      await name.fill(VALID_INQUIRY.name);
+
+      await submit.click();
+      await page.waitForURL(action);
+      expect(submissions.map(({ body }) => Object.fromEntries(new URLSearchParams(body)))).toEqual([
+        payload("Signature"), payload(""), payload("")
+      ]);
+      for (const { contentType } of submissions) {
+        expect(contentType).toContain("application/x-www-form-urlencoded");
+      }
+    } finally {
+      await close();
+    }
+  });
+}
 
 const expectContactFollowUp = async (page) => {
   const main = page.getByRole("main");

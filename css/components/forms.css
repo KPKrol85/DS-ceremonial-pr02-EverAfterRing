@@ -71,6 +71,10 @@
   cursor: wait;
 }
 
+.form__recovery[hidden] {
+  display: none;
+}
+
 .form__status {
   border-radius: var(--radius-sm);
   padding: var(--space-3);

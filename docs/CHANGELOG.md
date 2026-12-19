@@ -68,6 +68,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 
 ### Fixed
 
+* Added a contact form recovery action for stalled submissions that preserves entered values and warns about possible duplicates.
 * Preserved changed or cleared contact form package selections when returning through browser history.
 * Prevented duplicate contact form submissions while a request is pending and restored the submit button on return.
 * Rejected whitespace-only names and messages in the contact form and enforced the name rule without JavaScript.
