@@ -1,5 +1,7 @@
 import { qs, qsa } from '../utils.js';
 
+const REQUIRED_MESSAGE = 'To pole jest wymagane.';
+
 // The message and the field's invalid state are one transition, so both are set here and cleared
 // in clearError. The attribute is written before the describedby lookup returns, so the state stays
 // synchronised with validity even for a field that carries no message target.
@@ -23,6 +25,16 @@ const clearError = (field) => {
   }
 };
 
+const syncValidity = (field) => {
+  if (field.required && (field.type === 'text' || field.type === 'textarea')) {
+    // Keep native valueMissing for empty values and validate whitespace without changing the input.
+    const isWhitespaceOnly = field.value !== '' && field.value.trim() === '';
+    field.setCustomValidity(isWhitespaceOnly ? REQUIRED_MESSAGE : '');
+  }
+
+  return field.validity;
+};
+
 export const initForm = () => {
   const form = qs('[data-contact-form]');
   if (!form || form.dataset.initialized === 'true') return;
@@ -41,19 +53,20 @@ export const initForm = () => {
   form.setAttribute('novalidate', '');
 
   const validateField = (field) => {
-    if (field.validity.valid) {
+    const validity = syncValidity(field);
+    if (validity.valid) {
       clearError(field);
       return true;
     }
 
-    if (field.validity.valueMissing) {
-      showError(field, 'To pole jest wymagane.');
-    } else if (field.validity.typeMismatch && field.type === 'email') {
+    if (validity.valueMissing || (validity.customError && field.validationMessage === REQUIRED_MESSAGE)) {
+      showError(field, REQUIRED_MESSAGE);
+    } else if (validity.typeMismatch && field.type === 'email') {
       showError(field, 'Podaj poprawny adres e-mail, np. anna@example.com.');
-    } else if (field.validity.typeMismatch) {
+    } else if (validity.typeMismatch) {
       showError(field, 'Wprowadź poprawny format.');
     } else if (
-      (field.validity.rangeUnderflow || field.validity.rangeOverflow) &&
+      (validity.rangeUnderflow || validity.rangeOverflow) &&
       field.type === 'number' &&
       field.min &&
       field.max
@@ -69,10 +82,10 @@ export const initForm = () => {
   fields.forEach((field) => {
     field.addEventListener('blur', () => validateField(field));
     field.addEventListener('input', () => {
-      if (!field.validity.valid) return;
+      if (!syncValidity(field).valid) return;
 
       clearError(field);
-      if (status?.textContent && fields.every((candidate) => candidate.validity.valid)) {
+      if (status?.textContent && fields.every((candidate) => syncValidity(candidate).valid)) {
         status.textContent = '';
       }
     });

@@ -125,7 +125,7 @@
               <div class="form__grid form__grid--2">
                 <div class="form__field">
                   <label class="form__label" for="name">Imię i nazwisko</label>
-                  <input class="form__input" id="name" name="name" type="text" required data-validate aria-describedby="name-error" />
+                  <input class="form__input" id="name" name="name" type="text" required pattern="\s*\S[\s\S]*" data-validate aria-describedby="name-error" />
                   <span class="form__error" id="name-error"></span>
                 </div>
                 <div class="form__field">

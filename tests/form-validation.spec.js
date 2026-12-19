@@ -530,6 +530,105 @@ test("the live validation summary blocks an invalid optional value and clears be
   }
 });
 
+const WHITESPACE_FIELDS = { name: " \t ", message: " \t\n\n " };
+const CONTACT_WITH_MULTILINE_MESSAGE = {
+  ...VALID_CONTACT,
+  name: "  Łucja  O’Connor-李  ",
+  message: " \tDzień dobry,\n\n  Piszę w sprawie witryny. \t\n "
+};
+
+const captureContactSubmissions = async (page) => {
+  const submissions = [];
+  await page.route(`**${FORM_ACTION}`, async (route) => {
+    const request = route.request();
+    if (request.method() !== "POST") return route.continue();
+
+    submissions.push(new URLSearchParams(request.postData() ?? ""));
+    await route.fulfill({ contentType: "text/html", body: "<!doctype html><title>Dziękujemy</title>" });
+  });
+  return submissions;
+};
+
+for (const [fieldName, otherFieldName] of [["name", "message"], ["message", "name"]]) {
+  test(`a whitespace-only ${fieldName} blocks submission and clears once corrected`, async ({ page }) => {
+    await acceptProjectNotice(page);
+    const submissions = await captureContactSubmissions(page);
+    await page.goto("/contact.html");
+
+    const form = contactForm(page);
+    const field = form.locator(`[name="${fieldName}"]`);
+    const otherField = form.locator(`[name="${otherFieldName}"]`);
+    const status = form.getByRole("status");
+    const statusMessage = "Uzupełnij zaznaczone pola, aby wysłać zapytanie.";
+    const submit = form.getByRole("button", { name: "Wyślij zapytanie" });
+    await fillContactDetails(form);
+
+    await field.fill(WHITESPACE_FIELDS[fieldName]);
+    await expect(field).toHaveValue(WHITESPACE_FIELDS[fieldName]);
+    expect(await field.evaluate((control) => control.validity.valid)).toBe(false);
+    await field.blur();
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+    await expect(field).toHaveAccessibleDescription("To pole jest wymagane.");
+    await expect(status).toBeEmpty();
+
+    await submit.click();
+    await expect(field).toBeFocused();
+    await expect(form.locator('[aria-invalid="true"]')).toHaveCount(1);
+    await expect(status).toHaveText(statusMessage);
+    await expect(page).toHaveURL("/contact.html");
+    expect(submissions).toHaveLength(0);
+
+    await otherField.fill(WHITESPACE_FIELDS[otherFieldName]);
+    await field.fill(CONTACT_WITH_MULTILINE_MESSAGE[fieldName]);
+    await expect(field).not.toHaveAttribute("aria-invalid");
+    await expect(field).toHaveAccessibleDescription("");
+    await expect(status).toHaveText(statusMessage);
+
+    await otherField.fill(CONTACT_WITH_MULTILINE_MESSAGE[otherFieldName]);
+    await expect(otherField).not.toHaveAttribute("aria-invalid");
+    await expect(otherField).toHaveAccessibleDescription("");
+    await expect(status).toBeEmpty();
+
+    await submit.click();
+    await page.waitForURL(`**${FORM_ACTION}`);
+    expect(submissions).toHaveLength(1);
+    const [payload] = submissions;
+    expect(payload.get("name")).toBe(CONTACT_WITH_MULTILINE_MESSAGE.name);
+    // Native form encoding serializes textarea line endings as CRLF.
+    expect(payload.get("message")).toBe(CONTACT_WITH_MULTILINE_MESSAGE.message.replaceAll("\n", "\r\n"));
+  });
+}
+
+test.describe("native name validation without JavaScript", () => {
+  test.use({ javaScriptEnabled: false, reducedMotion: "reduce" });
+
+  test("rejects a whitespace-only name and submits a valid name unchanged", async ({ page }) => {
+    const submissions = await captureContactSubmissions(page);
+    await page.goto("/contact.html");
+
+    const form = contactForm(page);
+    const name = form.getByRole("textbox", { name: "Imię i nazwisko" });
+    const submit = form.getByRole("button", { name: "Wyślij zapytanie" });
+    await expect(form).not.toHaveAttribute("novalidate");
+    await fillContactDetails(form);
+
+    await name.fill(WHITESPACE_FIELDS.name);
+    expect(await name.evaluate((input) => input.validity.patternMismatch)).toBe(true);
+    await submit.focus();
+    await page.keyboard.press("Enter");
+    await expect(name).toBeFocused();
+    await expect(page).toHaveURL("/contact.html");
+    expect(submissions).toHaveLength(0);
+
+    await name.fill(CONTACT_WITH_MULTILINE_MESSAGE.name);
+    await submit.focus();
+    await page.keyboard.press("Enter");
+    await page.waitForURL(`**${FORM_ACTION}`);
+    expect(submissions).toHaveLength(1);
+    expect(submissions[0].get("name")).toBe(CONTACT_WITH_MULTILINE_MESSAGE.name);
+  });
+});
+
 const expectContactFollowUp = async (page) => {
   const main = page.getByRole("main");
   await expect(main.locator(".badge")).toHaveText("Kontakt z autorem");
