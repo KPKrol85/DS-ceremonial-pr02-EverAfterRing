@@ -170,24 +170,33 @@ for (const theme of ["light", "dark"]) {
         expectFocusOutline(boundary, focusColor);
       }
 
+      const requiredIds = ["name", "email", "message"];
+      await expect(form.locator("[required]")).toHaveCount(requiredIds.length);
       await form.getByRole("button", { name: "Wyślij zapytanie" }).click();
-      await expect(form.locator('[data-validate][aria-invalid="true"]')).toHaveCount(8);
+      await expect(form.locator('[data-validate][aria-invalid="true"]')).toHaveCount(requiredIds.length);
       for (const [index, control] of controls.entries()) {
-        const validates = (await control.getAttribute("data-validate")) !== null;
-        if (validates) {
+        const id = await control.getAttribute("id");
+        const required = requiredIds.includes(id);
+        if (required) {
+          await expect(control).toHaveAttribute("required", "");
           await expect(control).toHaveAttribute("aria-invalid", "true");
           await expect(control).toHaveAccessibleDescription("To pole jest wymagane.");
         } else {
           await expect(control).not.toHaveAttribute("aria-invalid");
         }
         const boundary = await readBoundary(control);
-        expectBoundary(boundary, validates ? invalidColor : normalColor);
+        expectBoundary(boundary, required ? invalidColor : normalColor);
         const label = "#" + boundary.id + " size after validation";
         const before = sizes[index];
         expect(boundary.size.width, label).toBe(before.width);
-        // The optional phone can stretch vertically when the adjacent date displays its error.
-        if (validates) expect(boundary.size.height, label).toBe(before.height);
+        expect(boundary.size.height, label).toBe(before.height);
       }
+
+      const guests = form.getByRole("spinbutton", { name: "Liczba gości (opcjonalnie)", exact: true });
+      await guests.fill("5");
+      await guests.blur();
+      await expect(guests).toHaveAttribute("aria-invalid", "true");
+      await expect(guests).toHaveAccessibleDescription("Podaj liczbę gości od 10 do 400.");
 
       await page.keyboard.press("Tab");
       for (const control of controls) {
@@ -201,11 +210,14 @@ for (const theme of ["light", "dark"]) {
   }
 }
 
-// Fictional values that satisfy every constraint in `contact.html`: the `email` type, the
-// 10–400 `guests` range, and an option of each required select chosen by its visible label.
-const VALID_INQUIRY = {
+const VALID_CONTACT = {
   name: "Anna Kowalska",
   email: "anna.kowalska@example.com",
+  message: "Piszę w sprawie witryny EverAfter Ring."
+};
+
+const VALID_INQUIRY = {
+  ...VALID_CONTACT,
   date: "2027-06-19",
   city: "Kraków",
   budget: "50 000 – 80 000 zł",
@@ -219,17 +231,19 @@ const FORM_ACTION = "/thank-you.html";
 
 const contactForm = (page) => page.locator("form[data-contact-form]");
 
-const fillValidInquiry = async (form, overrides = {}) => {
-  const values = { ...VALID_INQUIRY, ...overrides };
-
+const fillContactDetails = async (form, values = VALID_CONTACT) => {
   await form.getByRole("textbox", { name: "Imię i nazwisko" }).fill(values.name);
   await form.getByRole("textbox", { name: "Email", exact: true }).fill(values.email);
-  await form.getByLabel("Data wydarzenia").fill(values.date);
-  await form.getByRole("textbox", { name: "Miasto / region" }).fill(values.city);
-  await form.getByRole("combobox", { name: "Budżet" }).selectOption({ label: values.budget });
-  await form.getByRole("combobox", { name: "Preferowany pakiet" }).selectOption({ label: values.package });
-  await form.getByRole("spinbutton", { name: "Liczba gości" }).fill(values.guests);
   await form.getByRole("textbox", { name: "Wiadomość" }).fill(values.message);
+};
+
+const fillValidInquiry = async (form) => {
+  await fillContactDetails(form, VALID_INQUIRY);
+  await form.getByLabel("Data wydarzenia (opcjonalnie)", { exact: true }).fill(VALID_INQUIRY.date);
+  await form.getByRole("textbox", { name: "Miasto / region (opcjonalnie)", exact: true }).fill(VALID_INQUIRY.city);
+  await form.getByRole("combobox", { name: "Budżet (opcjonalnie)", exact: true }).selectOption({ label: VALID_INQUIRY.budget });
+  await form.getByRole("combobox", { name: "Preferowany pakiet (opcjonalnie)", exact: true }).selectOption({ label: VALID_INQUIRY.package });
+  await form.getByRole("spinbutton", { name: "Liczba gości (opcjonalnie)", exact: true }).fill(VALID_INQUIRY.guests);
 };
 
 for (const packageName of ["Essential", "Signature", "Full Service"]) {
@@ -261,37 +275,19 @@ const unselectedPackageCases = [
 ];
 
 for (const { title, query } of unselectedPackageCases) {
-  test(`${title} keeps the placeholder and required package validation`, async ({ page }) => {
+  test(`${title} keeps the optional package placeholder selected`, async ({ page }) => {
     await acceptProjectNotice(page);
-
-    const submissions = [];
-    page.on("request", (request) => {
-      if (request.method() === "POST" && new URL(request.url()).pathname === FORM_ACTION) {
-        submissions.push(request.url());
-      }
-    });
-
     await page.goto(`/contact.html${query}`);
 
-    const form = contactForm(page);
-    const packageSelect = form.getByRole("combobox", { name: "Preferowany pakiet" });
+    const packageSelect = contactForm(page).getByRole("combobox", { name: "Preferowany pakiet (opcjonalnie)", exact: true });
     await expect(packageSelect).toHaveValue("");
     await expect(packageSelect.locator("option:checked")).toHaveText("Wybierz pakiet");
     await expect(packageSelect.locator("option")).toHaveCount(4);
-    expect(await packageSelect.evaluate((select) => select.validity.valueMissing)).toBe(true);
-
-    // All other required fields are valid, leaving the unchanged placeholder as the only error.
-    await fillValidInquiry(form, { package: "Wybierz pakiet" });
-    await form.getByRole("button", { name: "Wyślij zapytanie" }).click();
-
-    await expect(packageSelect).toHaveValue("");
-    await expect(packageSelect).toHaveAttribute("aria-invalid", "true");
-    await expect(packageSelect).toHaveAccessibleDescription("To pole jest wymagane.");
-    await expect(packageSelect).toBeFocused();
-    await expect(form.locator("[data-validate][aria-invalid]")).toHaveCount(1);
-    await expect(form.locator("[data-form-status]")).toHaveText("Uzupełnij zaznaczone pola, aby wysłać zapytanie.");
-    expect(new URL(page.url()).pathname).toBe("/contact.html");
-    expect(submissions).toEqual([]);
+    await packageSelect.focus();
+    await packageSelect.blur();
+    expect(await packageSelect.evaluate((select) => select.validity.valid)).toBe(true);
+    await expect(packageSelect).not.toHaveAttribute("aria-invalid");
+    await expect(packageSelect).toHaveAccessibleDescription("");
   });
 }
 
@@ -344,6 +340,7 @@ test("the form introduction names KP_Code Digital Studio as the recipient of a d
   await expect(disclosure).toBeVisible();
   await expect(disclosure).toContainText("KP_Code Digital Studio");
   await expect(disclosure).toContainText("charakter demonstracyjny");
+  await expect(formSection.getByText("Opcjonalne pola dotyczące ślubu")).toBeVisible();
 });
 
 // Each case reaches a message branch through the field's own constraint
@@ -413,14 +410,6 @@ const fieldCases = [
     makeValid: (field) => field.fill("https://example.com")
   },
   {
-    title: "a required budget left on its placeholder option",
-    locate: (form) => form.getByRole("combobox", { name: "Budżet" }),
-    // The placeholder is the default selection, so focusing and leaving the select is enough.
-    makeInvalid: (field) => field.focus(),
-    message: "To pole jest wymagane.",
-    makeValid: (field) => field.selectOption({ label: VALID_INQUIRY.budget })
-  },
-  {
     title: "a required message left empty",
     locate: (form) => form.getByRole("textbox", { name: "Wiadomość" }),
     makeInvalid: (field) => field.focus(),
@@ -452,7 +441,7 @@ for (const { title, locate, makeInvalid, message, makeValid } of fieldCases) {
   });
 }
 
-test("the live validation summary follows failed submissions and clears when the form recovers", async ({ page, context }) => {
+test("the live validation summary blocks an invalid optional value and clears before a contact-only POST", async ({ page, context }) => {
   await acceptProjectNotice(page);
 
   const submissions = [];
@@ -467,7 +456,7 @@ test("the live validation summary follows failed submissions and clears when the
   const status = form.locator("[data-form-status]");
   const submit = form.getByRole("button", { name: "Wyślij zapytanie" });
   const email = form.getByRole("textbox", { name: "Email", exact: true });
-  const budget = form.getByRole("combobox", { name: "Budżet" });
+  const guests = form.getByRole("spinbutton", { name: "Liczba gości (opcjonalnie)", exact: true });
   const message = "Uzupełnij zaznaczone pola, aby wysłać zapytanie.";
   await expect(status).toBeEmpty();
 
@@ -494,7 +483,8 @@ test("the live validation summary follows failed submissions and clears when the
   });
   const summaryUpdates = () => summaryObserver.evaluate((updates) => updates());
 
-  await fillValidInquiry(form, { email: "anna.kowalska", budget: "Wybierz zakres" });
+  await fillContactDetails(form, { ...VALID_CONTACT, email: "anna.kowalska" });
+  await guests.fill("5");
   await expect(status).toBeEmpty();
   expect(await summaryUpdates()).toBe(0);
   await submit.click();
@@ -503,22 +493,23 @@ test("the live validation summary follows failed submissions and clears when the
   await expect(email).toBeFocused();
   await expect(email).toHaveAttribute("aria-invalid", "true");
   await expect(email).toHaveAccessibleDescription("Podaj poprawny adres e-mail, np. anna@example.com.");
-  await expect(budget).toHaveAttribute("aria-invalid", "true");
+  await expect(guests).toHaveAttribute("aria-invalid", "true");
+  await expect(guests).toHaveAccessibleDescription("Podaj liczbę gości od 10 do 400.");
   expect(await summaryUpdates()).toBe(1);
 
-  await email.fill(VALID_INQUIRY.email);
+  await email.fill(VALID_CONTACT.email);
   await expect(email).not.toHaveAttribute("aria-invalid");
   await expect(status).toHaveText(message);
   expect(await summaryUpdates()).toBe(1);
 
   await submit.click();
-  await expect(budget).toBeFocused();
+  await expect(guests).toBeFocused();
   await expect(status).toHaveText(message);
   expect(await summaryUpdates()).toBe(2);
   await expect(page).toHaveURL("/contact.html");
   expect(submissions).toEqual([]);
 
-  await budget.selectOption({ label: VALID_INQUIRY.budget });
+  await guests.clear();
   await expect(form.locator("[data-validate][aria-invalid]")).toHaveCount(0);
   await expect(status).toBeEmpty();
   expect(await summaryUpdates()).toBe(3);
@@ -528,7 +519,15 @@ test("the live validation summary follows failed submissions and clears when the
   await submit.click();
   await page.waitForURL(`**${FORM_ACTION}`);
   expect(submissions).toHaveLength(1);
-  expect(new URLSearchParams(submissions[0]).get("email")).toBe(VALID_INQUIRY.email);
+  const payload = new URLSearchParams(submissions[0]);
+  expect(payload.get("form-name")).toBe("kontakt-everafterring");
+  expect(payload.get("bot-field")).toBe("");
+  for (const [fieldName, value] of Object.entries(VALID_CONTACT)) {
+    expect(payload.get(fieldName), `submitted value of "${fieldName}"`).toBe(value);
+  }
+  for (const fieldName of ["phone", "date", "city", "budget", "package", "guests"]) {
+    expect(payload.get(fieldName), `optional field "${fieldName}"`).toBe("");
+  }
 });
 
 test("a valid submit sends the Netlify Forms payload as a native POST to the success page", async ({ page }) => {

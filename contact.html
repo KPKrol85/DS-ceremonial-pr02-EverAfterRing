@@ -115,7 +115,7 @@
           <div>
             <h2>Formularz kontaktowy</h2>
             <p class="section__meta">Formularz wysyła wiadomość do autora projektu, KP_Code Digital Studio. Prezentowane usługi i pakiety mają charakter demonstracyjny.</p>
-            <p class="section__meta">Pola dotyczące ślubu, w tym wybór pakietu, pokazują przykładowy przebieg zapytania. Wysłanie formularza nie stanowi zapytania o rzeczywistą usługę ślubną ani rezerwacji.</p>
+            <p class="section__meta">Wymagane są imię i nazwisko, adres e-mail oraz treść wiadomości. Opcjonalne pola dotyczące ślubu, w tym wybór pakietu, pokazują przykładowy przebieg zapytania. Wysłanie formularza nie stanowi zapytania o rzeczywistą usługę ślubną ani rezerwacji.</p>
             <form class="form" name="kontakt-everafterring" method="POST" action="/thank-you.html" data-netlify="true" netlify-honeypot="bot-field" data-contact-form>
               <input type="hidden" name="form-name" value="kontakt-everafterring" />
               <p aria-hidden="true" style="position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0">
@@ -141,20 +141,20 @@
                   <span class="form__error" id="phone-error"></span>
                 </div>
                 <div class="form__field">
-                  <label class="form__label" for="date">Data wydarzenia</label>
-                  <input class="form__input" id="date" name="date" type="date" required data-validate aria-describedby="date-error" />
+                  <label class="form__label" for="date">Data wydarzenia (opcjonalnie)</label>
+                  <input class="form__input" id="date" name="date" type="date" data-validate aria-describedby="date-error" />
                   <span class="form__error" id="date-error"></span>
                 </div>
               </div>
               <div class="form__grid form__grid--2">
                 <div class="form__field">
-                  <label class="form__label" for="city">Miasto / region</label>
-                  <input class="form__input" id="city" name="city" type="text" required data-validate aria-describedby="city-error" />
+                  <label class="form__label" for="city">Miasto / region (opcjonalnie)</label>
+                  <input class="form__input" id="city" name="city" type="text" data-validate aria-describedby="city-error" />
                   <span class="form__error" id="city-error"></span>
                 </div>
                 <div class="form__field">
-                  <label class="form__label" for="budget">Budżet</label>
-                  <select class="form__select" id="budget" name="budget" required data-validate aria-describedby="budget-error">
+                  <label class="form__label" for="budget">Budżet (opcjonalnie)</label>
+                  <select class="form__select" id="budget" name="budget" data-validate aria-describedby="budget-error">
                     <option value="">Wybierz zakres</option>
                     <option>30 000 – 50 000 zł</option>
                     <option>50 000 – 80 000 zł</option>
@@ -166,8 +166,8 @@
               </div>
               <div class="form__grid form__grid--2">
                 <div class="form__field">
-                  <label class="form__label" for="package">Preferowany pakiet</label>
-                  <select class="form__select" id="package" name="package" required data-validate aria-describedby="package-error">
+                  <label class="form__label" for="package">Preferowany pakiet (opcjonalnie)</label>
+                  <select class="form__select" id="package" name="package" data-validate aria-describedby="package-error">
                     <option value="">Wybierz pakiet</option>
                     <option>Essential</option>
                     <option>Signature</option>
@@ -176,8 +176,8 @@
                   <span class="form__error" id="package-error"></span>
                 </div>
                 <div class="form__field">
-                  <label class="form__label" for="guests">Liczba gości</label>
-                  <input class="form__input" id="guests" name="guests" type="number" min="10" max="400" required data-validate aria-describedby="guests-error" />
+                  <label class="form__label" for="guests">Liczba gości (opcjonalnie)</label>
+                  <input class="form__input" id="guests" name="guests" type="number" min="10" max="400" data-validate aria-describedby="guests-error" />
                   <span class="form__error" id="guests-error"></span>
                 </div>
               </div>
