@@ -68,6 +68,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 
 ### Fixed
 
+* Excluded the contact confirmation page from search indexing while keeping it accessible after form submission.
 * Aligned homepage links with the canonical root URL across shared navigation and utility pages.
 * Added a contact form recovery action for stalled submissions that preserves entered values and warns about possible duplicates.
 * Preserved changed or cleared contact form package selections when returning through browser history.

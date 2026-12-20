@@ -22,7 +22,7 @@ const partialFiles = ["partials/header.html", "partials/footer.html"];
 const styleRoot = "css";
 const webManifestFile = "assets/favicon/site.webmanifest";
 const errorPage = "404.html";
-const sitemapExclusions = new Set([errorPage, "thank-you.html"]);
+const noindexPages = new Set([errorPage, "thank-you.html"]);
 
 const failures = [];
 const counts = { pages: 0, partials: 0, stylesheets: 0, manifests: 0, references: 0, idDocuments: 0, idReferences: 0 };
@@ -251,7 +251,7 @@ const checkSitemap = (pageUrls, origin) => {
     return;
   }
 
-  const expectedUrls = new Set([...pageUrls].filter(([page]) => !sitemapExclusions.has(page)).map(([, url]) => url));
+  const expectedUrls = new Set([...pageUrls].filter(([page]) => !noindexPages.has(page)).map(([, url]) => url));
   const occurrences = new Map();
   const entryPattern = /<url(?:\s[^>]*)?>([\s\S]*?)<\/url>/g;
   const entries = urlset[1];
@@ -310,6 +310,54 @@ const checkRobots = (origin) => {
 
   for (const [, value] of directives) {
     checkUrlOrigin(sourceFile, "Sitemap directive", value.trim(), origin);
+  }
+};
+
+const robotsMetaNames = new Set(["robots", "googlebot", "googlebot-news", "bingbot"]);
+
+const readRobotsMeta = (html) => {
+  const declarations = [];
+
+  for (const [tag, attributes] of scanHtmlTags(html)) {
+    if (tag !== "meta") continue;
+
+    const values = new Map(attributes);
+    const name = values.get("name")?.trim().toLowerCase();
+    if (robotsMetaNames.has(name)) {
+      declarations.push({ name, content: values.get("content")?.trim().toLowerCase() ?? "" });
+    }
+  }
+
+  return declarations;
+};
+
+const checkIndexingPolicy = (page, html) => {
+  const declarations = readRobotsMeta(html);
+
+  if (noindexPages.has(page)) {
+    const markup = html.replace(htmlCommentPattern, "").replace(scriptBodyPattern, "$1$3");
+    const head = markup.match(/<head\b[^>]*>([\s\S]*?)<\/head\s*>/i)?.[1] ?? "";
+    const [declaration] = declarations;
+    const directives = declaration?.content.split(",").map((directive) => directive.trim());
+
+    if (
+      declarations.length !== 1 ||
+      declaration.name !== "robots" ||
+      directives.length !== 2 ||
+      !directives.includes("noindex") ||
+      !directives.includes("follow") ||
+      readRobotsMeta(head).length !== 1
+    ) {
+      fail(page, 'expected exactly one robots meta tag in <head> with "noindex, follow" and no other crawler directives');
+    }
+    return;
+  }
+
+  for (const { name, content } of declarations) {
+    const directives = content.split(/[\s,]+/);
+    if (directives.includes("noindex") || directives.includes("none")) {
+      fail(page, `expected an indexable page, found meta name="${name}" content="${content}"`);
+    }
   }
 };
 
@@ -564,7 +612,7 @@ const report = () => {
   console.log(
     `- ID references: ${counts.idReferences} checked (aria-labelledby, aria-describedby, aria-controls, label[for], fragment-only href) and IDs checked for uniqueness across ${counts.idDocuments} pages with the shared shell resolved`
   );
-  console.log("- public URLs: homepage links, sitemap registration, canonical URLs and production origin");
+  console.log("- public URLs: homepage links, indexing policy, sitemap registration, canonical URLs and production origin");
 
   if (failures.length === 0) {
     console.log("All checks passed. No files were written.");
@@ -592,8 +640,11 @@ const main = () => {
 
   const resolvedPages = checkSharedShellContracts(pageSources);
 
-  // ID integrity is checked on the resolved document, where page and partial IDs share one scope.
-  resolvedPages.forEach((html, page) => checkIdIntegrity(page, html));
+  // Check IDs and robots declarations after the document and its partials are combined.
+  resolvedPages.forEach((html, page) => {
+    checkIdIntegrity(page, html);
+    checkIndexingPolicy(page, html);
+  });
 
   const origin = readProductionOrigin();
 

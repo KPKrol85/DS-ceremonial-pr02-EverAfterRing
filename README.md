@@ -172,7 +172,7 @@ W trybie deweloperskim Vite wstawia aktualną treść partiali przed wysłaniem 
 | `npm run dev` | Uruchamia serwer deweloperski Vite na porcie 8181. |
 | `npm run build` | Buduje wersję produkcyjną do `dist/`. Nie generuje obrazów. |
 | `npm run preview` | Serwuje zbudowany katalog `dist/` na porcie 8182. |
-| `npm run check` | Sprawdza kontrakty wspólnego shellu, lokalne referencje, integralność ID, rejestrację stron w sitemapie, adresy kanoniczne i origin produkcyjny. Działa bez budowania i zapisu plików. |
+| `npm run check` | Sprawdza kontrakty wspólnego shellu, lokalne referencje, integralność ID, politykę indeksowania, rejestrację stron w sitemapie, adresy kanoniczne i origin produkcyjny. Działa bez budowania i zapisu plików. |
 | `npm run test:smoke` | Buduje `dist/` i uruchamia smoke testy Playwright (Chromium) na podglądzie produkcyjnym. |
 | `npm run optimize:images` | Generuje warianty fotografii z `assets/img-src/` do `assets/img/`. |
 
@@ -215,6 +215,7 @@ Zakres kontroli (`scripts/check.mjs`):
 - rozwiązywanie lokalnych referencji: `src`, `href`, `srcset` (każdy kandydat osobno), `data-partial-src` i `action` formularza w stronach oraz partialach, `url()` i `@import` w plikach CSS, a także wpisy `src` ikon, skrótów i zrzutów ekranu w `assets/favicon/site.webmanifest`,
 - integralność ID w obrębie dokumentu dla każdej z jedenastu stron po rozwiązaniu w pamięci wspólnego nagłówka i stopki przez `resolveSharedShell()`: unikalność wartości `id` (także między stroną a wstawionym partialem) oraz istnienie celu każdego ID wskazanego w `aria-labelledby`, `aria-describedby` i `aria-controls` (każde ID z listy osobno), w `for` elementu `<label>` oraz w linkach zawierających wyłącznie fragment, np. `href="#main"`. Ten sam ID na dwóch różnych stronach jest poprawny. Kontrola ID pomija komentarze HTML i treść skryptów,
 - kompletność i unikalność wpisów `sitemap.xml` względem `htmlPages` oraz zgodność adresów kanonicznych z adresami publicznymi stron. Odnośniki do strony głównej używają kanonicznego adresu `/`, który checker rozwiązuje do `index.html`. `thank-you.html` ma adres kanoniczny. Sitemapa pomija `thank-you.html` i `404.html`. Dla `404.html` checker wymaga braku deklaracji kanonicznej,
+- politykę indeksowania w 11 dokumentach po rozwiązaniu wspólnego shellu. Checker wymaga pojedynczej deklaracji `noindex, follow` w `<head>` obu stron pomocniczych i wykrywa `noindex` oraz `none` na dziewięciu stronach publicznych w metadanych ogólnych i sprawdzanych metadanych poszczególnych robotów,
 - zgodność originu deklaracji `Sitemap` w `robots.txt`, wpisów sitemapy oraz własnych adresów w metadanych HTML (canonical, Open Graph, Twitter i JSON-LD) i definicji serwisu w regulaminie z polem `homepage` w `package.json`.
 
 Referencje są rozwiązywane względem pliku, który je deklaruje: strony i partiale względem katalogu głównego projektu — partiale są wstawiane do stron leżących w katalogu głównym — pliki CSS względem własnej lokalizacji, a ścieżki zaczynające się od `/` względem katalogu głównego. Ciągi zapytań i fragmenty nie wpływają na wyszukiwanie pliku. Adresy zewnętrzne (`http:`, `https:`, `mailto:`, `tel:`, `data:`), linki zawierające wyłącznie fragment oraz deklaracja `<base href="/">` nie są traktowane jako referencje do plików. Linki zawierające wyłącznie fragment są natomiast sprawdzane jako referencje do ID w tym samym dokumencie.
@@ -309,8 +310,8 @@ Zakres nie obejmuje formalnego audytu zgodności — powyższe punkty opisują z
 - Każda z tych stron zawiera dwa bloki JSON-LD: `WebPage` z adresem kanonicznym strony, powiązany przez `isPartOf` ze wspólnym blokiem `WebSite`, którego opis wskazuje demonstracyjny charakter projektu. Dane strukturalne nie deklarują działającego podmiotu gospodarczego ani danych kontaktowych.
 - Strona błędu `404.html` ma własny `title` i `meta name="description"`. Jej HTML pomija deklarację kanoniczną, metadane Open Graph i Twitter Card oraz dane strukturalne.
 - `robots.txt` zezwala robotom na dostęp do całego serwisu (`Allow: /`) i wskazuje `sitemap.xml`.
-- `sitemap.xml` zawiera dziewięć adresów. `thank-you.html` ma własny adres kanoniczny i pozostaje poza mapą wraz z `404.html`.
-- Tylko `404.html` deklaruje `meta name="robots"` z wartością `noindex, follow`. Dyrektywa wskazuje robotom, aby pominęły stronę w indeksie, i pozwala im śledzić linki. O faktycznym indeksowaniu adresów decydują wyszukiwarki.
+- `sitemap.xml` zawiera dziewięć stron projektu i dokumentów prawnych dopuszczonych do indeksowania. `thank-you.html` zachowuje własny adres kanoniczny i pozostaje poza mapą wraz z `404.html`.
+- `thank-you.html` i `404.html` deklarują `meta name="robots"` z wartością `noindex, follow`. Obie strony pozostają dostępne dla użytkowników i robotów, które mogą odczytać dyrektywę i śledzić odnośniki. O faktycznym indeksowaniu adresów decydują wyszukiwarki.
 
 ### PWA i obsługa offline
 
@@ -533,7 +534,7 @@ In development, Vite inserts the current partial content before sending HTML and
 | `npm run dev` | Starts the Vite development server on port 8181. |
 | `npm run build` | Builds the production version into `dist/`. Does not generate images. |
 | `npm run preview` | Serves the built `dist/` directory on port 8182. |
-| `npm run check` | Checks shared-shell contracts, local references, ID integrity, sitemap registration, canonical URLs, and the production origin. Runs without building or writing files. |
+| `npm run check` | Checks shared-shell contracts, local references, ID integrity, indexing policy, sitemap registration, canonical URLs, and the production origin. Runs without building or writing files. |
 | `npm run test:smoke` | Builds `dist/` and runs the Playwright smoke tests (Chromium) against the production preview. |
 | `npm run optimize:images` | Generates photography variants from `assets/img-src/` into `assets/img/`. |
 
@@ -576,6 +577,7 @@ Check scope (`scripts/check.mjs`):
 - local reference resolution: `src`, `href`, `srcset` (each candidate separately), `data-partial-src`, and the form `action` in the pages and the partials, `url()` and `@import` in the CSS files, plus the icon, shortcut-icon, and screenshot `src` entries in `assets/favicon/site.webmanifest`,
 - in-document ID integrity for each of the eleven pages after the shared header and footer are resolved in memory through `resolveSharedShell()`: unique `id` values (including between a page and an inserted partial) and an existing target for every ID referenced by `aria-labelledby`, `aria-describedby`, and `aria-controls` (each ID in the list separately), by `for` on a `<label>` element, and by fragment-only links such as `href="#main"`. The same ID on two different pages is valid. The ID check skips HTML comments and script contents,
 - completeness and uniqueness of `sitemap.xml` entries against `htmlPages`, and matching canonical URLs to public page addresses. Homepage links use the canonical path `/`, which the checker resolves to `index.html`. `thank-you.html` has a canonical URL. The sitemap excludes `thank-you.html` and `404.html`. The check requires zero canonical declarations on `404.html`,
+- indexing policy across the eleven documents after the shared shell is resolved. The checker requires a single `noindex, follow` declaration in the `<head>` of each utility page and detects `noindex` and `none` on the nine public pages in general and supported crawler-specific metadata,
 - production-origin consistency with `homepage` in `package.json` for the `Sitemap` directive in `robots.txt`, sitemap entries, and site-owned URLs in HTML metadata (canonical, Open Graph, Twitter, and JSON-LD) and the site definition in the terms.
 
 References are resolved relative to the file that declares them: pages and partials against the project root — the partials are injected into pages that live in the root — CSS files against their own location, and paths starting with `/` against the project root. Query strings and fragments do not affect the filesystem lookup. External addresses (`http:`, `https:`, `mailto:`, `tel:`, `data:`), fragment-only links, and the `<base href="/">` declaration are not treated as file references. Fragment-only links are instead checked as same-document ID references.
@@ -670,8 +672,8 @@ A formal conformance audit is out of scope — the points above describe impleme
 - Each of those pages includes two JSON-LD blocks: a `WebPage` carrying the page's canonical URL, linked through `isPartOf` to the shared `WebSite` block whose description states the project's demonstration character. The structured data declares no operating business and no contact details.
 - The `404.html` error page has its own `title` and `meta name="description"`. Its HTML omits the canonical declaration, Open Graph and Twitter Card metadata, and structured data.
 - `robots.txt` allows crawlers to access the whole site (`Allow: /`) and points to `sitemap.xml`.
-- `sitemap.xml` lists nine URLs. `thank-you.html` has its own canonical URL and stays out of the sitemap along with `404.html`.
-- Only `404.html` declares `meta name="robots"` with `noindex, follow`. This directive asks crawlers to exclude the page from the index and allows them to follow its links. Search engines decide which URLs to index.
+- `sitemap.xml` lists the nine project and legal pages eligible for indexing. `thank-you.html` retains its own canonical URL and stays out of the sitemap along with `404.html`.
+- `thank-you.html` and `404.html` declare `meta name="robots"` with `noindex, follow`. Both pages remain accessible to users and crawlers, which can read the directive and follow links. Search engines decide which URLs to index.
 
 ### PWA and Offline Support
 
