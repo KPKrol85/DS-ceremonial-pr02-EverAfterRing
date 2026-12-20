@@ -115,7 +115,11 @@ test("Space, the pointer, navigation links and the CTA close the mobile panel", 
   await expect(closedPanel).toHaveCount(1);
   await expect(toggle).toBeFocused();
 
-  for (const [name, destination] of [["Oferta", "/offer.html"], ["Zapytaj o projekt", "/contact.html"]]) {
+  for (const [name, destination] of [
+    ["Oferta", "/offer.html"],
+    ["Zapytaj o projekt", "/contact.html"],
+    ["Strona główna", "/"]
+  ]) {
     await toggle.press("Enter");
     const link = panel.getByRole("link", { name, exact: true });
     // Observe dismissal before exercising the same link's native activation.
@@ -131,6 +135,8 @@ test("Space, the pointer, navigation links and the CTA close the mobile panel", 
     await expect(page).toHaveURL(destination);
     await expect(closedPanel).toHaveCount(1);
   }
+
+  await expect(panel.locator('[aria-current="page"]')).toHaveAttribute("href", "/");
 });
 
 test("the navigation reconciles focus and interactivity at the desktop breakpoint", async ({ page }) => {

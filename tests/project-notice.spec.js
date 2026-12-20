@@ -51,7 +51,7 @@ for (const [path, linkName] of [
     await expectReadableLegalPage(page);
 
     await page.getByRole("banner").getByRole("link", { name: "EverAfter Ring - powrót do strony głównej" }).click();
-    await page.waitForURL("**/index.html");
+    await expect(page).toHaveURL("/");
     await expect(dialog).toBeVisible();
     await expect(dialog).toBeFocused();
     await expect(page.locator("body")).toHaveClass(/\bis-project-notice-open\b/);

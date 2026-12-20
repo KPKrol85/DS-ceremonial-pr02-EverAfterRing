@@ -2,6 +2,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  homePage,
   htmlPages,
   inlineThemeBootstrap,
   readSharedShell,
@@ -78,6 +79,10 @@ const resolveReference = (reference, baseDirectory) => {
 
   if (!pathname) {
     return null;
+  }
+
+  if (pathname === "/") {
+    return path.resolve(projectRoot, homePage);
   }
 
   return pathname.startsWith("/")
@@ -160,11 +165,18 @@ function* scanHtmlTags(html) {
   }
 }
 
-const checkHtmlReferences = (sourceFile, html, baseDirectory) => {
+const checkHtmlReferences = (sourceFile, html, baseDirectory, origin) => {
   for (const [tag, attributes] of scanHtmlTags(html)) {
     for (const [attributeName, value] of attributes) {
       if (!isReferenceAttribute(tag, attributeName)) {
         continue;
+      }
+
+      if (origin && attributeName === "href" && (tag === "a" || tag === "area") && URL.canParse(value, origin)) {
+        const url = new URL(value, origin);
+        if (url.origin === origin && url.pathname === `/${homePage}`) {
+          fail(sourceFile, `homepage link "${value}" must use the canonical path "/"`);
+        }
       }
 
       splitAttributeReferences(attributeName, value).forEach((reference) => {
@@ -552,7 +564,7 @@ const report = () => {
   console.log(
     `- ID references: ${counts.idReferences} checked (aria-labelledby, aria-describedby, aria-controls, label[for], fragment-only href) and IDs checked for uniqueness across ${counts.idDocuments} pages with the shared shell resolved`
   );
-  console.log("- public URLs: sitemap registration, canonical URLs and production origin");
+  console.log("- public URLs: homepage links, sitemap registration, canonical URLs and production origin");
 
   if (failures.length === 0) {
     console.log("All checks passed. No files were written.");
@@ -583,8 +595,10 @@ const main = () => {
   // ID integrity is checked on the resolved document, where page and partial IDs share one scope.
   resolvedPages.forEach((html, page) => checkIdIntegrity(page, html));
 
+  const origin = readProductionOrigin();
+
   // A top-level document sits at the project root, so its relative references resolve from there.
-  pageSources.forEach((html, page) => checkHtmlReferences(page, html, projectRoot));
+  pageSources.forEach((html, page) => checkHtmlReferences(page, html, projectRoot, origin));
 
   // Vite resolves the shared partials with the same HTML transformation in development and production.
   // Their markup becomes part of top-level pages, so relative references resolve from the project root.
@@ -596,7 +610,7 @@ const main = () => {
     }
 
     counts.partials += 1;
-    checkHtmlReferences(partial, html, projectRoot);
+    checkHtmlReferences(partial, html, projectRoot, origin);
   });
 
   collectStylesheets(styleRoot).forEach((stylesheet) => {
@@ -612,10 +626,8 @@ const main = () => {
 
   checkWebManifest();
 
-  const origin = readProductionOrigin();
-
   if (origin !== null) {
-    const pageUrls = new Map(htmlPages.map((page) => [page, `${origin}/${page === "index.html" ? "" : page}`]));
+    const pageUrls = new Map(htmlPages.map((page) => [page, `${origin}/${page === homePage ? "" : page}`]));
     checkSitemap(pageUrls, origin);
     checkRobots(origin);
     pageSources.forEach((html, page) => checkHtmlMetadata(page, html, pageUrls.get(page), origin));

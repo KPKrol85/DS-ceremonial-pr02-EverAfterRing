@@ -68,6 +68,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 
 ### Fixed
 
+* Aligned homepage links with the canonical root URL across shared navigation and utility pages.
 * Added a contact form recovery action for stalled submissions that preserves entered values and warns about possible duplicates.
 * Preserved changed or cleared contact form package selections when returning through browser history.
 * Prevented duplicate contact form submissions while a request is pending and restored the submit button on return.

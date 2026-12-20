@@ -929,7 +929,7 @@ test("direct access to the contact follow-up page shows the recipient and naviga
   await expectContactFollowUp(page);
   await expect(page).toHaveTitle("Dziękujemy za zainteresowanie – EverAfter Ring");
   const main = page.getByRole("main");
-  await expect(main.getByRole("link", { name: "Wróć na stronę główną" })).toHaveAttribute("href", "index.html");
+  await expect(main.getByRole("link", { name: "Wróć na stronę główną" })).toHaveAttribute("href", "/");
   await expect(main.getByRole("link", { name: "Kontakt z autorem" })).toHaveAttribute("href", "contact.html");
 });
 

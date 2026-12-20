@@ -6,10 +6,12 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const projectRoot = path.resolve(__dirname, "..");
 
+export const homePage = "index.html";
+
 // The eleven maintained top-level documents. Every one of them is a real, independent
 // production input; the list is the single source of truth for the Vite MPA entries.
 export const htmlPages = [
-  "index.html",
+  homePage,
   "offer.html",
   "services.html",
   "portfolio.html",
@@ -24,7 +26,7 @@ export const htmlPages = [
 
 // Pages that own a primary-navigation link. Only these may receive `aria-current="page"`.
 export const primaryNavPages = new Set([
-  "index.html",
+  homePage,
   "offer.html",
   "services.html",
   "portfolio.html",
@@ -56,29 +58,29 @@ export const readThemeBootstrap = () => {
   return readProjectFile(path.join("js", "theme-bootstrap.js"));
 };
 
-const getHeaderMarkupForPage = (headerMarkup, page) => {
-  const activeLinkPattern = `class="nav__link" href="${page}"`;
+const getHeaderMarkupForPage = (headerMarkup, activeHref) => {
+  const activeLinkPattern = `class="nav__link" href="${activeHref}"`;
 
   if (headerMarkup.includes(activeLinkPattern)) {
     return headerMarkup.replace(
       activeLinkPattern,
-      () => `class="nav__link" href="${page}" aria-current="page"`
+      () => `${activeLinkPattern} aria-current="page"`
     );
   }
 
   return headerMarkup;
 };
 
-const assertPrimaryNavActiveState = (page, headerMarkup) => {
+const assertPrimaryNavActiveState = (page, activeHref, headerMarkup) => {
   if (!primaryNavPages.has(page)) return;
 
-  const expectedActiveLink = `class="nav__link" href="${page}" aria-current="page"`;
+  const expectedActiveLink = `class="nav__link" href="${activeHref}" aria-current="page"`;
   const activeLinkCount = (headerMarkup.match(/class="nav__link"[^>]*aria-current="page"/g) || []).length;
   const expectedActiveLinkCount = headerMarkup.includes(expectedActiveLink) ? 1 : 0;
 
   if (expectedActiveLinkCount !== 1 || activeLinkCount !== 1) {
     throw new Error(
-      `Invalid active primary navigation state for ${page}. Expected exactly one nav__link with href="${page}" and aria-current="page"; found ${activeLinkCount}.`
+      `Invalid active primary navigation state for ${page}. Expected exactly one nav__link with href="${activeHref}" and aria-current="page"; found ${activeLinkCount}.`
     );
   }
 };
@@ -102,8 +104,9 @@ const replacePartialHost = (html, tagName, partialName, partialMarkup) => {
 // Served and built documents contain the resolved shared shell instead of empty partial hosts that
 // would depend on a runtime fetch, and carry the active primary-navigation state statically.
 export const resolveSharedShell = (html, page, shell) => {
-  const headerMarkup = getHeaderMarkupForPage(shell.header, page);
-  assertPrimaryNavActiveState(page, headerMarkup);
+  const activeHref = page === homePage ? "/" : page;
+  const headerMarkup = getHeaderMarkupForPage(shell.header, activeHref);
+  assertPrimaryNavActiveState(page, activeHref, headerMarkup);
 
   const withHeader = replacePartialHost(html, "header", "header", headerMarkup);
   return replacePartialHost(withHeader, "footer", "footer", shell.footer);
