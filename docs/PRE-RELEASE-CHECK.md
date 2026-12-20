@@ -59,11 +59,11 @@
 
 ## 6. SEO i indeksowanie
 
-- [ ] Tytuły stron, opisy meta, adresy kanoniczne i metadane udostępniania w mediach społecznościowych są poprawne.
-- [ ] Dyrektywy indeksowania, pliki `robots.txt` i `sitemap.xml` odpowiadają zamierzonemu zakresowi publikowanych stron.
-- [ ] Dane strukturalne są poprawne i zgodne z widocznymi treściami, jeśli zostały wdrożone.
-- [ ] Publiczne adresy URL, odnośniki wewnętrzne i zasoby podglądu w mediach społecznościowych są poprawne oraz aktualne.
-- [ ] Strony pomocnicze i strony przeznaczone wyłącznie do demonstracji mają odpowiednio skonfigurowane zasady indeksowania.
+- [x] Tytuły stron, opisy meta, adresy kanoniczne i metadane udostępniania w mediach społecznościowych są poprawne.
+- [x] Dyrektywy indeksowania, pliki `robots.txt` i `sitemap.xml` odpowiadają zamierzonemu zakresowi publikowanych stron.
+- [x] Dane strukturalne są poprawne i zgodne z widocznymi treściami, jeśli zostały wdrożone.
+- [x] Publiczne adresy URL, odnośniki wewnętrzne i zasoby podglądu w mediach społecznościowych są poprawne oraz aktualne.
+- [x] Strony pomocnicze i strony przeznaczone wyłącznie do demonstracji mają odpowiednio skonfigurowane zasady indeksowania.
 
 ## 7. PWA i obsługa trybu offline
 
