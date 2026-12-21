@@ -106,6 +106,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 * Improved light-theme secondary text contrast on champagne surfaces to meet WCAG AA.
 * Improved contact form control boundary contrast to meet WCAG AA in both themes.
 * Exposed service processes and project notice links as named groups and the direct-contact card as a named region.
+* Aligned the PWA launch URL with the canonical homepage while preserving the existing application identity.
 
 ### Documentation
 

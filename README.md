@@ -315,7 +315,7 @@ Zakres nie obejmuje formalnego audytu zgodności — powyższe punkty opisują z
 
 ### PWA i obsługa offline
 
-- `assets/favicon/site.webmanifest` definiuje `name`, `short_name`, `description`, `start_url` `/index.html`, `scope` `/`, `display` `standalone`, kolory oraz ikony 96, 180, 192 i 512 px.
+- `assets/favicon/site.webmanifest` definiuje `name`, `short_name`, `description`, kanoniczny adres startowy `/` (`start_url`), `scope` `/`, `display` `standalone`, kolory oraz ikony 96, 180, 192 i 512 px. Jawne `id` `/index.html` zachowuje dotychczasową tożsamość aplikacji po zmianie adresu startowego.
 - Manifest zawiera trzy skróty (Oferta, Realizacje, Kontakt) z własnymi ikonami oraz dwa zrzuty ekranu (wide 1440×900 i mobile 390×844).
 - Strony deklarują `meta name="theme-color"` aktualizowany razem ze zmianą motywu.
 - Repozytorium nie zawiera service workera ani rejestracji service workera, dlatego serwis nie udostępnia cache'owania offline.
@@ -677,7 +677,7 @@ A formal conformance audit is out of scope — the points above describe impleme
 
 ### PWA and Offline Support
 
-- `assets/favicon/site.webmanifest` defines `name`, `short_name`, `description`, `start_url` `/index.html`, `scope` `/`, `display` `standalone`, colors, and icons at 96, 180, 192, and 512 px.
+- `assets/favicon/site.webmanifest` defines `name`, `short_name`, `description`, the canonical launch URL `/` (`start_url`), `scope` `/`, `display` `standalone`, colors, and icons at 96, 180, 192, and 512 px. The explicit `id` `/index.html` preserves the existing application identity after the launch URL change.
 - The manifest includes three shortcuts (Oferta, Realizacje, Kontakt) with dedicated icons, and two screenshots (wide 1440×900 and mobile 390×844).
 - Pages declare `meta name="theme-color"`, updated together with the theme change.
 - The repository contains no service worker and no service worker registration, so the site provides no offline caching.
