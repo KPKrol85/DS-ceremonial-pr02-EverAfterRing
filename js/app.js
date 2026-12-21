@@ -6,6 +6,7 @@ import { initTheme } from "./modules/theme.js";
 import { initHeaderScroll } from "./modules/header-scroll.js";
 import { initProjectNotice } from "./modules/project-notice.js";
 import { initLightbox } from "./modules/lightbox.js";
+import { initInstallBanner } from "./modules/install-banner.js";
 onReady(() => {
   initTheme();
   initHeaderScroll();
@@ -14,4 +15,5 @@ onReady(() => {
   initHero();
   initProjectNotice();
   initLightbox();
+  initInstallBanner();
 });

@@ -25,6 +25,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 
 ### Added
 
+* Added an accessible PWA install banner with a native browser prompt and seven-day dismissal preference.
 * Added the EverAfter Ring static multi-page site as an independent repository with shared partials, project assets, JavaScript and CSS sources, and a Node-based production workflow.
 * Added a custom `404.html` page with the shared shell, root-relative recovery navigation, `noindex, follow`, and production-build integration.
 * Added an accessible portfolio lightbox for all nine images on `realizacje.html`, with mouse, touch, keyboard, focus-return, responsive-image, dark-theme, and reduced-motion support.

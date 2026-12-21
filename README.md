@@ -315,6 +315,8 @@ Zakres nie obejmuje formalnego audytu zgodności — powyższe punkty opisują z
 
 ### PWA i obsługa offline
 
+- Baner instalacji pojawia się tylko po zdarzeniu `beforeinstallprompt` i po 15 sekundach widoczności strony poza początkowym komunikatem o projekcie. Przycisk otwiera okno przeglądarki. Dostępność zależy od przeglądarki. Baner pomija tryb samodzielny oraz strony prawne i techniczne. Testy symulują zdarzenie, bez instalowania aplikacji.
+
 - `assets/favicon/site.webmanifest` definiuje `name`, `short_name`, `description`, kanoniczny adres startowy `/` (`start_url`), `scope` `/`, `display` `standalone`, kolory oraz ikony 96, 180, 192 i 512 px. Jawne `id` `/index.html` zachowuje dotychczasową tożsamość aplikacji po zmianie adresu startowego.
 - Manifest zawiera trzy skróty (Oferta, Realizacje, Kontakt) z własnymi ikonami oraz dwa zrzuty ekranu (wide 1440×900 i mobile 390×844).
 - Strony deklarują `meta name="theme-color"` aktualizowany razem ze zmianą motywu.
@@ -334,7 +336,7 @@ Repozytorium nie zawiera wyników pomiarów wydajności, dlatego powyższe punkt
 ### Dane i trwałość stanu
 
 - Treść stron jest statyczna i zapisana bezpośrednio w plikach HTML. Projekt nie zawiera backendu, bazy danych, kont użytkowników ani komunikacji z API.
-- Serwis zapisuje w przeglądarce dokładnie dwa wpisy `localStorage`: `everafterring-theme` (wybrany motyw) oraz `everafterringProjectNoticeAccepted` (potwierdzenie zamknięcia modala). Oba są opisane w `cookies.html`.
+- Wpisy `localStorage` opisane w `cookies.html` obejmują motyw (`everafterring-theme`), akceptację komunikatu (`everafterringProjectNoticeAccepted`) i czas zamknięcia banera lub odmowy instalacji (`everafterringInstallDismissedAt`). Ostatni wpis ukrywa baner na siedem dni. Usunięcie go znosi blokadę przy kolejnej wizycie. Bez pamięci wybór działa tylko na bieżącej stronie.
 - Zapis motywu jest odporny na brak dostępu do `localStorage` — przełącznik działa wtedy w obrębie bieżącej strony.
 - Dane z formularza kontaktowego nie są przechowywane w przeglądarce; ich przetwarzanie zależy od Netlify Forms po stronie hostingu.
 
@@ -677,6 +679,8 @@ A formal conformance audit is out of scope — the points above describe impleme
 
 ### PWA and Offline Support
 
+- The install banner requires a browser-provided `beforeinstallprompt` event and 15 seconds of visible page time outside the initial project notice. The button opens the native prompt. Browser support varies. Standalone mode, legal and utility pages are excluded. Tests simulate the event without installing the app.
+
 - `assets/favicon/site.webmanifest` defines `name`, `short_name`, `description`, the canonical launch URL `/` (`start_url`), `scope` `/`, `display` `standalone`, colors, and icons at 96, 180, 192, and 512 px. The explicit `id` `/index.html` preserves the existing application identity after the launch URL change.
 - The manifest includes three shortcuts (Oferta, Realizacje, Kontakt) with dedicated icons, and two screenshots (wide 1440×900 and mobile 390×844).
 - Pages declare `meta name="theme-color"`, updated together with the theme change.
@@ -696,7 +700,7 @@ The repository contains no performance measurements, so the points above describ
 ### Data and State Persistence
 
 - Page content is static and written directly into the HTML files. The project contains no backend, database, user accounts, or API communication.
-- The site stores exactly two `localStorage` entries in the browser: `everafterring-theme` (selected theme) and `everafterringProjectNoticeAccepted` (modal dismissal). Both are documented in `cookies.html`.
+- The `localStorage` entries documented in `cookies.html` cover theme (`everafterring-theme`), notice acceptance (`everafterringProjectNoticeAccepted`) and the timestamp of banner dismissal or native prompt refusal (`everafterringInstallDismissedAt`). The latter suppresses the banner for seven days. Deleting it resets eligibility on the next visit. Without storage, dismissal lasts only for the current page.
 - Theme persistence tolerates unavailable `localStorage` — the toggle then works for the current page only.
 - Contact form data is not stored in the browser; its processing depends on Netlify Forms on the hosting side.
 

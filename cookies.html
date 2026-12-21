@@ -149,10 +149,17 @@
                     <td>Zapamiętanie potwierdzenia zamknięcia komunikatu o demonstracyjnym charakterze Projektu.</td>
                     <td>Do usunięcia danych witryny przez Użytkownika.</td>
                   </tr>
+                  <tr>
+                    <td><code>everafterringInstallDismissedAt</code></td>
+                    <td><code>localStorage</code></td>
+                    <td>Operator</td>
+                    <td>Zapamiętanie czasu zamknięcia banera lub odmowy instalacji aplikacji.</td>
+                    <td>Baner pozostaje ukryty przez 7 dni. Serwis usuwa wygasły wpis przy kolejnym sprawdzeniu.</td>
+                  </tr>
                 </tbody>
               </table>
             </div>
-            <p>Wpisy mają charakter trwały w rozumieniu pamięci przeglądarki: kod Serwisu nie wyznacza dla nich daty wygaśnięcia ani ich nie usuwa automatycznie.</p>
+            <p>Wpisy motywu i komunikatu mają charakter trwały w rozumieniu pamięci przeglądarki: kod Serwisu nie wyznacza dla nich daty wygaśnięcia ani ich nie usuwa automatycznie.</p>
           </article>
           <!-- Cele -->
           <article class="stack">
@@ -160,7 +167,8 @@
             <p>Wpisy wskazane w wykazie służą wyłącznie do:</p>
             <ul class="list">
               <li>utrzymania motywu interfejsu wybranego przez Użytkownika,</li>
-              <li>nieponownego wyświetlania komunikatu po jego potwierdzeniu przez Użytkownika.</li>
+              <li>nieponownego wyświetlania komunikatu po jego potwierdzeniu przez Użytkownika,</li>
+              <li>ukrycia banera instalacji na 7 dni po jego zamknięciu lub odmowie instalacji.</li>
             </ul>
             <p>Wpisy nie służą do analityki, reklamy, śledzenia aktywności ani profilowania Użytkownika.</p>
           </article>
@@ -168,7 +176,7 @@
           <article class="stack">
             <h2>5. Podstawy prawne stosowania plików cookies</h2>
             <p>Stosowanie technologii przechowywania danych odbywa się zgodnie z obowiązującymi przepisami, w tym ustawą z dnia 12 lipca 2024 r. – Prawo komunikacji elektronicznej oraz RODO, gdy technologia wiąże się z przetwarzaniem danych osobowych.</p>
-            <p>Wpisy <code>localStorage</code> są wykorzystywane wyłącznie do dostarczenia funkcjonalności wyraźnie uruchomionych przez Użytkownika: zmiany motywu albo potwierdzenia zamknięcia komunikatu.</p>
+            <p>Wpisy <code>localStorage</code> są wykorzystywane wyłącznie do dostarczenia funkcjonalności wyraźnie uruchomionych przez Użytkownika: zmiany motywu, potwierdzenia zamknięcia komunikatu lub zapamiętania decyzji o odrzuceniu propozycji instalacji.</p>
             <p>Serwis nie uruchamia technologii analitycznych ani marketingowych i nie udostępnia mechanizmu zarządzania zgodami, ponieważ takich technologii własnych nie wykorzystuje.</p>
           </article>
           <!-- Zarządzanie ustawieniami cookies -->
@@ -180,7 +188,7 @@
               <li>zablokować zapisywanie danych witryny, jeżeli obsługuje to przeglądarka,</li>
               <li>usunąć dane podmiotów trzecich.</li>
             </ul>
-            <p>Usunięcie wpisu motywu przywróci domyślny wybór po następnym odwiedzeniu strony. Usunięcie wpisu komunikatu spowoduje jego ponowne wyświetlenie przy następnym odwiedzeniu strony, na której komunikat jest aktywny. Komunikat nie jest wyświetlany na stronach Polityki prywatności, Regulaminu oraz Polityki cookies. Ograniczenie pamięci przeglądarki może ograniczyć te funkcjonalności.</p>
+            <p>Usunięcie wpisu motywu przywróci domyślny wybór po następnym odwiedzeniu strony. Usunięcie wpisu komunikatu spowoduje jego ponowne wyświetlenie przy następnym odwiedzeniu strony, na której komunikat jest aktywny. Komunikat nie jest wyświetlany na stronach Polityki prywatności, Regulaminu oraz Polityki cookies. Usunięcie wpisu banera pozwoli na jego ponowne wyświetlenie przy kolejnej wizycie, jeśli przeglądarka udostępni instalację. Ograniczenie pamięci przeglądarki może ograniczyć te funkcjonalności.</p>
           </article>
           <!-- Usługi podmiotów trzecich -->
           <article class="stack">

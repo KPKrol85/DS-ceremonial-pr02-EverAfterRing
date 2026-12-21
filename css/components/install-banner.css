@@ -1,0 +1,69 @@
+.install-banner:not([hidden]) {
+  position: fixed;
+  z-index: 900;
+  right: max(var(--space-4), env(safe-area-inset-right));
+  bottom: max(var(--space-4), env(safe-area-inset-bottom));
+  left: max(var(--space-4), env(safe-area-inset-left));
+  margin-left: auto;
+  max-width: 24rem;
+  max-height: 75dvh;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-project-notice-border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-project-notice);
+  overflow-wrap: anywhere;
+}
+
+.install-banner h2 {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+}
+
+.install-banner p {
+  margin: 0;
+  grid-column: 1 / -1;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.install-banner button {
+  min-height: 44px;
+}
+
+.install-banner__close {
+  color: inherit;
+  font-size: var(--font-size-lg);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-pill);
+}
+
+.install-banner__close:hover {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.install-banner .button {
+  grid-column: 1 / -1;
+  font-size: var(--font-size-xs);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .install-banner:not([hidden]) {
+    animation: install-enter 180ms ease-out;
+  }
+}
+
+@keyframes install-enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-2));
+  }
+}
