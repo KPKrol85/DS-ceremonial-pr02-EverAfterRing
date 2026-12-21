@@ -9,6 +9,7 @@ import {
   readThemeBootstrap,
   resolveSharedShell
 } from "./scripts/html-shell.mjs";
+import { writeSecurityHeaders } from "./scripts/security-headers.mjs";
 
 const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 
@@ -134,14 +135,21 @@ const sharedShellPlugin = () => {
 
 // The deployable static tree and the metadata files are copied verbatim, so assets that are only
 // referenced from the web manifest or from absolute metadata URLs also reach `dist/`.
-const staticAssetsPlugin = () => {
+const deploymentAssetsPlugin = () => {
   let outDir = "";
 
   return {
-    name: "everafter-static-assets",
+    name: "everafter-deployment-assets",
     apply: "build",
     configResolved(config) {
       outDir = path.resolve(config.root, config.build.outDir);
+    },
+    writeBundle: {
+      order: "post",
+      sequential: true,
+      handler() {
+        writeSecurityHeaders(outDir);
+      }
     },
     closeBundle() {
       copyStaticAssets(outDir);
@@ -178,5 +186,5 @@ export default defineConfig({
       }
     }
   },
-  plugins: [sharedShellPlugin(), staticAssetsPlugin()]
+  plugins: [sharedShellPlugin(), deploymentAssetsPlugin()]
 });

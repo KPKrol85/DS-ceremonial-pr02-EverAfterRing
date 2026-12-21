@@ -189,6 +189,8 @@ Przebieg pełnego builda:
 3. Bundlowanie i minifikacja CSS oraz JavaScriptu do `dist/css/` i `dist/js/`, z hashem treści w nazwach plików.
 4. Skopiowanie katalogu `assets/` bez `assets/img-src/` oraz plików `robots.txt`, `sitemap.xml` i `_redirects` do `dist/`.
 
+Po zapisaniu HTML build generuje `dist/_headers`. Skrypt [security-headers.mjs](scripts/security-headers.mjs) oblicza hashe SHA-256 z treści wykonywalnych skryptów inline w plikach wynikowych. CSP zezwala na wykonanie synchronicznego bootstrapu motywu oraz skryptu odnośnika pomijającego na stronie 404.
+
 Transformacja HTML zawiera własne kontrole spójności i przerywa build błędem, gdy transformowany plik nie należy do listy `htmlPages`, gdy w pliku źródłowym brakuje hosta partiala lub tagu synchronicznego theme bootstrapu, albo gdy na stronie należącej do nawigacji głównej nie ma dokładnie jednego linku `nav__link` z `aria-current="page"`.
 
 Generowanie obrazów nie jest częścią builda. `npm run build` nie modyfikuje wersjonowanych plików w `assets/img/` — warianty obrazów powstają wyłącznie po jawnym uruchomieniu `npm run optimize:images`.
@@ -232,6 +234,8 @@ npm run test:smoke
 
 Komenda buduje `dist/`, uruchamia podgląd produkcyjny i wykonuje na nim testy Playwright w przeglądarce Chromium. Testy działają na zbudowanych stronach, więc sprawdzają ten sam rozwiązany shell i wstawiony inline theme bootstrap, które trafiają na hosting. Host i port podglądu są ustalone na stałe, a testy nigdy nie podłączają się do serwera pozostawionego po wcześniejszym buildzie.
 
+Podgląd testowy odczytuje `dist/_headers` i wysyła te nagłówki w odpowiedziach HTTP. Testy porównują hashe CSP ze skryptami we wszystkich stronach i sprawdzają odnośnik pomijający w lokalnej odpowiedzi 404. Samo `npm run preview` nie odczytuje reguł Netlify.
+
 **Dobór weryfikacji do zmiany**
 
 | Rodzaj zmiany | Zalecana weryfikacja | Dodatkowo, zależnie od ryzyka |
@@ -251,7 +255,7 @@ Wybrany istniejący spec uruchom na świeżym buildzie produkcyjnym:
 npm run test:smoke -- tests/<spec>.spec.js
 ```
 
-Zastąp `<spec>` nazwą pliku z `tests/`, np. `form-validation`; można też podać kilka ścieżek speców. `test:smoke` najpierw buduje `dist/`, a następnie przekazuje wybór speców do Playwrighta, więc osobny `npm run build` przed tą komendą jest zbędny. Bezpośrednie `playwright test` nie wykonuje builda: `webServer` uruchamia tylko podgląd istniejącego `dist/`, więc może sprawdzać nieaktualne pliki lub nie zadziałać, gdy katalogu brakuje. Nowy serwer podglądu nie oznacza świeżego builda.
+Zastąp `<spec>` nazwą pliku z `tests/`, np. `form-validation`; można też podać kilka ścieżek speców. `test:smoke` najpierw buduje `dist/`, a następnie przekazuje wybór speców do Playwrighta, więc osobny `npm run build` przed tą komendą jest zbędny. Bezpośrednie `playwright test` uruchamia podgląd istniejącego `dist/`, więc może sprawdzać nieaktualne pliki lub nie zadziałać, gdy katalogu brakuje.
 
 Specyfikacje w [`tests/`](tests/) są źródłem prawdy dla aktualnych scenariuszy. Obejmują:
 
@@ -262,7 +266,7 @@ Specyfikacje w [`tests/`](tests/) są źródłem prawdy dla aktualnych scenarius
 - otwarcie lightboxa myszą, klawiaturą i emulowanym dotykiem, natywny pełny ekran, tryb CSS, zamykanie i powrót fokusa,
 - działanie motywu, modalu informacji o projekcie i nawigacji mobilnej przy niedostępnym `localStorage`.
 
-Jest to celowo wąski zestaw smoke testów, a nie pełne pokrycie E2E. Wysyłka formularza jest przechwytywana lokalnie przez `page.route()`, więc test sprawdza żądanie wysłane przez przeglądarkę, a nie faktyczne dostarczenie zgłoszenia przez Netlify Forms. Testy lightboxa wykonują natywne przejścia pełnoekranowe w Chromium i symulują niedostępność, odrzucenie oraz opóźnione zakończenie żądania Fullscreen API. Ponowne otwarcie sprawdzają także na drugiej karcie portfolio. Niedostępny `localStorage` jest symulowany skryptem inicjującym zgłaszającym `SecurityError`, a nie rzeczywistymi ustawieniami prywatności przeglądarki; wybory nie są wtedy utrwalane. Zestaw nie sprawdza wszystkich stron ani strony `404.html`, nie zapewnia kompleksowej weryfikacji layoutu responsywnego, regresji wizualnej ani audytu dostępności i działa wyłącznie w Chromium.
+Zestaw smoke testów działa wyłącznie w Chromium. Wysyłka formularza jest przechwytywana lokalnie przez `page.route()`, więc test sprawdza żądanie wysłane przez przeglądarkę bez dostarczania zgłoszenia przez Netlify Forms. Testy lightboxa wykonują natywne przejścia pełnoekranowe w Chromium i symulują niedostępność, odrzucenie oraz opóźnione zakończenie żądania Fullscreen API. Ponowne otwarcie sprawdzają także na drugiej karcie portfolio. Test niedostępnego `localStorage` symuluje `SecurityError`. W tym scenariuszu wybory nie są utrwalane. Pokrycie układu responsywnego, regresji wizualnej i dostępności jest ograniczone.
 
 Playwright wymaga jednorazowego pobrania przeglądarki — `npm install` nie robi tego automatycznie:
 
@@ -279,7 +283,8 @@ CI instaluje zależności przez `npm ci`, sprawdza źródła przez `npm run chec
 ### Wdrożenie
 
 - Artefaktem przeznaczonym do hostingu jest katalog `dist/`, generowany komendą `npm run build`. Katalog jest wykluczony z repozytorium, więc wdrożenie wymaga wykonania builda.
-- Repozytorium nie zawiera pliku `netlify.toml` — ustawienia builda i publikacji są utrzymywane poza repozytorium. Jedynym plikiem reguł hostingu jest `_redirects` w katalogu głównym, kopiowany przez build do katalogu głównego `dist/`.
+- Repozytorium nie zawiera pliku `netlify.toml` — ustawienia builda i publikacji są utrzymywane poza repozytorium. Build kopiuje `_redirects` i generuje `_headers` w katalogu głównym `dist/`. Netlify odczytuje oba pliki z publikowanego katalogu.
+- Reguła `/*` w `_headers` ustawia CSP i dodatkowe nagłówki bezpieczeństwa dla zasobów statycznych. HSTS pozostaje zarządzane przez Netlify. Po wdrożeniu sprawdź nagłówki CDN dla strony głównej, formularza i nieistniejącej ścieżki.
 - `_redirects` przekierowuje kodem 301 osiem wcześniejszych polskich adresów stron bezpośrednio na obecne adresy kanoniczne, np. `/oferta.html` i `/oferta` na `/offer.html`. Obejmuje formy z rozszerzeniem i bez niego, ponieważ Netlify publikował obie, a parametry zapytania, np. `package`, są przekazywane do adresu docelowego. Reguły działają wyłącznie na Netlify — `npm run dev` i `npm run preview` ich nie stosują.
 - Formularz kontaktowy jest przygotowany pod Netlify Forms: `data-netlify="true"`, `netlify-honeypot="bot-field"`, ukryte pole `form-name` oraz `action="/thank-you.html"`. Poza środowiskiem obsługującym Netlify Forms wysyłka nie zostanie przetworzona.
 - Adresy kanoniczne, `og:url`, `robots.txt` i `sitemap.xml` wskazują na origin `https://ds-ceremonial-pr02-everafterring.netlify.app`.
@@ -553,6 +558,8 @@ Full build sequence:
 3. Bundling and minifying CSS and JavaScript into `dist/css/` and `dist/js/`, with a content hash in the file names.
 4. Copying the `assets/` directory without `assets/img-src/`, plus `robots.txt`, `sitemap.xml`, and `_redirects`, into `dist/`.
 
+After writing the HTML, the build generates `dist/_headers`. The [security-headers.mjs](scripts/security-headers.mjs) script computes SHA-256 hashes from the executable inline scripts in the output files. The CSP allows the synchronous theme bootstrap and the 404 skip-link script to run.
+
 The HTML transformation includes its own consistency checks and fails the build when a transformed file is not part of the `htmlPages` list, when a partial host or the synchronous theme bootstrap tag is missing from a source file, or when a page belonging to the primary navigation does not contain exactly one `nav__link` with `aria-current="page"`.
 
 Image generation is not part of the build. `npm run build` does not modify version-controlled files in `assets/img/` — image variants are produced only by explicitly running `npm run optimize:images`.
@@ -596,6 +603,8 @@ npm run test:smoke
 
 The command builds `dist/`, starts the production preview, and runs Playwright tests against it in Chromium. The tests run on the built pages, so they exercise the same resolved shell and inlined theme bootstrap that ship to hosting. The preview host and port are pinned, and the tests never attach to a server left running from an earlier build.
 
+The test preview reads `dist/_headers` and sends those headers in HTTP responses. The tests compare the CSP hashes with the scripts on every page and check the skip link on a local 404 response. Plain `npm run preview` does not read Netlify rules.
+
 **Choosing verification for a change**
 
 | Change type | Recommended verification | Additional checks based on risk |
@@ -615,7 +624,7 @@ Run a selected existing spec against a fresh production build:
 npm run test:smoke -- tests/<spec>.spec.js
 ```
 
-Replace `<spec>` with a file name from `tests/`, e.g. `form-validation`; multiple spec paths can also be supplied. `test:smoke` builds `dist/` first, then passes the spec selection to Playwright, so a separate `npm run build` beforehand is redundant. Direct `playwright test` does not build: `webServer` only starts a preview of the existing `dist/`, so it may test stale files or fail if the directory is missing. A new preview server does not imply a fresh build.
+Replace `<spec>` with a file name from `tests/`, e.g. `form-validation`; multiple spec paths can also be supplied. `test:smoke` builds `dist/` first, then passes the spec selection to Playwright, so a separate `npm run build` beforehand is redundant. Direct `playwright test` starts a preview of the existing `dist/`, so it may test stale files or fail if the directory is missing.
 
 The specifications in [`tests/`](tests/) are the source of truth for current scenarios. They cover:
 
@@ -626,7 +635,7 @@ The specifications in [`tests/`](tests/) are the source of truth for current sce
 - opening the portfolio lightbox by mouse, keyboard, and emulated touch, native fullscreen, the CSS fallback, dismissal, and focus restoration,
 - theme, project notice modal, and mobile navigation operation when `localStorage` is unavailable.
 
-This is a deliberately narrow smoke suite, not full E2E coverage. The form submission is intercepted locally with `page.route()`, so the test checks the request sent by the browser, not actual delivery through Netlify Forms. The lightbox tests exercise native fullscreen transitions in Chromium and simulate unavailable, rejected, and delayed Fullscreen API requests. They also check reopening on a second portfolio card. Unavailable `localStorage` is simulated with an init script throwing a `SecurityError`, not through actual browser privacy settings; choices are not persisted in that case. The suite does not check every page or the `404.html` page, does not provide comprehensive responsive-layout verification, visual regression, or accessibility auditing, and runs only in Chromium.
+The smoke suite runs only in Chromium. Form submission is intercepted locally with `page.route()`, so the test checks the request sent by the browser without delivering a submission through Netlify Forms. The lightbox tests exercise native fullscreen transitions in Chromium and simulate unavailable, rejected, and delayed Fullscreen API requests. They also check reopening on a second portfolio card. The unavailable-storage test simulates a `SecurityError`. Choices are not persisted in that scenario. Coverage of responsive layout, visual regression and accessibility is limited.
 
 Playwright requires a one-time browser download — `npm install` does not perform it:
 
@@ -643,7 +652,8 @@ CI runs `npm ci` to install dependencies, `npm run check` to verify the source, 
 ### Deployment
 
 - The artifact intended for hosting is the `dist/` directory, generated by `npm run build`. The directory is excluded from the repository, so deployment requires running the build.
-- The repository contains no `netlify.toml` — build and publish settings are maintained outside the repository. The only hosting rule file is `_redirects` at the repository root, which the build copies to the root of `dist/`.
+- The repository contains no `netlify.toml` — build and publish settings are maintained outside the repository. The build copies `_redirects` and generates `_headers` at the root of `dist/`. Netlify reads both files from the published directory.
+- The `/*` rule in `_headers` applies CSP and complementary security headers to static assets. Netlify continues to manage HSTS. After deployment, check the CDN response headers for the homepage, the contact form and a missing path.
 - `_redirects` sends the eight previous Polish page addresses directly to the current canonical addresses with a 301, for example `/oferta.html` and `/oferta` to `/offer.html`. It covers the forms with and without the extension, because Netlify published both, and query parameters such as `package` are passed on to the destination. The rules apply on Netlify only — `npm run dev` and `npm run preview` do not use them.
 - The contact form is prepared for Netlify Forms: `data-netlify="true"`, `netlify-honeypot="bot-field"`, a hidden `form-name` field, and `action="/thank-you.html"`. Outside an environment that supports Netlify Forms, submissions will not be processed.
 - Canonical URLs, `og:url`, `robots.txt`, and `sitemap.xml` all point to the `https://ds-ceremonial-pr02-everafterring.netlify.app` origin.
