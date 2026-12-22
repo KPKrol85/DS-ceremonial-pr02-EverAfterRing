@@ -87,7 +87,7 @@
 - [x] Kontrola jakości kodu i testy automatyczne przechodzą poprawnie.
 - [x] Produkcyjny build kończy się bez błędów.
 - [x] Artefakty produkcyjne zawierają wszystkie wymagane pliki, a dostępne kontrole integralności źródeł i wydania przechodzą poprawnie.
-- [ ] Wyniki wymaganych kontroli funkcjonalności, dostępności i wydajności są akceptowalne.
+- [x] Wyniki wymaganych kontroli funkcjonalności, dostępności i wydajności są akceptowalne.
 - [ ] Wygenerowane zasoby i artefakty buildu są zgodne z kanonicznymi plikami źródłowymi.
 - [ ] README, CHANGELOG i najważniejsze instrukcje techniczne są poprawne oraz aktualne.
 
