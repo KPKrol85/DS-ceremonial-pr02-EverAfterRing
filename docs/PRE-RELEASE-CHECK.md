@@ -93,8 +93,8 @@
 
 ## 10. Wdrożenie i wydanie
 
-- [ ] Wszystkie zatwierdzone zmiany przeznaczone do wydania zostały zapisane w commitach, a drzewo robocze Git jest czyste.
-- [ ] Potwierdzono właściwy commit i numer wersji przeznaczonej do wydania.
+- [x] Wszystkie zatwierdzone zmiany przeznaczone do wydania zostały zapisane w commitach, a drzewo robocze Git jest czyste.
+- [x] Potwierdzono właściwy commit i numer wersji przeznaczonej do wydania.
 - [ ] GitHub Actions lub skonfigurowany system CI ma status **SUCCESS** dla commita przeznaczonego do wydania.
 - [ ] Zatwierdzony build produkcyjny został wdrożony z właściwej rewizji kodu.
 - [ ] Witryna produkcyjna jest dostępna przez HTTPS i prawidłowo ładuje wymagane zasoby.
