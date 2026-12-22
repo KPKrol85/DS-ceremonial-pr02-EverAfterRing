@@ -57,6 +57,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 * Replaced the outdated PWA manifest screenshots with light-theme captures of the redesigned production home page at the existing 1440 × 900 and 390 × 844 sizes.
 * Clarified the site's demonstration scope and identified KP_Code Digital Studio as the recipient for project inquiries.
 * Refreshed the PWA manifest screenshots so they show the current home-page calls to action and hero details.
+* Migrated the production origin to `https://ds-ceremonial-pr02-everafterring.netlify.app` across page metadata, the sitemap, `robots.txt`, the terms text, and the `package.json` homepage.
 * Standardized the eight Polish HTML filenames to English, migrated their public URLs, and added permanent redirects from the previous addresses.
 * Replaced the obsolete project contact email address across the shared footer, contact page, legal documents, and license.
 * Replaced the Google Maps embed with a responsive address panel and an external location link.
