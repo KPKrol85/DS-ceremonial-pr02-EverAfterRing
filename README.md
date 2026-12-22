@@ -42,8 +42,8 @@ To adres kanoniczny strony głównej zadeklarowany w jej HTML. `robots.txt` wska
 **Build tooling**
 
 - Node.js i npm
-- `vite` `^8.2.1` — serwer deweloperski, build produkcyjny i podgląd builda
-- `sharp` `^0.34.5` — generowanie wariantów obrazów
+- `vite` `^8.2.6` — serwer deweloperski, build produkcyjny i podgląd builda
+- `sharp` `^0.35.5` — generowanie wariantów obrazów
 - `@playwright/test` `^1.62.1` — smoke testy w przeglądarce Chromium
 - `vite.config.js` — konfiguracja MPA oraz wtyczki developmentu i builda specyficzne dla projektu
 - `playwright.config.js` — konfiguracja testów uruchamianych na podglądzie produkcyjnym
@@ -411,8 +411,8 @@ The home page declares this address as its canonical URL in HTML. `robots.txt` p
 **Build tooling**
 
 - Node.js and npm
-- `vite` `^8.2.1` — development server, production build, and build preview
-- `sharp` `^0.34.5` — image variant generation
+- `vite` `^8.2.6` — development server, production build, and build preview
+- `sharp` `^0.35.5` — image variant generation
 - `@playwright/test` `^1.62.1` — Chromium smoke tests
 - `vite.config.js` — MPA configuration and the project-specific development and build plugins
 - `playwright.config.js` — configuration for the tests run against the production preview

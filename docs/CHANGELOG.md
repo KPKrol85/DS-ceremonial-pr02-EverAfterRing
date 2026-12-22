@@ -71,6 +71,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 
 ### Fixed
 
+* Updated Vite, Sharp, and affected transitive dependencies to resolve reported development-tool vulnerabilities.
 * Excluded the contact confirmation page from search indexing while keeping it accessible after form submission.
 * Aligned homepage links with the canonical root URL across shared navigation and utility pages.
 * Added a contact form recovery action for stalled submissions that preserves entered values and warns about possible duplicates.
