@@ -86,7 +86,7 @@
 - [x] Instalacja zależności kończy się sukcesem.
 - [x] Kontrola jakości kodu i testy automatyczne przechodzą poprawnie.
 - [x] Produkcyjny build kończy się bez błędów.
-- [ ] Artefakty produkcyjne zawierają wszystkie wymagane pliki, a dostępne kontrole integralności źródeł i wydania przechodzą poprawnie.
+- [x] Artefakty produkcyjne zawierają wszystkie wymagane pliki, a dostępne kontrole integralności źródeł i wydania przechodzą poprawnie.
 - [ ] Wyniki wymaganych kontroli funkcjonalności, dostępności i wydajności są akceptowalne.
 - [ ] Wygenerowane zasoby i artefakty buildu są zgodne z kanonicznymi plikami źródłowymi.
 - [ ] README, CHANGELOG i najważniejsze instrukcje techniczne są poprawne oraz aktualne.
