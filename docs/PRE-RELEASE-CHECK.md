@@ -89,7 +89,7 @@
 - [x] Artefakty produkcyjne zawierają wszystkie wymagane pliki, a dostępne kontrole integralności źródeł i wydania przechodzą poprawnie.
 - [x] Wyniki wymaganych kontroli funkcjonalności, dostępności i wydajności są akceptowalne.
 - [x] Wygenerowane zasoby i artefakty buildu są zgodne z kanonicznymi plikami źródłowymi.
-- [ ] README, CHANGELOG i najważniejsze instrukcje techniczne są poprawne oraz aktualne.
+- [x] README, CHANGELOG i najważniejsze instrukcje techniczne są poprawne oraz aktualne.
 
 ## 10. Wdrożenie i wydanie
 
