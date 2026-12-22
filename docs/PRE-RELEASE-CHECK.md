@@ -83,7 +83,7 @@
 
 ## 9. Build, testy i dokumentacja
 
-- [ ] Instalacja zależności kończy się sukcesem.
+- [x] Instalacja zależności kończy się sukcesem.
 - [ ] Kontrola jakości kodu i testy automatyczne przechodzą poprawnie.
 - [ ] Produkcyjny build kończy się bez błędów.
 - [ ] Artefakty produkcyjne zawierają wszystkie wymagane pliki, a dostępne kontrole integralności źródeł i wydania przechodzą poprawnie.
