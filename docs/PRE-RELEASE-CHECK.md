@@ -75,11 +75,11 @@
 
 ## 8. Bezpieczeństwo, prywatność i dokumenty prawne
 
-- [ ] Wymagane HTTPS, nagłówki bezpieczeństwa i reguły Content Security Policy są poprawnie skonfigurowane.
-- [ ] Przekierowania, obsługa błędów i konfiguracja hostingu odpowiadają wymaganiom wdrożeniowym.
-- [ ] Nie są publicznie dostępne żadne poufne dane, hasła, klucze dostępu, wrażliwe dane testowe ani niezamierzone artefakty deweloperskie.
-- [ ] Polityka prywatności, polityka cookies, regulamin i pozostałe wymagane dokumenty prawne odpowiadają rzeczywistemu działaniu projektu.
-- [ ] Licencja projektu, informacje o materiałach podmiotów trzecich i wymagane atrybucje zasobów są kompletne oraz poprawne.
+- [x] Wymagane HTTPS, nagłówki bezpieczeństwa i reguły Content Security Policy są poprawnie skonfigurowane.
+- [x] Przekierowania, obsługa błędów i konfiguracja hostingu odpowiadają wymaganiom wdrożeniowym.
+- [x] Nie są publicznie dostępne żadne poufne dane, hasła, klucze dostępu, wrażliwe dane testowe ani niezamierzone artefakty deweloperskie.
+- [x] Polityka prywatności, polityka cookies, regulamin i pozostałe wymagane dokumenty prawne odpowiadają rzeczywistemu działaniu projektu.
+- [x] Licencja projektu, informacje o materiałach podmiotów trzecich i wymagane atrybucje zasobów są kompletne oraz poprawne.
 
 ## 9. Build, testy i dokumentacja
 
