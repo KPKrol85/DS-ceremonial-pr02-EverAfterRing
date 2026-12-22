@@ -95,7 +95,7 @@
 
 - [x] Wszystkie zatwierdzone zmiany przeznaczone do wydania zostały zapisane w commitach, a drzewo robocze Git jest czyste.
 - [x] Potwierdzono właściwy commit i numer wersji przeznaczonej do wydania.
-- [ ] GitHub Actions lub skonfigurowany system CI ma status **SUCCESS** dla commita przeznaczonego do wydania.
+- [x] GitHub Actions lub skonfigurowany system CI ma status **SUCCESS** dla commita przeznaczonego do wydania.
 - [ ] Zatwierdzony build produkcyjny został wdrożony z właściwej rewizji kodu.
 - [ ] Witryna produkcyjna jest dostępna przez HTTPS i prawidłowo ładuje wymagane zasoby.
 - [ ] Przeprowadzono krótką kontrolę produkcyjną potwierdzającą działanie kluczowych stron i interakcji.
