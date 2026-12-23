@@ -98,7 +98,7 @@
 - [x] GitHub Actions lub skonfigurowany system CI ma status **SUCCESS** dla commita przeznaczonego do wydania.
 - [x] Zatwierdzony build produkcyjny został wdrożony z właściwej rewizji kodu.
 - [x] Witryna produkcyjna jest dostępna przez HTTPS i prawidłowo ładuje wymagane zasoby.
-- [ ] Przeprowadzono krótką kontrolę produkcyjną potwierdzającą działanie kluczowych stron i interakcji.
+- [x] Przeprowadzono krótką kontrolę produkcyjną potwierdzającą działanie kluczowych stron i interakcji.
 - [ ] Zweryfikowano funkcjonalności zależne od środowiska produkcyjnego, w tym dostarczanie wiadomości z formularzy i ochronę antyspamową, jeśli występują.
 - [ ] Konfiguracja hostingu, przekierowania i nagłówki bezpieczeństwa zostały zweryfikowane w środowisku produkcyjnym.
 - [ ] Nie pozostały nierozwiązane problemy blokujące wydanie.
