@@ -101,7 +101,7 @@
 - [x] Przeprowadzono krótką kontrolę produkcyjną potwierdzającą działanie kluczowych stron i interakcji.
 - [x] Zweryfikowano funkcjonalności zależne od środowiska produkcyjnego, w tym dostarczanie wiadomości z formularzy i ochronę antyspamową, jeśli występują.
 - [x] Konfiguracja hostingu, przekierowania i nagłówki bezpieczeństwa zostały zweryfikowane w środowisku produkcyjnym.
-- [ ] Nie pozostały nierozwiązane problemy blokujące wydanie.
+- [x] Nie pozostały nierozwiązane problemy blokujące wydanie.
 - [ ] Właściciel projektu zatwierdził wydanie.
 - [ ] Utworzono tag Git dla zatwierdzonej wersji i właściwego commita.
 - [ ] Tag został przesłany i zweryfikowany w zdalnym repozytorium.
