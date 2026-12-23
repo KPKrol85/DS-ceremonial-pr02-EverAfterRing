@@ -99,7 +99,7 @@
 - [x] Zatwierdzony build produkcyjny został wdrożony z właściwej rewizji kodu.
 - [x] Witryna produkcyjna jest dostępna przez HTTPS i prawidłowo ładuje wymagane zasoby.
 - [x] Przeprowadzono krótką kontrolę produkcyjną potwierdzającą działanie kluczowych stron i interakcji.
-- [ ] Zweryfikowano funkcjonalności zależne od środowiska produkcyjnego, w tym dostarczanie wiadomości z formularzy i ochronę antyspamową, jeśli występują.
+- [x] Zweryfikowano funkcjonalności zależne od środowiska produkcyjnego, w tym dostarczanie wiadomości z formularzy i ochronę antyspamową, jeśli występują.
 - [ ] Konfiguracja hostingu, przekierowania i nagłówki bezpieczeństwa zostały zweryfikowane w środowisku produkcyjnym.
 - [ ] Nie pozostały nierozwiązane problemy blokujące wydanie.
 - [ ] Właściciel projektu zatwierdził wydanie.
