@@ -56,6 +56,14 @@
   align-items: center;
   justify-content: center;
   min-height: 0;
+  overflow: hidden;
+}
+
+/* An image has no size until it starts loading. This strut holds the row at the collection's 4:3
+   frame, so the panel and its controls stay in place while the next photo arrives. */
+.lightbox:not([data-fullscreen]) .lightbox__media::before {
+  content: "";
+  padding-top: 75%;
 }
 
 /* The enlarged copy is the card's own `picture`; taking it out of the layout lets the image
@@ -70,10 +78,16 @@
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
-  touch-action: manipulation;
+  /* Sideways drags belong to the gallery swipe; scrolling and pinch zoom stay with the browser. */
+  touch-action: pan-y pinch-zoom;
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-sm);
   background: var(--color-surface-alt);
+}
+
+/* On a pinch-zoomed page the same drag has to pan the enlarged view instead. */
+.lightbox[data-zoomed] .lightbox__media img {
+  touch-action: manipulation;
 }
 
 .lightbox__caption {
@@ -94,22 +108,39 @@
   font-size: var(--font-size-xs);
 }
 
-.lightbox__controls {
+.lightbox__controls,
+.lightbox__navigation {
   display: flex;
+  align-items: center;
   gap: var(--space-1);
-  justify-self: end;
+}
+
+.lightbox__navigation {
+  margin-inline-end: auto;
+}
+
+/* Tabular figures and a reserved width keep the next button in place while the number changes. */
+.lightbox__position {
+  min-width: 3.25rem;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
 }
 
 .lightbox__control {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
   padding: 0;
   border-radius: var(--radius-pill);
   background: transparent;
   color: var(--color-text-muted);
+  touch-action: manipulation;
   transition:
     color var(--transition-fast),
     background-color var(--transition-fast);
@@ -162,11 +193,14 @@
   background: transparent;
 }
 
-/* Preserve the dialog's accessible name and description while giving the image the caption row. */
+/* The status is only spoken. In fullscreen the caption joins it, which gives the image its row
+   while preserving the dialog's accessible name and description. */
+.lightbox__status,
 .lightbox[data-fullscreen] .lightbox__caption {
   position: absolute;
   width: 1px;
   height: 1px;
+  margin: 0;
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;

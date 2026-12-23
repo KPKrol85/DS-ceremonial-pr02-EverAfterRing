@@ -37,6 +37,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 * Added package-specific inquiry links on `oferta.html` that automatically preselect the chosen package in the editable contact form.
 * Added third-party attribution documentation and packaged license notices for identified assets and bundled code.
 * Added fullscreen viewing for portfolio photos with mouse, touch, and keyboard controls.
+* Added navigation between all portfolio photos inside the lightbox, in standard and fullscreen views, with previous and next buttons, arrow keys, horizontal swipes, and an announced position indicator.
 
 ### Changed
 

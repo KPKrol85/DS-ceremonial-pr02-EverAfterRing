@@ -16,11 +16,20 @@ const getLightbox = (page) => page.locator("[data-lightbox]");
 const fullscreenButton = (lightbox) => lightbox.locator("[data-lightbox-fullscreen]");
 const closeButton = (lightbox) => lightbox.getByRole("button", { name: "Zamknij powiększenie" });
 
-const expectFocusCycle = async (start, other) => {
-  await expect(start).toBeFocused();
-  for (const key of ["Tab", "Shift+Tab"]) {
-    for (const control of [other, start]) {
-      await start.page().keyboard.press(key);
+const previousButton = (lightbox) => lightbox.getByRole("button", { name: "Poprzednie zdjęcie" });
+const nextButton = (lightbox) => lightbox.getByRole("button", { name: "Następne zdjęcie" });
+
+// Every control in its focus order; the cycle is walked once in each direction from `start`.
+const expectFocusCycle = async (lightbox, start) => {
+  const controls = [previousButton, nextButton, fullscreenButton, closeButton].map((control) => control(lightbox));
+  await expect(lightbox.getByRole("button")).toHaveCount(controls.length);
+  await expect(start(lightbox)).toBeFocused();
+
+  const first = [previousButton, nextButton, fullscreenButton, closeButton].indexOf(start);
+  for (const [key, step] of [["Tab", 1], ["Shift+Tab", -1]]) {
+    for (let moved = 1; moved <= controls.length; moved += 1) {
+      const control = controls[(first + step * moved + controls.length * 2) % controls.length];
+      await lightbox.page().keyboard.press(key);
       await expect(control).toBeFocused();
       await expect(control).toHaveCSS("outline-style", "solid");
     }
@@ -40,6 +49,35 @@ const expectMode = async (lightbox, mode) => {
     await expect(source).toHaveAttribute("sizes", mode ? "100vw" : STANDARD_SIZES);
   }
 };
+
+// The authored cards in document order are the expected gallery.
+const readCards = (page) =>
+  page.locator(".card:has([data-lightbox-trigger])").evaluateAll((cards) =>
+    cards.map((card) => ({
+      title: card.querySelector(".card__title").textContent.trim(),
+      description: card.querySelector(".card__title + p").textContent.trim(),
+      alt: card.querySelector("img").alt,
+      candidates: [...card.querySelectorAll("picture [srcset]")].map((source) => source.getAttribute("srcset"))
+    }))
+  );
+
+const expectPhoto = async (lightbox, cards, index) => {
+  const { title, description, alt, candidates } = cards[index];
+  await expect(lightbox.locator("[data-lightbox-position]")).toHaveText(`${index + 1} / ${cards.length}`);
+  await expect(lightbox.getByRole("status")).toHaveText(`Zdjęcie ${index + 1} z ${cards.length}: ${title}`);
+  await expect(lightbox).toHaveAccessibleName(title);
+  await expect(lightbox).toHaveAccessibleDescription(description);
+  await expect(lightbox.getByRole("img")).toHaveCount(1);
+  await expect(lightbox.getByRole("img")).toHaveAttribute("alt", alt);
+  expect(await lightbox.locator("picture [srcset]").evaluateAll(
+    (sources) => sources.map((source) => source.getAttribute("srcset"))
+  )).toEqual(candidates);
+};
+
+const disableNativeFullscreen = (page) =>
+  page.addInitScript(() => {
+    Element.prototype.requestFullscreen = undefined;
+  });
 
 const expectNativeFullscreen = async (page, active) => {
   await expect.poll(() => page.evaluate(() => document.fullscreenElement?.className ?? null)).toBe(
@@ -111,7 +149,7 @@ test("a portfolio image opens the shared lightbox and returns focus when it clos
   await page.keyboard.press("Enter");
   await expect(lightbox).toBeVisible();
   await expectMode(lightbox);
-  await expectFocusCycle(close, fullscreenButton(lightbox));
+  await expectFocusCycle(lightbox, closeButton);
   await close.click();
   await expect(lightbox).toBeHidden();
   await expect(trigger).toBeFocused();
@@ -181,7 +219,7 @@ test("Escape leaves native fullscreen before closing and the close control resto
   await page.keyboard.press("Enter");
   await expectNativeFullscreen(page, true);
   await expectMode(lightbox, "native");
-  await expectFocusCycle(fullscreen, closeButton(lightbox));
+  await expectFocusCycle(lightbox, fullscreenButton);
 
   await page.keyboard.press("Escape");
   await expectNativeFullscreen(page, false);
@@ -225,7 +263,7 @@ test("the keyboard controls and dismissal work with the CSS fallback", async ({ 
   await page.keyboard.press("Space");
   await expectMode(lightbox, "fallback");
   await expectNativeFullscreen(page, false);
-  await expectFocusCycle(fullscreen, closeButton(lightbox));
+  await expectFocusCycle(lightbox, fullscreenButton);
   await expect(lightbox).toHaveAccessibleDescription(FIRST_DESCRIPTION);
 
   await page.keyboard.press("Escape");
@@ -315,6 +353,165 @@ test("a pending native request is issued once and cannot take over a reopened di
   await expect(closeButton(lightbox)).toBeFocused();
 });
 
+test("every portfolio photo opens at its own position in the gallery", async ({ page }) => {
+  await loadPortfolio(page);
+  const cards = await readCards(page);
+  expect(cards).toHaveLength(9);
+  expect(cards[0]).toMatchObject({ title: FIRST_TITLE, description: FIRST_DESCRIPTION });
+  const lightbox = getLightbox(page);
+
+  for (const [index, { title }] of cards.entries()) {
+    const trigger = portfolioTrigger(page, title);
+    await trigger.press("Enter");
+    await expectPhoto(lightbox, cards, index);
+    await page.keyboard.press("Escape");
+    await expect(lightbox).toBeHidden();
+    await expect(trigger).toBeFocused();
+  }
+});
+
+test("buttons and arrow keys move through the whole gallery and wrap at both ends", async ({ page }) => {
+  await loadPortfolio(page);
+  const cards = await readCards(page);
+  const last = cards.length - 1;
+  const lightbox = getLightbox(page);
+  const trigger = portfolioTrigger(page);
+  await trigger.press("Enter");
+
+  await previousButton(lightbox).click();
+  await expectPhoto(lightbox, cards, last);
+  await nextButton(lightbox).click();
+  await expectPhoto(lightbox, cards, 0);
+  for (let index = 1; index <= last; index += 1) {
+    await page.keyboard.press("ArrowRight");
+    await expectPhoto(lightbox, cards, index);
+  }
+  await page.keyboard.press("ArrowRight");
+  await expectPhoto(lightbox, cards, 0);
+  await page.keyboard.press("ArrowLeft");
+  await expectPhoto(lightbox, cards, last);
+  // Navigation keeps the focus on the control that was used last.
+  await expect(nextButton(lightbox)).toBeFocused();
+  await expectMode(lightbox);
+
+  // Clicking the photo moves the focus out of the controls, and the arrow keys keep working.
+  await lightbox.getByRole("img").click();
+  await page.keyboard.press("ArrowLeft");
+  await expectPhoto(lightbox, cards, last - 1);
+
+  // Modified arrows stay with the browser and a held key moves by a single photo.
+  await page.keyboard.press("Shift+ArrowRight");
+  await expectPhoto(lightbox, cards, last - 1);
+  await page.keyboard.down("ArrowRight");
+  await page.keyboard.down("ArrowRight");
+  await page.keyboard.up("ArrowRight");
+  await expectPhoto(lightbox, cards, last);
+
+  await page.keyboard.press("Escape");
+  await expect(lightbox).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(lightbox).toBeHidden();
+
+  // The next opening starts from the selected photo, not from the last one displayed.
+  await portfolioTrigger(page, cards[2].title).press("Enter");
+  await expectPhoto(lightbox, cards, 2);
+});
+
+for (const mode of ["native", "fallback"]) {
+  test(`gallery navigation keeps ${mode} fullscreen active`, async ({ page }) => {
+    if (mode === "fallback") await disableNativeFullscreen(page);
+    await loadPortfolio(page);
+    const cards = await readCards(page);
+    const lightbox = getLightbox(page);
+    const trigger = portfolioTrigger(page);
+    await trigger.press("Enter");
+    await fullscreenButton(lightbox).click();
+    await expectMode(lightbox, mode);
+
+    for (const [navigate, index] of [
+      [() => nextButton(lightbox).click(), 1],
+      [() => page.keyboard.press("ArrowRight"), 2],
+      [() => previousButton(lightbox).click(), 1],
+      [() => page.keyboard.press("ArrowLeft"), 0],
+      [() => page.keyboard.press("ArrowLeft"), cards.length - 1]
+    ]) {
+      await navigate();
+      await expectPhoto(lightbox, cards, index);
+      await expectMode(lightbox, mode);
+      await expectNativeFullscreen(page, mode === "native");
+    }
+    await expect(lightbox.locator("[data-lightbox-position]")).toBeVisible();
+
+    await page.keyboard.press("Escape");
+    await expectMode(lightbox);
+    await expectPhoto(lightbox, cards, cards.length - 1);
+    await page.keyboard.press("Escape");
+    await expect(lightbox).toBeHidden();
+    await expect(trigger).toBeFocused();
+  });
+}
+
+for (const viewport of [
+  { width: 320, height: 568 },
+  { width: 390, height: 844 },
+  { width: 844, height: 390 },
+  { width: 1280, height: 720 }
+]) {
+  test(`gallery controls stay visible and clear of the photo at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+    await disableNativeFullscreen(page);
+    await page.setViewportSize(viewport);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await loadPortfolio(page);
+    await portfolioTrigger(page).press("Enter");
+    const lightbox = getLightbox(page);
+    const image = lightbox.getByRole("img");
+
+    for (const mode of [undefined, "fallback"]) {
+      if (mode) await fullscreenButton(lightbox).click();
+      await expectMode(lightbox, mode);
+      await expect.poll(() => image.evaluate((element) => element.complete && element.naturalWidth > 0)).toBe(true);
+      await expect(image).toBeInViewport({ ratio: 1 });
+      const photo = await image.boundingBox();
+      expect(photo.width / photo.height).toBeCloseTo(4 / 3, 1);
+
+      const position = lightbox.locator("[data-lightbox-position]");
+      for (const control of [...await lightbox.getByRole("button").all(), position]) {
+        await expect(control).toBeInViewport({ ratio: 1 });
+        const box = await control.boundingBox();
+        expect(box.y + box.height).toBeLessThanOrEqual(photo.y);
+        if (control === position) continue;
+        expect(box.width).toBeGreaterThanOrEqual(44);
+        expect(box.height).toBeGreaterThanOrEqual(44);
+      }
+    }
+  });
+}
+
+test("the controls stay in place while the next photo is loading", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await loadPortfolio(page);
+  await portfolioTrigger(page).press("Enter");
+  const lightbox = getLightbox(page);
+  const loaded = () => lightbox.getByRole("img").evaluate((image) => image.complete && image.naturalWidth > 0);
+  await expect.poll(loaded).toBe(true);
+  const before = await nextButton(lightbox).boundingBox();
+
+  let release;
+  const held = new Promise((resolve) => { release = resolve; });
+  await page.route("**/portfolio-img/**", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await nextButton(lightbox).click();
+  await expect(lightbox).toHaveAccessibleName("Garden Elegance");
+  expect(await loaded()).toBe(false);
+  expect(await nextButton(lightbox).boundingBox()).toEqual(before);
+  release();
+  await expect.poll(loaded).toBe(true);
+  expect(await nextButton(lightbox).boundingBox()).toEqual(before);
+});
+
 test.describe("lightbox on a touch viewport", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
 
@@ -325,7 +522,7 @@ test.describe("lightbox on a touch viewport", () => {
     const image = lightbox.getByRole("img");
     await expectMode(lightbox);
     await expect(closeButton(lightbox)).toBeFocused();
-    await expect(image).toHaveCSS("touch-action", "manipulation");
+    await expect(image).toHaveCSS("touch-action", "pan-y pinch-zoom");
 
     const tapPoint = async () => {
       const { x, y, width, height } = await image.boundingBox();
@@ -358,5 +555,98 @@ test.describe("lightbox on a touch viewport", () => {
     await expectNativeFullscreen(page, false);
     await expectMode(lightbox);
     await expect(lightbox).toBeVisible();
+  });
+
+  // Real touch input through the protocol, so the browser applies `touch-action` as on a device.
+  const dragPhoto = async (page, input, offsets, { secondFinger = false } = {}) => {
+    const { x, y, width, height } = await getLightbox(page).getByRole("img").boundingBox();
+    const start = { x: x + width / 2, y: y + height / 2, id: 0 };
+    // Both fingers travel together, so the page keeps its scale and later swipes stay readable.
+    const second = { x: start.x + 60, y: start.y + 40, id: 1 };
+    const shift = (point, dx, dy) => ({ ...point, x: point.x + dx, y: point.y + dy });
+    const send = (type, touchPoints) => input.send("Input.dispatchTouchEvent", { type, touchPoints });
+
+    await send("touchStart", [start]);
+    if (secondFinger) await send("touchStart", [start, second]);
+    for (const [dx, dy] of offsets) {
+      await send("touchMove", (secondFinger ? [start, second] : [start]).map((point) => shift(point, dx, dy)));
+    }
+    await send("touchEnd", []);
+  };
+  const LEFT = [[-20, 2], [-60, 5], [-100, 8]];
+  const RIGHT = [[20, 2], [60, 5], [100, 8]];
+
+  for (const mode of [undefined, "native", "fallback"]) {
+    test(`horizontal swipes navigate in ${mode ?? "standard"} view without other gestures interfering`, async ({ page, context }) => {
+      if (mode === "fallback") await disableNativeFullscreen(page);
+      await loadPortfolio(page);
+      const cards = await readCards(page);
+      const last = cards.length - 1;
+      await portfolioTrigger(page).tap();
+      const lightbox = getLightbox(page);
+      if (mode) await fullscreenButton(lightbox).tap();
+      await expectMode(lightbox, mode);
+      const input = await context.newCDPSession(page);
+
+      await dragPhoto(page, input, LEFT);
+      await expectPhoto(lightbox, cards, 1);
+      await dragPhoto(page, input, RIGHT);
+      await expectPhoto(lightbox, cards, 0);
+      await dragPhoto(page, input, RIGHT);
+      await expectPhoto(lightbox, cards, last);
+
+      for (const [offsets, options] of [
+        [[[-15, 0], [-30, 0]]],
+        [[[-60, 0], [-100, 0], [-20, 0]]],
+        [[[0, -30], [-5, -100]]],
+        [[[-30, -30], [-70, -70]]],
+        [LEFT, { secondFinger: true }]
+      ]) {
+        await dragPhoto(page, input, offsets, options);
+        await expectPhoto(lightbox, cards, last);
+        await expectMode(lightbox, mode);
+      }
+
+      // A swipe between two taps separates them, so neither pair is read as a double tap.
+      const image = lightbox.getByRole("img");
+      await image.tap();
+      await dragPhoto(page, input, LEFT);
+      await expectPhoto(lightbox, cards, 0);
+      await image.tap();
+      await expectMode(lightbox, mode);
+      await expect(lightbox).toBeVisible();
+
+      await closeButton(lightbox).tap();
+      await expect(lightbox).toBeHidden();
+      await expect(portfolioTrigger(page)).toBeFocused();
+    });
+  }
+
+  test("a pinch-zoomed page keeps horizontal drags for panning", async ({ page, context }) => {
+    await loadPortfolio(page);
+    const cards = await readCards(page);
+    await portfolioTrigger(page).tap();
+    const lightbox = getLightbox(page);
+    const image = lightbox.getByRole("img");
+    const input = await context.newCDPSession(page);
+
+    await input.send("Emulation.setPageScaleFactor", { pageScaleFactor: 2 });
+    await expect(image).toHaveCSS("touch-action", "manipulation");
+    // Swipes are synthesized here because protocol coordinates depend on the zoomed viewport.
+    const swipe = () => image.evaluate((element) => {
+      const fire = (type, clientX) => element.dispatchEvent(
+        new PointerEvent(type, { bubbles: true, pointerId: 7, pointerType: "touch", isPrimary: true, clientX, clientY: 300 })
+      );
+      fire("pointerdown", 250);
+      fire("pointermove", 150);
+      fire("pointerup", 150);
+    });
+    await swipe();
+    await expectPhoto(lightbox, cards, 0);
+
+    await input.send("Emulation.setPageScaleFactor", { pageScaleFactor: 1 });
+    await expect(image).toHaveCSS("touch-action", "pan-y pinch-zoom");
+    await swipe();
+    await expectPhoto(lightbox, cards, 1);
   });
 });
