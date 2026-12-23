@@ -40,8 +40,8 @@ test("the open mobile navigation cycles in both directions and isolates the back
   await expect(links).toHaveCount(7);
   const [first, ...remaining] = await links.all();
   for (const [key, order] of [
-    ["Tab", [...remaining, toggle, first]],
-    ["Shift+Tab", [toggle, ...remaining.reverse(), first]]
+    ["Tab", [...remaining, themeToggle, toggle, first]],
+    ["Shift+Tab", [toggle, themeToggle, ...remaining.reverse(), first]]
   ]) {
     for (const control of order) {
       await page.keyboard.press(key);
@@ -57,19 +57,13 @@ test("the open mobile navigation cycles in both directions and isolates the back
   };
   const openTree = await accessibleNodes();
   const backgroundRoles = ["main", "contentinfo"];
-  const backgroundNames = ["Przejdź do treści", "EverAfter Ring - powrót do strony głównej", "Tryb ciemny"];
+  const backgroundNames = ["Przejdź do treści", "EverAfter Ring - powrót do strony głównej"];
   expect(openTree.some((node) => backgroundRoles.includes(node.role.value) || backgroundNames.includes(node.name?.value))).toBe(false);
   expect(openTree.map((node) => node.name?.value)).toEqual(expect.arrayContaining([
-    "Główna nawigacja", "Zapytaj o projekt", "Przełącz menu nawigacji"
+    "Główna nawigacja", "Zapytaj o projekt", "Tryb ciemny", "Przełącz menu nawigacji"
   ]));
-  for (const control of [brand, themeToggle]) {
-    await control.evaluate((element) => element.focus());
-    await expect(homeLink).toBeFocused();
-  }
-  const { x, y, width, height } = await themeToggle.boundingBox();
-  await page.mouse.click(x + width / 2, y + height / 2);
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await brand.evaluate((element) => element.focus());
+  await expect(homeLink).toBeFocused();
 
   await page.keyboard.press("Escape");
 
@@ -90,6 +84,61 @@ test("the open mobile navigation cycles in both directions and isolates the back
   await expect(brand).toBeFocused();
   await panel.locator(".nav__link").first().evaluate((link) => link.focus());
   await expect(brand).toBeFocused();
+});
+
+test.describe("theme switching in the open mobile navigation", () => {
+  test.use({ hasTouch: true });
+
+  test("pointer, touch and keyboard switch the theme without closing the panel or releasing the background", async ({ page }) => {
+    await acceptProjectNotice(page);
+    await page.goto("/");
+
+    const html = page.locator("html");
+    const toggle = page.locator("[data-nav-toggle]");
+    const themeToggle = page.getByRole("button", { name: "Tryb ciemny" });
+    const panel = page.locator("[data-nav-panel]");
+    const background = [page.locator(".skip-link"), page.locator(".brand"), page.locator("main"), page.locator("footer.site-footer")];
+
+    await toggle.click();
+    await expect(html).toHaveAttribute("data-theme", "light");
+
+    for (const [activate, theme] of [
+      [() => themeToggle.click(), "dark"],
+      [() => themeToggle.tap(), "light"],
+      [() => page.keyboard.press("Enter"), "dark"],
+      [() => page.keyboard.press("Space"), "light"]
+    ]) {
+      await activate();
+      await expect(html).toHaveAttribute("data-theme", theme);
+      await expect(themeToggle).toHaveAttribute("aria-pressed", String(theme === "dark"));
+      await expect(themeToggle).toBeFocused();
+      await expect(toggle).toHaveAttribute("aria-expanded", "true");
+      await expect(panel).toHaveAttribute("data-open", "true");
+      for (const element of background) await expect(element).toHaveAttribute("inert", "");
+    }
+
+    await page.keyboard.press("Escape");
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(toggle).toBeFocused();
+    for (const element of background) await expect(element).not.toHaveAttribute("inert");
+
+    // The theme control keeps focus when an open panel gives way to the desktop navigation.
+    await page.keyboard.press("Enter");
+    await expect(panel.getByRole("link", { name: "Strona główna" })).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Shift+Tab");
+    await expect(themeToggle).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(html).toHaveAttribute("data-theme", "dark");
+    await page.setViewportSize({ width: 1024, height: 844 });
+
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(themeToggle).toBeFocused();
+    for (const element of background) await expect(element).not.toHaveAttribute("inert");
+
+    await page.reload();
+    await expect(html).toHaveAttribute("data-theme", "dark");
+  });
 });
 
 test("Space, the pointer, navigation links and the CTA close the mobile panel", async ({ page }) => {
@@ -173,6 +222,8 @@ test("the navigation reconciles focus and interactivity at the desktop breakpoin
   await expect(page.locator("main")).toHaveAttribute("inert", "");
   await page.keyboard.press("Shift+Tab");
   await expect(toggle).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(page.getByRole("button", { name: "Tryb ciemny" })).toBeFocused();
   await page.keyboard.press("Shift+Tab");
   await expect(contactAction).toBeFocused();
   await page.setViewportSize({ width: 1024, height: 844 });

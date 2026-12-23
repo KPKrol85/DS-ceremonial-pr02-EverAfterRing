@@ -38,7 +38,9 @@ export const initNav = () => {
     navPanel.inert = false;
     navPanel.setAttribute("data-open", "true");
     setExpanded(navToggle, true);
-    restoreBackground = isolateOutside(navPanel, navToggle);
+    // The theme toggle stays visible above the open panel, so it remains operable alongside it.
+    const activeElements = [navPanel, navToggle, qs("[data-theme-toggle]")].filter(Boolean);
+    restoreBackground = isolateOutside(...activeElements);
     releaseFocusTrap = trapFocus(navPanel.parentElement);
     const firstLink = qs("a, button", navPanel);
     firstLink?.focus();
