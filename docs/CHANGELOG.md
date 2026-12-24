@@ -66,6 +66,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 * Replaced the shared header and footer SVG with one lossless WebP, reducing logo transfer size and keeping the vector master outside the production payload.
 * Halved the raw SVG favicon size by sharing one embedded image across both system color schemes.
 * Expanded the contact page introduction to invite inquiries about other projects and completed the author's street address across the contact page, shared footer, and Google Maps link.
+* Clarified in the home-page features introduction that EverAfter Ring is a fictional wedding-services brand presented within a KP_Code Digital Studio demonstration project.
 
 ### Removed
 
