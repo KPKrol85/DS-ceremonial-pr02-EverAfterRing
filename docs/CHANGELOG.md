@@ -68,6 +68,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 * Expanded the contact page introduction to invite inquiries about other projects and completed the author's street address across the contact page, shared footer, and Google Maps link.
 * Clarified in the home-page features introduction that EverAfter Ring is a fictional wedding-services brand presented within a KP_Code Digital Studio demonstration project.
 * Clarified in the home-page services and packages introductions that the presented services, packages, and prices are examples.
+* Clarified in the home-page planning process introduction that the five stages present an example of wedding planning cooperation.
 
 ### Removed
 
