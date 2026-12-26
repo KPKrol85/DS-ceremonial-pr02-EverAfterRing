@@ -180,11 +180,9 @@
 
 /* Opt-in composition variants. Pages without a modifier keep the shared hero above.
    `hero--cover` (home) presents the photograph as an arched ceremony frame beside the headline;
-   `hero--compact` (contact) keeps a smaller supporting image so the form follows sooner.
-   Both drop the glazed card frame, and neither touches the image transform that
-   `js/modules/hero.js` owns. */
-.hero--cover .hero__media,
-.hero--compact .hero__media {
+   `hero--compact` (contact) keeps the shared card frame around a smaller supporting image so the
+   form follows sooner. Neither touches the image transform that `js/modules/hero.js` owns. */
+.hero--cover .hero__media {
   padding: 0;
   background: var(--color-surface-alt);
   border: 0;
@@ -193,32 +191,23 @@
   transition: none;
 }
 
-.hero--cover .hero__media:hover,
-.hero--compact .hero__media:hover {
+.hero--cover .hero__media:hover {
   box-shadow: none;
   transform: none;
 }
 
 .hero--cover .hero__media picture,
-.hero--cover .hero__media img,
-.hero--compact .hero__media picture,
-.hero--compact .hero__media img {
+.hero--cover .hero__media img {
   width: 100%;
   height: 100%;
   border-radius: 0;
 }
 
-.hero--cover .hero__media img,
-.hero--compact .hero__media img {
+.hero--cover .hero__media img {
   object-fit: cover;
 }
 
-/* On the cover a fine inner line replaces the decorative sheen and follows the arch; the contact
-   image stays unframed so it reads as supporting material. */
-.hero--compact .hero__media::before {
-  display: none;
-}
-
+/* On the cover a fine inner line replaces the decorative sheen and follows the arch. */
 .hero--cover .hero__media::before {
   inset: var(--space-3);
   background: none;
@@ -312,12 +301,10 @@
   line-height: var(--line-height-compact);
 }
 
-.hero--compact .hero__media {
-  aspect-ratio: 16 / 9;
-  border-radius: var(--radius-md);
-}
-
+/* The ratio sits on the image, so the frame's padding never changes the crop. */
 .hero--compact .hero__media img {
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
   object-position: 50% 30%;
 }
 
@@ -370,7 +357,7 @@
     align-items: end;
   }
 
-  .hero--compact .hero__media {
+  .hero--compact .hero__media img {
     aspect-ratio: 3 / 2;
   }
 }
