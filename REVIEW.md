@@ -111,7 +111,7 @@ Dekoracja nie wymaga zmian w dokumentach prawnych. Współrzędne kursora są pr
 - [ ] **Retencja.** Czy dane są usuwane po 12 miesiącach z Netlify i ze skrzynki pocztowej (`privacy-policy.html:182`)? Netlify zaleca regularny eksport i usuwanie zgłoszeń z danymi osobowymi. [Netlify: Form submissions](https://docs.netlify.com/manage/forms/submissions/)
 - [ ] **Dostawcy i transfery.** Czy role Netlify i LH.pl oraz podstawy transferu poza EOG mają potwierdzenie w obowiązujących umowach (`privacy-policy.html:162–163, 174`)?
 - [ ] **Reklamacje.** Czy termin 14 dni odpowiada rzeczywistej praktyce (`terms.html:241`)?
-- [ ] **Pochodzenie grafik.** Jakie jest źródło strzałek lightboxa i kształtu serca (`js/modules/heart-trail.js:19–20`)?
+- [ ] **Pochodzenie grafik.** Jakie jest źródło strzałek lightboxa i kształtu serca (`js/modules/heart-trail.js:18–19`)?
 
 ### Znane ograniczenia, opisane już w THIRD-PARTY-NOTICES.md
 
