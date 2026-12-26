@@ -53,6 +53,11 @@
   --color-lightbox-backdrop: rgba(var(--color-backdrop-rgb), 0.72);
   --color-project-notice-backdrop: rgba(var(--color-backdrop-rgb), 0.58);
   --color-project-notice-border: rgba(255, 255, 255, 0.72);
+  /* Heart trail on the contact card: gold, champagne, and rosewood softened into a muted rose,
+     each toned to stay visible on the card surface. Read by `js/modules/heart-trail.js`. */
+  --color-trail-gold: var(--color-gold);
+  --color-trail-champagne: #dcc7a8;
+  --color-trail-rose: #c39c9c;
 
   /* Typography */
   --font-serif: "Cormorant Garamond", "Times New Roman", Georgia, serif;
@@ -170,6 +175,9 @@
   --color-hero-sheen: rgba(248, 239, 230, 0.08);
   --color-hero-border: rgba(217, 189, 143, 0.28);
   --color-hero-frame: rgba(234, 210, 165, 0.8);
+  --color-trail-gold: var(--color-accent);
+  --color-trail-champagne: var(--color-champagne);
+  --color-trail-rose: #cba3a1;
   --color-success: #72b692;
   --color-error: #e08a8a;
 

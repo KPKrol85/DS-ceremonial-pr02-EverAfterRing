@@ -2,6 +2,7 @@ import { onReady } from "./modules/dom.js";
 import { initNav } from "./modules/nav.js";
 import { initForm } from "./modules/form.js";
 import { initHero } from "./modules/hero.js";
+import { initHeartTrail } from "./modules/heart-trail.js";
 import { initTheme } from "./modules/theme.js";
 import { initHeaderScroll } from "./modules/header-scroll.js";
 import { initProjectNotice } from "./modules/project-notice.js";
@@ -13,6 +14,7 @@ onReady(() => {
   initNav();
   initForm();
   initHero();
+  initHeartTrail();
   initProjectNotice();
   initLightbox();
   initInstallBanner();

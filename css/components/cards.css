@@ -173,6 +173,30 @@
   color: var(--color-accent-strong);
 }
 
+/* The contact card stretches to the height of the form beside it. The decorative trail area takes
+   whatever that leaves below the location panel, so it is 0px tall in a single column and never
+   adds height of its own. */
+.card--contact {
+  display: flex;
+  flex-direction: column;
+}
+
+.card__trail {
+  position: relative;
+  flex: 1 1 0;
+}
+
+/* The canvas also covers the card padding around the area, so hearts released near its edges fade
+   out there instead of being cut off. */
+.card__trail-canvas {
+  position: absolute;
+  top: 0;
+  left: calc(-1 * var(--space-5));
+  width: calc(100% + 2 * var(--space-5));
+  height: calc(100% + var(--space-5));
+  pointer-events: none;
+}
+
 /* Package Card Styles */
 
 .card--package {
