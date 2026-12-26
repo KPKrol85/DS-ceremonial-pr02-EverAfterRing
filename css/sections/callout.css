@@ -1,7 +1,8 @@
 /* Closing invitation: the last section of the home, portfolio, services and about pages.
    It opens the footer's surface, so the invitation and the footer read as one closing chapter;
    a fine gold rule hands over from the invitation to the footer's utility content. Contact is the
-   single filled action in both editions and the packages offer follows as a quieter text link.
+   single filled action in both editions and the packages offer follows as a quieter outlined
+   button of the same height and proportions.
    From 960px the heading and actions take the footer's column lines (`--closing-columns`), with
    the actions opening above the footer's contact column. */
 
@@ -45,12 +46,12 @@
 .callout__contact,
 .callout__link {
   min-height: 2.75rem;
+  padding: var(--space-3) var(--space-5);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
 }
 
 .callout__contact {
-  padding: var(--space-3) var(--space-5);
   background: var(--color-callout-action);
   color: var(--color-callout-action-text);
 }
@@ -63,20 +64,20 @@
 .callout__link {
   display: inline-flex;
   align-items: center;
-  border-radius: 2px;
+  justify-content: center;
+  border: 1px solid color-mix(in srgb, var(--color-callout-action) 70%, transparent);
+  border-radius: var(--radius-pill);
+  background: transparent;
   color: var(--color-callout-text);
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--color-callout-action) 70%, transparent);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.45em;
   transition:
-    color var(--transition-fast),
-    text-decoration-color var(--transition-fast);
+    background-color var(--transition-base),
+    border-color var(--transition-base);
 }
 
 .callout__link:hover {
-  color: var(--color-callout-action);
-  text-decoration-color: currentColor;
+  border-color: var(--color-callout-action);
+  background: color-mix(in srgb, var(--color-callout-action) 14%, transparent);
+  color: var(--color-callout-text);
 }
 
 @media (min-width: 960px) {
