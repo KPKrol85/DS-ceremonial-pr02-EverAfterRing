@@ -72,6 +72,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 * Clarified in the home-page portfolio introduction that the generated photographs illustrate fictional wedding concepts.
 * Expanded the home-page closing invitation to inquiries about other projects and presented the shared callout's secondary packages action as an outlined button on all four pages.
 * Clarified in the offer-page packages and extras introductions that the presented packages, prices, and optional extras are examples.
+* Clarified in the services-page introduction that the presented services and processes are demonstrational and expanded its closing invitation to inquiries about other projects.
 
 ### Removed
 
