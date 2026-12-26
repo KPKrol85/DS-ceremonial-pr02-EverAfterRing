@@ -73,6 +73,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 * Expanded the home-page closing invitation to inquiries about other projects and presented the shared callout's secondary packages action as an outlined button on all four pages.
 * Clarified in the offer-page packages and extras introductions that the presented packages, prices, and optional extras are examples.
 * Clarified in the services-page introduction that the presented services and processes are demonstrational and expanded its closing invitation to inquiries about other projects.
+* Expanded the portfolio-page closing invitation to inquiries about EverAfter Ring and other projects.
 
 ### Removed
 
