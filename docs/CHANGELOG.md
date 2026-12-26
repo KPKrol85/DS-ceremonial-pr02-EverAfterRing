@@ -77,6 +77,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 * Expanded the portfolio-page closing invitation to inquiries about EverAfter Ring and other projects.
 * Clarified on the about page that the presented brand, team, and organization standards are fictional or illustrative and expanded its closing invitation to inquiries about other projects.
 * Documented Akismet spam filtering, telephone contact, and the 12-month retention of telephone contact data in the privacy policy.
+* Clarified the fictional team and couples' statements, optional PWA installation, and a 14-day complaint response period counted from receipt in the terms.
 
 ### Removed
 
